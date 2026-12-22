@@ -1,0 +1,24 @@
+node_modules
+dist
+
+# Claves y configuración local: nunca se suben
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+client_secret*.json
+service-account*.json
+supabase/.temp
+supabase/.branches
+
+# Sistema y editores
+.DS_Store
+*.log
+*.local
+.claude/settings.local.json
