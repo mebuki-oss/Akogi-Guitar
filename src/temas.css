@@ -1,0 +1,115 @@
+/*
+ * Cada tema define los colores de marca; los nombres que usa la aplicación se derivan de ellos.
+ * data-theme también sirve para una muestra suelta.
+ */
+:root,
+[data-theme] {
+  color-scheme: dark;
+  --estuche: var(--bg);
+  --felpa: var(--surface);
+  --felpa-2: var(--surface-2);
+  --costura: var(--border);
+  --hueso: var(--text);
+  --polvo: var(--text-muted);
+  --laton: var(--accent);
+  --laton-2: var(--accent-2);
+  --palisandro: color-mix(in srgb, var(--bg) 60%, black);
+  --por-afinar: var(--accent);
+  --afinado: #6fe0a0;
+  --alto: #ff9276;
+  --pua: var(--accent);
+  --tinta: var(--bg);
+  --brillo: var(--text);
+  --sombra: var(--palisandro);
+  --velo: color-mix(in srgb, var(--palisandro) 80%, transparent);
+  --dedo-1: #e0b254;
+  --dedo-2: #d97757;
+  --dedo-3: #5fa895;
+  --dedo-4: #a682b8;
+  --calor-0: var(--surface-2);
+  --calor-1: color-mix(in oklab, var(--accent) 30%, var(--surface-2));
+  --calor-2: color-mix(in oklab, var(--accent) 53%, var(--surface-2));
+  --calor-3: color-mix(in oklab, var(--accent) 76%, var(--surface-2));
+  --calor-4: var(--accent);
+}
+
+:root:not([data-theme]),
+[data-theme='hinoki'] {
+  --bg: #171310;
+  --surface: #211B17;
+  --surface-2: #2C241E;
+  --border: #433830;
+  --text: #F4EDE4;
+  --text-muted: #B5A89B;
+  --accent: #E2AA50;
+  --accent-2: #D98570;
+}
+
+[data-theme='aizome'] {
+  --bg: #121620;
+  --surface: #1A202D;
+  --surface-2: #242C3D;
+  --border: #323C52;
+  --text: #EDF1F7;
+  --text-muted: #A4AFC2;
+  --accent: #E8B25D;
+  --accent-2: #79A8DF;
+}
+
+[data-theme='koke'] {
+  --bg: #121815;
+  --surface: #1A231F;
+  --surface-2: #24302B;
+  --border: #314039;
+  --text: #ECF2EE;
+  --text-muted: #9FB2A7;
+  --accent: #98C9A3;
+  --accent-2: #DFB46E;
+  /* El acento ya es verde: lo que falta por afinar va en dorado. */
+  --por-afinar: var(--accent-2);
+  --afinado: #6ff08c;
+}
+
+[data-theme='ume'] {
+  --bg: #181217;
+  --surface: #221A21;
+  --surface-2: #2D232C;
+  --border: #3E303C;
+  --text: #F5EEF2;
+  --text-muted: #B7A5B2;
+  --accent: #E59885;
+  --accent-2: #E8BD68;
+  --alto: #ff7f8f;
+}
+
+[data-theme='washi'] {
+  --bg: #F7F2EA;
+  --surface: #FFFDF9;
+  --surface-2: #EDE5D8;
+  --border: #D8CEC0;
+  --text: #231C17;
+  --text-muted: #6A5F55;
+  --accent: #9A5B0E;
+  --accent-2: #B85A4A;
+  color-scheme: light;
+  --palisandro: var(--surface);
+  --afinado: #27704a;
+  --alto: #a8321c;
+  --pua: #dda341;
+  --tinta: var(--text);
+  --brillo: var(--surface);
+  --sombra: #231c172e;
+  --velo: #231c1799;
+  --dedo-1: #8f630f;
+  --dedo-2: #b04c30;
+  --dedo-3: #2f7262;
+  --dedo-4: #76528c;
+}
+
+/* Fundido breve al cambiar de tema. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-cambiando-tema],
+  [data-cambiando-tema] * {
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, fill 0.3s, stroke 0.3s !important;
+  }
+}
