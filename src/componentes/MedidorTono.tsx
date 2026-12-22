@@ -1,0 +1,77 @@
+import { motion } from 'motion/react'
+import { CUERDAS, estaAfinada, MARGEN_AFINADO } from '../datos/afinacion'
+import { useTranslation } from '../i18n'
+
+const MARCAS = Array.from({ length: 21 }, (_, i) => (i - 10) * 5)
+const VERDE = 'var(--afinado)'
+const ORO = 'var(--por-afinar)'
+
+interface Props {
+  /** Cuerda detectada o fijada. */
+  indice: number | null
+  cents: number | null
+  frecuencia: number | null
+  /** Texto cuando no hay lectura. */
+  espera: string
+}
+
+/** Medidor horizontal de −50 a +50 cents. */
+export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
+  const { t, idioma } = useTranslation()
+  const afinada = cents !== null && estaAfinada(cents)
+  const redondeo = Math.round(cents ?? 0)
+  const posicion = 50 + Math.max(-50, Math.min(50, cents ?? 0))
+  const color = afinada ? VERDE : ORO
+  const pista = cents === null ? espera : afinada ? t.afinador.afinada : cents < 0 ? t.afinador.aprieta : t.afinador.afloja
+
+  return (
+    <div>
+      <div className="flex items-center gap-4 text-sm text-polvo">
+        <span>{t.afinador.grave}</span>
+        <div className="relative h-10 grow" aria-hidden="true">
+          <div
+            className="absolute inset-y-1.5 -translate-x-1/2 rounded-full bg-afinado/25 transition-shadow duration-200"
+            style={{
+              left: '50%',
+              width: `${MARGEN_AFINADO * 2 + 2}%`,
+              boxShadow: `0 0 ${afinada ? 22 : 10}px ${afinada ? VERDE : 'color-mix(in srgb, var(--afinado) 40%, transparent)'}`,
+            }}
+          />
+          {MARCAS.map((m) => (
+            <span
+              key={m}
+              className={`absolute top-1/2 w-0.5 -translate-1/2 rounded-full ${m === 0 ? 'h-7 bg-afinado' : m % 25 === 0 ? 'h-4 bg-polvo' : 'h-2 bg-costura'}`}
+              style={{ left: `${50 + m}%` }}
+            />
+          ))}
+          <motion.span
+            className="absolute top-1/2 -mt-2.5 -ml-2.5 size-5 rounded-full border-2 border-estuche transition-colors duration-200"
+            style={{ backgroundColor: color }}
+            initial={false}
+            animate={{ left: `${posicion}%`, opacity: cents === null ? 0 : 1 }}
+            transition={{ left: { type: 'spring', stiffness: 170, damping: 22 }, default: { duration: 0.2 } }}
+          />
+        </div>
+        <span>{t.afinador.aguda}</span>
+      </div>
+
+      <div className="mt-1 flex h-[72px] flex-col items-center justify-center text-center">
+        {indice !== null && (
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-4 text-polvo tabular-nums">
+            <span className="text-right">
+              {cents !== null && `${redondeo > 0 ? '+' : redondeo < 0 ? '−' : ''}${Math.abs(redondeo)} ${t.afinador.cents}`}
+            </span>
+            <span className="font-partitura text-4xl leading-none font-bold text-hueso">{CUERDAS[indice].nota}</span>
+            <span className="text-left">{frecuencia !== null && `${frecuencia.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hz`}</span>
+          </div>
+        )}
+        <p
+          className={`mt-1 transition-colors ${cents === null ? 'text-polvo' : 'text-lg leading-7 font-semibold'}`}
+          style={{ color: cents === null ? undefined : color }}
+        >
+          {pista}
+        </p>
+      </div>
+    </div>
+  )
+}
