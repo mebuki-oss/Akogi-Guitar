@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171310" />
+    <meta name="description" content="Akogi: metrónomo, afinador y acordes de guitarra." />
+    <meta name="application-name" content="Akogi" />
+    <meta name="apple-mobile-web-app-title" content="Akogi" />
+    <link rel="icon" type="image/svg+xml" href="/icono.svg" />
+    <script>
+      // Aplica el tema guardado antes de pintar, para que no parpadee.
+      try {
+        const tema = localStorage.getItem('seis-cuerdas:tema') || 'hinoki'
+        const anteriores = { burdeos: 'hinoki', medianoche: 'aizome', bosque: 'koke', claro: 'washi' }
+        document.documentElement.dataset.theme = anteriores[tema] || tema
+      } catch {}
+    </script>
+    <title>Akogi: Guitar Tuner &amp; Chords</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
