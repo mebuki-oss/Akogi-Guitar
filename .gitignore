@@ -14,8 +14,10 @@ id_rsa*
 id_ed25519*
 client_secret*.json
 service-account*.json
-supabase/.temp
-supabase/.branches
+
+# Esquema de la base de datos: se queda solo en local
+supabase/
+*.sql
 
 # Sistema y editores
 .DS_Store
