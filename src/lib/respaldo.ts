@@ -2,7 +2,7 @@
 import { preferenciaIdioma } from '../i18n'
 import { ajustesLocales } from './ajustesLocales'
 import { marcarCambio } from './marca'
-import { claveFecha, obtenerEstado } from './practiceStore'
+import { claveFecha, obtenerEstado, prepararRespaldo } from './practiceStore'
 import { buscarTema, temaActual } from './tema'
 
 const PREFIJO = 'seis-cuerdas:'
@@ -47,10 +47,11 @@ export async function leerRespaldo(archivo: File): Promise<Respaldo> {
 export function restaurarRespaldo({ practica, tema, idioma, ajustes }: Respaldo) {
   const nombre = typeof practica.nombre === 'string' ? practica.nombre.slice(0, 24) : undefined
   // Lo más grande va primero: si no cabe, falla antes de tocar lo demás.
-  localStorage.setItem(`${PREFIJO}practica`, JSON.stringify({ ...practica, nombre }))
+  localStorage.setItem(`${PREFIJO}practica`, JSON.stringify({ ...prepararRespaldo(practica), nombre }))
   localStorage.setItem(`${PREFIJO}ajustes`, JSON.stringify(ajustes ?? {}))
   if (buscarTema(tema)) localStorage.setItem(`${PREFIJO}tema`, buscarTema(tema)!)
   if (typeof idioma === 'string') localStorage.setItem(`${PREFIJO}idioma`, idioma)
+  localStorage.removeItem(`${PREFIJO}cuenta`) // lo restaurado es de quien lo restaura
   window.dispatchEvent(new StorageEvent('storage', { key: null })) // todos los almacenes releen
   marcarCambio()
 }
