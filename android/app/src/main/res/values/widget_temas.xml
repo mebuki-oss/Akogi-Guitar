@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los cinco temas de src/temas.css para los widgets. Nivel1-3: los tonos calor 1 a 3 ya calculados. -->
+<resources>
+    <attr name="akogiFondo" format="color" />
+    <attr name="akogiSuperficie2" format="color" />
+    <attr name="akogiBorde" format="color" />
+    <attr name="akogiTexto" format="color" />
+    <attr name="akogiTextoSuave" format="color" />
+    <attr name="akogiAcento" format="color" />
+    <attr name="akogiAcento2" format="color" />
+    <attr name="akogiPua" format="color" />
+    <attr name="akogiTinta" format="color" />
+    <attr name="akogiBrillo" format="color" />
+    <attr name="akogiRubor" format="color" />
+    <attr name="akogiNivel1" format="color" />
+    <attr name="akogiNivel2" format="color" />
+    <attr name="akogiNivel3" format="color" />
+
+    <style name="Akogi.Hinoki" parent="">
+        <item name="akogiFondo">#171310</item>
+        <item name="akogiSuperficie2">#2C241E</item>
+        <item name="akogiBorde">#433830</item>
+        <item name="akogiTexto">#F4EDE4</item>
+        <item name="akogiTextoSuave">#B5A89B</item>
+        <item name="akogiAcento">#E2AA50</item>
+        <item name="akogiAcento2">#D98570</item>
+        <item name="akogiPua">#E2AA50</item>
+        <item name="akogiTinta">#171310</item>
+        <item name="akogiBrillo">#F4EDE4</item>
+        <item name="akogiRubor">#FF9276</item>
+        <item name="akogiNivel1">#5D492F</item>
+        <item name="akogiNivel2">#86673A</item>
+        <item name="akogiNivel3">#B28745</item>
+    </style>
+
+    <style name="Akogi.Aizome" parent="">
+        <item name="akogiFondo">#121620</item>
+        <item name="akogiSuperficie2">#242C3D</item>
+        <item name="akogiBorde">#323C52</item>
+        <item name="akogiTexto">#EDF1F7</item>
+        <item name="akogiTextoSuave">#A4AFC2</item>
+        <item name="akogiAcento">#E8B25D</item>
+        <item name="akogiAcento2">#79A8DF</item>
+        <item name="akogiPua">#E8B25D</item>
+        <item name="akogiTinta">#121620</item>
+        <item name="akogiBrillo">#EDF1F7</item>
+        <item name="akogiRubor">#FF9276</item>
+        <item name="akogiNivel1">#59524C</item>
+        <item name="akogiNivel2">#867155</item>
+        <item name="akogiNivel3">#B5905B</item>
+    </style>
+
+    <style name="Akogi.Koke" parent="">
+        <item name="akogiFondo">#121815</item>
+        <item name="akogiSuperficie2">#24302B</item>
+        <item name="akogiBorde">#314039</item>
+        <item name="akogiTexto">#ECF2EE</item>
+        <item name="akogiTextoSuave">#9FB2A7</item>
+        <item name="akogiAcento">#98C9A3</item>
+        <item name="akogiAcento2">#DFB46E</item>
+        <item name="akogiPua">#98C9A3</item>
+        <item name="akogiTinta">#121815</item>
+        <item name="akogiBrillo">#ECF2EE</item>
+        <item name="akogiRubor">#FF9276</item>
+        <item name="akogiNivel1">#445A4C</item>
+        <item name="akogiNivel2">#5E7D67</item>
+        <item name="akogiNivel3">#7AA184</item>
+    </style>
+
+    <style name="Akogi.Ume" parent="">
+        <item name="akogiFondo">#181217</item>
+        <item name="akogiSuperficie2">#2D232C</item>
+        <item name="akogiBorde">#3E303C</item>
+        <item name="akogiTexto">#F5EEF2</item>
+        <item name="akogiTextoSuave">#B7A5B2</item>
+        <item name="akogiAcento">#E59885</item>
+        <item name="akogiAcento2">#E8BD68</item>
+        <item name="akogiPua">#E59885</item>
+        <item name="akogiTinta">#181217</item>
+        <item name="akogiBrillo">#F5EEF2</item>
+        <item name="akogiRubor">#FF7F8F</item>
+        <item name="akogiNivel1">#5F4346</item>
+        <item name="akogiNivel2">#895E5A</item>
+        <item name="akogiNivel3">#B57A6F</item>
+    </style>
+
+    <style name="Akogi.Washi" parent="">
+        <item name="akogiFondo">#F7F2EA</item>
+        <item name="akogiSuperficie2">#EDE5D8</item>
+        <item name="akogiBorde">#D8CEC0</item>
+        <item name="akogiTexto">#231C17</item>
+        <item name="akogiTextoSuave">#6A5F55</item>
+        <item name="akogiAcento">#9A5B0E</item>
+        <item name="akogiAcento2">#B85A4A</item>
+        <item name="akogiPua">#DDA341</item>
+        <item name="akogiTinta">#231C17</item>
+        <item name="akogiBrillo">#FFFDF9</item>
+        <item name="akogiRubor">#A8321C</item>
+        <item name="akogiNivel1">#D5BB9F</item>
+        <item name="akogiNivel2">#C29B75</item>
+        <item name="akogiNivel3">#AF7C49</item>
+    </style>
+</resources>
