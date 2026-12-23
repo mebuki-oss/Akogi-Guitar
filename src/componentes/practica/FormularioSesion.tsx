@@ -21,13 +21,13 @@ export function FormularioSesion({ alRegistrar }: { alRegistrar: (categoria: Cat
   const sumar = () => setMinutos(String(Math.min(MINUTOS_MAX, Math.floor(valor / 5) * 5 + 5)))
 
   return (
-    <form onSubmit={enviar} className="flex flex-col gap-6">
+    <form onSubmit={enviar} className="flex flex-col gap-6 apaisado:gap-3">
       <Selector
         etiqueta={t.practica.categoria}
         opciones={opciones}
         valor={categoria}
         alCambiar={setCategoria}
-        className="grid-cols-3 [&>button]:bg-estuche/50 [&>button]:px-1"
+        className="grid-cols-3 [&>button]:bg-estuche/50 [&>button]:px-1 apaisado:grid-cols-5"
       />
       <div className="flex items-center justify-center gap-5">
         <Boton aria-label={t.practica.quitarCinco} className="size-14 !rounded-full !bg-estuche !px-0 !text-2xl" onClick={restar}>−</Boton>
@@ -41,7 +41,7 @@ export function FormularioSesion({ alRegistrar }: { alRegistrar: (categoria: Cat
             required
             value={minutos}
             onChange={(e) => setMinutos(e.target.value)}
-            className="w-full rounded-lg bg-transparent text-center font-partitura text-6xl leading-tight font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            className="w-full rounded-lg bg-transparent text-center font-partitura text-6xl leading-tight font-bold apaisado:text-5xl [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
           />
           <span className="text-polvo" aria-hidden="true">{t.practica.etiquetaMinutos}</span>
         </label>
