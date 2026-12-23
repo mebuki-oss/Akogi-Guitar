@@ -10,7 +10,7 @@ export const en: Textos = {
   unidadMinutos: 'min',
   duracion: (h, m) => (h ? `${h}\u00a0h${m ? ` ${m}\u00a0min` : ''}` : `${m}\u00a0min`),
   menosDeUnMinuto: 'less than 1 min',
-  notas: { C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', A: 'A', B: 'B' },
+  notas: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Ti' },
 
   metronomo: {
     unidades: { negras: 'quarter notes per minute', corcheas: 'eighth notes per minute' },
@@ -49,10 +49,11 @@ export const en: Textos = {
     cuerdaAnterior: 'Lock the previous, lower string',
     cuerdaSiguiente: 'Lock the next, higher string',
     errores: {
-      bloqueado: 'The microphone is blocked. Allow it in your browser settings and turn it on again.',
+      bloqueado: 'The microphone is blocked. Allow it in your browser or phone settings and turn it on again.',
       ausente: 'No microphone found. Connect one and turn it on again.',
       ocupado: 'The microphone could not be opened. Close other apps that are using it and try again.',
       inseguro: 'The microphone only works on localhost or over HTTPS. Open the app from one of those addresses.',
+      mudo: 'The microphone isn’t picking up any sound. Check that it isn’t covered or blocked in your phone’s settings.',
       desconectado: 'The microphone was disconnected. Reconnect it and turn it on again.',
     },
   },
@@ -138,6 +139,17 @@ export const en: Textos = {
 
   ajustes: {
     titulo: 'Settings',
+    version: (v: string) => `Version ${v}`,
+    general: 'General',
+    practica: 'Practice',
+    audio: 'Tuner and audio',
+    datos: 'Data',
+    pantalla: 'Keep screen on',
+    pantallaDetalle: 'Stops it turning off while you use Akogi.',
+    notacion: 'Note and chord names',
+    referencia: 'A4 reference pitch',
+    vibracion: 'Metronome vibration',
+    vibracionDetalle: 'Your phone vibrates on every beat.',
     nombre: 'Your name',
     meta: 'Daily goal in minutes',
     registro: 'Automatic tracking',
@@ -152,6 +164,45 @@ export const en: Textos = {
       ume: 'Ume — Soft plum',
       washi: 'Washi — Day / cream paper',
     },
+  },
+
+  bienvenida: {
+    etiqueta: 'Welcome',
+    omitir: 'Skip',
+    atras: 'Back',
+    siguiente: 'Next',
+    paso: (n, total) => `Step ${n} of ${total}: `,
+    repetir: 'View welcome tutorial',
+    sinCuenta: 'Continue without an account (local only)',
+    googleDetalle: 'Google is optional: it backs up your name, goal, theme and automatic tracking. Your sessions and routine aren’t backed up.',
+    pasos: [
+      { titulo: 'Welcome to Akogi', texto: 'Your guitar companion: metronome, tuner, chords and daily practice in one place.' },
+      { titulo: 'Rhythm and tuning', texto: 'Set the BPM and follow the beat on screen. Tune string by string: Auto recognizes the one you play, and Manual locks the note you choose.' },
+      { titulo: 'Chords in color', texto: 'Pick a chord and see where each finger goes. Each color is a finger, and you can hear how it sounds.' },
+      { titulo: 'Your daily routine', texto: 'Create tasks with “+ Add” and check them off as you finish. You can also log any practice session.' },
+      { titulo: 'Your privacy comes first', texto: 'You can use Akogi without an account. We don’t collect data about how you practice.' },
+      { titulo: 'Your progress is yours', texto: 'Profile shows your streak and practice map. Everything is saved on this device. In Settings you can choose from 5 themes and 4 languages.' },
+    ],
+    privacidad: [
+      { titulo: 'On your device', texto: 'Your sessions, routine and settings are saved in this browser. You can delete them anytime.' },
+      { titulo: 'Microphone', texto: 'The tuner only listens when you turn it on. It never records or sends the sound.' },
+      { titulo: 'Google, only if you want', texto: 'If you sign in, we store basic account details, such as your email, and your preferences.' },
+    ],
+  },
+
+  respaldo: {
+    exportar: 'Export JSON',
+    importar: 'Import JSON',
+    cancelar: 'Cancel',
+    reemplazar: 'Replace',
+    importado: 'Backup imported.',
+    errorArchivo: 'That file isn’t an Akogi backup.',
+    errorGuardar: 'The backup couldn’t be saved. Free up browser storage and try again.',
+    borrar: 'Delete local data',
+    borrarTodo: 'Delete all',
+    confirmarBorrar: 'This deletes your sessions, routine and settings from this device. It can’t be undone. The copy in your Google account isn’t deleted.',
+    confirmarImportar: (sesiones, tareas) =>
+      `The backup has ${sesiones} ${sesiones === 1 ? 'session' : 'sessions'} and ${tareas} ${tareas === 1 ? 'task' : 'tasks'}. It will replace all data on this device.`,
   },
 
   nube: {
