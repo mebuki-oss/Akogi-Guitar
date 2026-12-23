@@ -318,12 +318,18 @@ export function minutosDelDia(sesiones: Sesion[] = []) {
   return CATEGORIAS.reduce((t, c) => t + suma('manual', c) + Math.max(suma('rutina', c), suma('auto', c)), 0)
 }
 
+/** Intensidad de un día en el mapa de práctica, de 0 a 4. */
+export const nivelDePractica = (min: number) => (min <= 0 ? 0 : min < 10 ? 1 : min < 20 ? 2 : min < 40 ? 3 : 4)
+
+/** Un día cuenta como practicado a partir de un minuto: abrir el afinador un momento no basta. */
+export const diaPracticado = (sesiones?: Sesion[]) => minutosDelDia(sesiones) >= 1
+
 /** Días seguidos con práctica. Si hoy aún no hay, la racha de ayer sigue viva. */
 export function calcularRacha(sesiones: Sesion[], hoy: string) {
-  const dias = new Set(sesiones.map((s) => s.fecha))
-  let dia = dias.has(hoy) ? hoy : sumarDias(hoy, -1)
+  const dias = agruparPorDia(sesiones)
+  let dia = diaPracticado(dias.get(hoy)) ? hoy : sumarDias(hoy, -1)
   let racha = 0
-  while (dias.has(dia)) {
+  while (diaPracticado(dias.get(dia))) {
     racha++
     dia = sumarDias(dia, -1)
   }
