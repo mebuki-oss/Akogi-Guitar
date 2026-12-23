@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="false"
@@ -32,6 +33,55 @@
 
         </activity>
 
+        <!-- Widgets de inicio. -->
+        <receiver
+            android:name=".AkogiWidget"
+            android:exported="false"
+            android:label="@string/launcher_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/akogi_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".AkogiStreakSmallWidget"
+            android:exported="false"
+            android:label="@string/widget_nombre_racha">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/akogi_streak_small_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".AkogiStreakWideWidget"
+            android:exported="false"
+            android:label="@string/widget_nombre_semana">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/akogi_streak_wide_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".AkogiHeatmapWidget"
+            android:exported="false"
+            android:label="@string/widget_nombre_mapa">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/akogi_heatmap_widget_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -52,4 +102,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Vibración del metrónomo. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Recordatorio diario. No necesita la hora exacta: se quita el permiso que añade el complemento. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>
