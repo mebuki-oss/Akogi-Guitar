@@ -19,7 +19,7 @@ export function ModoAfinador({ modo, alCambiar }: { modo: Modo; alCambiar: (modo
             type="button"
             aria-pressed={elegido}
             onClick={() => alCambiar(valor)}
-            className={`relative min-h-10 rounded-full px-4 font-semibold max-sm:px-3 transition-colors ${elegido ? 'text-palisandro' : 'text-polvo hover:text-hueso'}`}
+            className={`relative min-h-10 rounded-full px-4 font-semibold max-sm:px-3 apaisado:px-3 transition-colors ${elegido ? 'text-palisandro' : 'text-polvo hover:text-hueso'}`}
           >
             {elegido && (
               <motion.span
@@ -29,7 +29,7 @@ export function ModoAfinador({ modo, alCambiar }: { modo: Modo; alCambiar: (modo
               />
             )}
             <span className="relative">
-              {nombre} <span className="text-sm font-normal max-sm:sr-only">({detalle})</span>
+              {nombre} <span className="text-sm font-normal max-sm:sr-only apaisado:sr-only">({detalle})</span>
             </span>
           </button>
         )
