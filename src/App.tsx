@@ -1,7 +1,9 @@
-import { AnimatePresence, MotionConfig, motion, useDragControls } from 'motion/react'
-import { useState, type PointerEvent } from 'react'
+import { MotionConfig, motion, useDragControls } from 'motion/react'
+import { useEffect, useState, type CSSProperties, type PointerEvent } from 'react'
+import { adelantarSonido } from './audio/carga'
 import { useTranslation } from './i18n'
 import { useBotonAtras } from './hooks/useBotonAtras'
+import { quitarCarga } from './lib/carga'
 import { pasoDeGesto } from './lib/gesto'
 import { Logo } from './componentes/practica/Mascota'
 import { Onboarding } from './componentes/Onboarding'
@@ -22,15 +24,9 @@ const PESTANAS = [
 const VISTAS = [...PESTANAS, { id: 'perfil', Vista: Perfil }] as const
 const PERFIL = PESTANAS.length
 
-const variantes = {
-  entrar: (d: number) => ({ opacity: 0, x: d * 48 }),
-  centro: { opacity: 1, x: 0 },
-  salir: (d: number) => ({ opacity: 0, x: d * -48, transition: { duration: 0.12 } }),
-}
-
 export function App() {
   const { t } = useTranslation()
-  const [{ indice, direccion }, setNavegacion] = useState({ indice: 0, direccion: 1 })
+  const [{ indice, direccion }, setNavegacion] = useState({ indice: 0, direccion: 0 })
   const { id, Vista } = VISTAS[indice]
   const ir = (i: number) => {
     if (i === indice) return
@@ -46,6 +42,8 @@ export function App() {
     arrastre.start(e)
   }
   useBotonAtras(indice === 0, () => ir(0))
+  useEffect(quitarCarga, [])
+  useEffect(adelantarSonido, [])
 
   return (
     <MotionConfig reducedMotion="user">
@@ -76,33 +74,28 @@ export function App() {
           </button>
         </header>
         <main className="flex grow touch-pan-y items-center py-8 apaisado:py-2" onPointerDown={tocar}>
-          <AnimatePresence mode="wait" initial={false} custom={direccion}>
-            <motion.section
-              key={id}
-              id={`panel-${id}`}
-              role={indice === PERFIL ? undefined : 'tabpanel'}
-              aria-labelledby={`pestana-${id}`}
-              className={`w-full ${id === 'rutina' ? 'self-start' : ''}`}
-              custom={direccion}
-              variants={variantes}
-              initial="entrar"
-              animate="centro"
-              exit="salir"
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              drag={indice === PERFIL ? false : 'x'}
-              dragListener={false}
-              dragControls={arrastre}
-              dragDirectionLock
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={{ left: hay(1) ? 0.6 : 0.12, right: hay(-1) ? 0.6 : 0.12 }}
-              onDragEnd={(_, { offset, velocity }) => {
-                const paso = pasoDeGesto(offset.x, offset.y, velocity.x)
-                if (paso && hay(paso)) ir(indice + paso)
-              }}
-            >
+          <motion.section
+            key={id}
+            id={`panel-${id}`}
+            role={indice === PERFIL ? undefined : 'tabpanel'}
+            aria-labelledby={`pestana-${id}`}
+            className={`w-full ${id === 'rutina' ? 'self-start' : ''}`}
+            drag={indice === PERFIL ? false : 'x'}
+            dragListener={false}
+            dragControls={arrastre}
+            dragDirectionLock
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: hay(1) ? 0.6 : 0.12, right: hay(-1) ? 0.6 : 0.12 }}
+            onDragEnd={(_, { offset, velocity }) => {
+              const paso = pasoDeGesto(offset.x, offset.y, velocity.x)
+              if (paso && hay(paso)) ir(indice + paso)
+            }}
+          >
+            {/* La vista nueva sale en el acto; la animación es de CSS y no espera a que termine de montarse. */}
+            <div className={direccion ? 'entrar' : undefined} style={{ '--desde': `${direccion * 20}px` } as CSSProperties}>
               <Vista />
-            </motion.section>
-          </AnimatePresence>
+            </div>
+          </motion.section>
         </main>
       </div>
       <Onboarding />
