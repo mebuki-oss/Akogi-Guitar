@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silueta de la púa: Android solo usa la transparencia del icono de los avisos. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="170"
+    android:viewportHeight="170">
+    <group
+        android:translateX="-15"
+        android:translateY="-14">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M100 24C122 24 142 27 154 32.5C162 36.3 165 41 165 49C165 74 155 116 115 164C110 170 105.5 174 100 174C94.5 174 90 170 85 164C45 116 35 74 35 49C35 41 38 36.3 46 32.5C58 27 78 24 100 24ZM68 82a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM112 82a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" />
+    </group>
+</vector>
