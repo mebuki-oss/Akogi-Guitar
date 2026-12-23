@@ -8,9 +8,19 @@ export interface AjustesLocales {
   a4: number
   pantallaEncendida: boolean
   vibracion: boolean
+  /** Interruptor general: apagado, no llega ninguna notificación. */
+  avisos: boolean
   recordatorio: boolean
   /** HH:MM, en la hora local. */
   horaRecordatorio: string
+  /** Días de la semana, de 1 (domingo) a 7 (sábado). */
+  diasRecordatorio: number[]
+  /** Un mensaje al día para seguir con la guitarra. */
+  avisoAnimo: boolean
+  horaAnimo: string
+  avisoRacha: boolean
+  horaRacha: string
+  avisoResumen: boolean
 }
 
 const CLAVE = 'seis-cuerdas:ajustes'
@@ -21,21 +31,38 @@ const INICIAL: AjustesLocales = {
   a4: 440,
   pantallaEncendida: false,
   vibracion: false,
-  recordatorio: false,
+  avisos: false,
+  recordatorio: true,
   horaRecordatorio: '19:00',
+  diasRecordatorio: [1, 2, 3, 4, 5, 6, 7],
+  avisoAnimo: true,
+  horaAnimo: '12:00',
+  avisoRacha: false,
+  horaRacha: '21:00',
+  avisoResumen: false,
 }
 const oyentes = new Set<() => void>()
+const hora = (v: string, defecto: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : defecto)
 
 function leer(): AjustesLocales {
   try {
     const d = JSON.parse(localStorage.getItem(CLAVE) ?? '{}')
+    const dias = INICIAL.diasRecordatorio.filter((n) => Array.isArray(d.diasRecordatorio) && d.diasRecordatorio.includes(n))
     return {
       notacion: d.notacion === 'solfeo' ? 'solfeo' : 'cifrado',
       a4: Number.isInteger(d.a4) && d.a4 >= A4_MIN && d.a4 <= A4_MAX ? d.a4 : INICIAL.a4,
       pantallaEncendida: d.pantallaEncendida === true,
       vibracion: d.vibracion === true,
-      recordatorio: d.recordatorio === true,
-      horaRecordatorio: /^([01]\d|2[0-3]):[0-5]\d$/.test(d.horaRecordatorio) ? d.horaRecordatorio : INICIAL.horaRecordatorio,
+      // Antes solo había recordatorio: quien lo tenía encendido conserva los avisos.
+      avisos: (d.avisos ?? d.recordatorio) === true,
+      recordatorio: d.avisos === undefined || d.recordatorio === true,
+      horaRecordatorio: hora(d.horaRecordatorio, INICIAL.horaRecordatorio),
+      diasRecordatorio: dias.length ? dias : INICIAL.diasRecordatorio,
+      avisoAnimo: d.avisoAnimo !== false,
+      horaAnimo: hora(d.horaAnimo, INICIAL.horaAnimo),
+      avisoRacha: d.avisoRacha === true,
+      horaRacha: hora(d.horaRacha, INICIAL.horaRacha),
+      avisoResumen: d.avisoResumen === true,
     }
   } catch {
     return INICIAL
