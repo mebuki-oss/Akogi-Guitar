@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Boton } from '../componentes/Boton'
 import { avisosDisponibles, canalDe, cargarAvisos, contenido, crearCanales, estadoAndroid, mensajesAnimo, TIPOS, type Tipo } from '../lib/avisos'
 import { calcularRacha, claveFecha, minutosDelDia, type DatosPractica } from '../lib/practiceStore'
-import { contarPruebas, llenarMapa, practicarHoy, quitarPruebas, restarRacha, sumarRacha } from './pruebas'
+import { contarPruebas, llenarMapa, practicarHoy, quitarPruebas, restarRacha, sumarRacha, ultimaDeRacha } from './pruebas'
 
 const ID = 9990 // los avisos reales usan números menores de 50
 const NOMBRES: Record<Tipo, string> = { recordatorio: 'Recordatorio', animo: 'Ánimo', racha: 'Racha', resumen: 'Resumen' }
@@ -84,7 +84,7 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
           <span className="tabular-nums">{Math.round(minutosDelDia(datos.sesiones.filter((s) => s.fecha === hoy)))}</span> min · {pruebas} días de prueba
         </p>
         <div className="grid grid-cols-4 gap-2">
-          <Boton className={CORTO} disabled={!pruebas} onClick={restarRacha}>−1 día</Boton>
+          <Boton className={CORTO} disabled={!ultimaDeRacha(datos.sesiones)} onClick={restarRacha}>−1 día</Boton>
           <Boton className={CORTO} onClick={() => sumarRacha(1)}>+1 día</Boton>
           <Boton className={CORTO} onClick={() => sumarRacha(7)}>+7</Boton>
           <Boton className={CORTO} onClick={() => sumarRacha(30)}>+30</Boton>
