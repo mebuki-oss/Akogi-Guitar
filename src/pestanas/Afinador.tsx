@@ -16,7 +16,7 @@ const PAUSA_REFERENCIA = 2500
 export function Afinador() {
   const { t } = useTranslation()
   const { pulsaciones, alPulsar } = usePulsaciones()
-  const { estado, lectura, error, encender, apagar } = useAfinador()
+  const { estado, lectura, nivel, error, encender, apagar } = useAfinador()
   useRegistroAutomatico('Afinador', estado === 'escuchando')
   const [modo, setModo] = useState<Modo>('auto')
   const [objetivo, setObjetivo] = useState(0)
@@ -50,10 +50,10 @@ export function Afinador() {
     : t.afinador.esperaCualquiera
 
   return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 max-sm:-my-4">
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 max-sm:-my-4 apaisado:my-0 apaisado:grid apaisado:max-w-[860px] apaisado:grid-cols-[1.15fr_1fr] apaisado:grid-rows-[auto_auto_1fr] apaisado:gap-x-6 apaisado:gap-y-1.5">
       <div className="flex items-center justify-between gap-3">
         <ModoAfinador modo={modo} alCambiar={cambiarModo} />
-        <BotonMicrofono estado={estado} encender={encender} apagar={apagar} />
+        <BotonMicrofono estado={estado} nivel={nivel} encender={encender} apagar={apagar} />
       </div>
       {error && <p role="alert" className="text-sm text-alto">{t.afinador.errores[error]}</p>}
       <MedidorTono indice={indice} cents={cents} frecuencia={medida?.frecuencia ?? null} espera={espera} />
