@@ -1,9 +1,10 @@
 import type { Textos } from '../i18n'
-import { marcarCambio } from './marca'
+import { avisarProgreso, marcarCambio } from './marca'
+import { RUTINA_INICIAL, type Progreso } from './progreso'
 
 /**
  * Datos de práctica: se guardan en el localStorage de este navegador.
- * Las preferencias se pueden copiar además en la nube (sync.ts).
+ * Con una cuenta se copian además en la nube (sync.ts).
  * Las fechas son claves locales AAAA-MM-DD, para que el día cambie a medianoche.
  */
 export const CATEGORIAS = ['Metrónomo', 'Afinador', 'Acordes', 'Canción', 'Otro'] as const
@@ -30,7 +31,11 @@ export interface DatosPractica {
   meta: number
   registroAutomatico: boolean
   rutina: Tarea[]
+  /** Momento del último cambio de la rutina; 0 si no se sabe. */
+  rutinaActualizada: number
   sesiones: Sesion[]
+  /** Sesiones borradas, para que no vuelvan desde otro dispositivo. */
+  borradas: string[]
 }
 export interface EstadoPractica {
   datos: DatosPractica
@@ -49,13 +54,10 @@ const inicial = (): DatosPractica => ({
   nombre: NOMBRE,
   meta: 15,
   registroAutomatico: true,
-  rutina: [
-    { id: 'afinar', texto: 'Afinar la guitarra', minutos: 2 },
-    { id: 'cambios', texto: 'Cambio de acordes', minutos: 5 },
-    { id: 'metronomo', texto: 'Metrónomo', minutos: 5 },
-    { id: 'cancion', texto: 'Canción', minutos: 10 },
-  ],
+  rutina: RUTINA_INICIAL,
+  rutinaActualizada: 0,
   sesiones: [],
+  borradas: [],
 })
 
 /* ---------- Fechas ---------- */
@@ -83,7 +85,7 @@ const TEXTOS_V1: Record<string, string> = {
   cancion: 'Practicar una canción',
 }
 const renovarTarea = (t: Tarea): Tarea =>
-  t.texto === TEXTOS_V1[t.id] ? { ...t, texto: inicial().rutina.find((n) => n.id === t.id)!.texto } : t
+  t.texto === TEXTOS_V1[t.id] ? { ...t, texto: RUTINA_INICIAL.find((n) => n.id === t.id)!.texto } : t
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const minutosValidos = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
@@ -99,6 +101,17 @@ const esSesion = (v: unknown): v is Sesion =>
   CATEGORIAS.includes(v.categoria as Categoria) &&
   minutosValidos(v.minutos) &&
   typeof v.nota === 'string'
+
+const extras = (d: Record<string, unknown>) => ({
+  rutinaActualizada: minutosValidos(d.rutinaActualizada) ? d.rutinaActualizada : 0,
+  borradas: Array.isArray(d.borradas) ? d.borradas.filter((id) => typeof id === 'string') : [],
+})
+
+/** Progreso que llega de la nube; null si todavía no hay. */
+export const leerProgreso = (v: unknown): Progreso | null =>
+  esObjeto(v) && Array.isArray(v.rutina) && Array.isArray(v.sesiones)
+    ? { ...extras(v), rutina: v.rutina.filter(esTarea), sesiones: v.sesiones.filter(esSesion) }
+    : null
 
 function leer(): DatosPractica {
   const base = inicial()
@@ -118,6 +131,7 @@ function leer(): DatosPractica {
       registroAutomatico: antigua || d.registroAutomatico === true,
       rutina: antigua ? rutina.map(renovarTarea) : rutina,
       sesiones: Array.isArray(d.sesiones) ? d.sesiones.filter(esSesion) : [],
+      ...extras(d),
     }
   } catch {
     // Conserva una copia de lo ilegible antes de empezar de cero.
@@ -162,6 +176,14 @@ export const suscribir = (f: () => void) => {
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 const ajustar = (minutos: number) => Math.min(MINUTOS_MAX, Math.max(1, Math.round(minutos) || 1))
 
+/** Cambios del usuario en sus sesiones o su rutina: se avisa para copiarlos en la nube. */
+const practicar = (cambio: (d: DatosPractica) => Partial<DatosPractica>) => {
+  cambiar(cambio)
+  avisarProgreso()
+}
+
+export const aplicarProgreso = (p: Progreso) => cambiar(() => p)
+
 type Preferencias = Pick<DatosPractica, 'nombre' | 'meta' | 'registroAutomatico'>
 const preferir = (p: Partial<Preferencias>) => {
   cambiar(() => p)
@@ -189,12 +211,16 @@ const crearSesion = (s: Omit<Sesion, 'id' | 'fecha' | 'momento'>): Sesion => ({
 /** Devuelve el id, para poder deshacer el registro. */
 export function registrarSesion(categoria: Categoria, minutos: number, nota = '') {
   const sesion = crearSesion({ categoria, minutos: ajustar(minutos), nota: nota.trim(), origen: 'manual' })
-  cambiar((d) => ({ sesiones: [...d.sesiones, sesion] }))
+  practicar((d) => ({ sesiones: [...d.sesiones, sesion] }))
   return sesion.id
 }
 
-export const borrarSesion = (id: string) =>
-  cambiar((d) => ({ sesiones: d.sesiones.filter((s) => s.id !== id) }))
+const sinSesiones = (d: DatosPractica, sobra: (s: Sesion) => boolean) => ({
+  sesiones: d.sesiones.filter((s) => !sobra(s)),
+  borradas: [...d.borradas, ...d.sesiones.filter(sobra).map((s) => s.id)],
+})
+
+export const borrarSesion = (id: string) => practicar((d) => sinSesiones(d, (s) => s.id === id))
 
 /**
  * Registro discreto para el metrónomo, el afinador u otras herramientas.
@@ -204,7 +230,7 @@ export function registrarUso(categoria: Categoria, segundos: number) {
   if (!estado.datos.registroAutomatico || !(segundos >= 10)) return
   const minutos = Math.min(segundos / 60, 180)
   const fecha = claveFecha()
-  cambiar(({ sesiones }) => {
+  practicar(({ sesiones }) => {
     const previa = sesiones.find((s) => s.origen === 'auto' && s.fecha === fecha && s.categoria === categoria)
     return {
       sesiones: previa
@@ -224,28 +250,46 @@ const categoriaDeTarea = (texto: string): Categoria => {
 }
 
 export const anadirTarea = (texto: string, minutos: number) =>
-  cambiar((d) => ({ rutina: [...d.rutina, { id: nuevoId(), texto: texto.trim(), minutos: ajustar(minutos) }] }))
+  practicar((d) => ({
+    rutina: [...d.rutina, { id: nuevoId(), texto: texto.trim(), minutos: ajustar(minutos) }],
+    rutinaActualizada: Date.now(),
+  }))
 
-export const borrarTarea = (id: string) => cambiar((d) => ({ rutina: d.rutina.filter((t) => t.id !== id) }))
+export const borrarTarea = (id: string) =>
+  practicar((d) => ({ rutina: d.rutina.filter((t) => t.id !== id), rutinaActualizada: Date.now() }))
 
 /** Marcar una tarea crea su sesión de hoy; desmarcarla la retira. */
 export function alternarTarea(tarea: Tarea) {
   const hoy = claveFecha()
   const esSuya = (s: Sesion) => s.tareaId === tarea.id && s.fecha === hoy
-  cambiar(({ sesiones }) => ({
-    sesiones: sesiones.some(esSuya)
-      ? sesiones.filter((s) => !esSuya(s))
-      : [
-          ...sesiones,
-          crearSesion({
-            categoria: categoriaDeTarea(tarea.texto),
-            minutos: tarea.minutos,
-            nota: tarea.texto,
-            origen: 'rutina',
-            tareaId: tarea.id,
-          }),
-        ],
-  }))
+  practicar((d) =>
+    d.sesiones.some(esSuya)
+      ? sinSesiones(d, esSuya)
+      : {
+          sesiones: [
+            ...d.sesiones,
+            crearSesion({
+              categoria: categoriaDeTarea(tarea.texto),
+              minutos: tarea.minutos,
+              nota: tarea.texto,
+              origen: 'rutina',
+              tareaId: tarea.id,
+            }),
+          ],
+        },
+  )
+}
+
+/** Prepara un respaldo para que la nube no lo deshaga: lo que trae cuenta como lo más reciente. */
+export function prepararRespaldo(practica: { sesiones: unknown[] }) {
+  const borradas = new Set(estado.datos.borradas)
+  return {
+    ...practica,
+    // Una sesión borrada que vuelve con el respaldo necesita otro id: el suyo sigue marcado como borrado.
+    sesiones: practica.sesiones.map((s) => (esSesion(s) && borradas.has(s.id) ? { ...s, id: nuevoId() } : s)),
+    borradas: [...borradas],
+    rutinaActualizada: Date.now(),
+  }
 }
 
 /* ---------- Cálculos ---------- */
