@@ -339,6 +339,8 @@ export const es = {
     importar: 'Importar JSON',
     cancelar: 'Cancelar',
     reemplazar: 'Reemplazar',
+    exportado: 'Respaldo guardado.',
+    errorExportar: 'No se pudo guardar el respaldo. Prueba con otra carpeta.',
     importado: 'Respaldo importado.',
     errorArchivo: 'Ese archivo no es un respaldo de Akogi.',
     errorGuardar: 'No se pudo guardar el respaldo. Libera espacio en el navegador e inténtalo de nuevo.',
