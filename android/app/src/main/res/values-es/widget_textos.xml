@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descripcion">Tu racha y tu práctica de hoy</string>
+    <string name="widget_inicio">Toca para empezar</string>
+    <string name="widget_nombre_racha">Racha</string>
+    <string name="widget_nombre_semana">Racha y semana</string>
+    <string name="widget_nombre_mapa">Mapa de práctica</string>
+    <string name="widget_calma">¡Hora de practicar!</string>
+    <string name="widget_logrado">¡Racha a salvo!</string>
+    <string name="widget_urgente">¡No pierdas tu racha!</string>
+    <string name="widget_menos">Menos</string>
+    <string name="widget_mas">Más</string>
+    <string name="widget_minutos">%1$d / %2$d min</string>
+    <string name="widget_de_racha">de racha</string>
+    <string-array name="widget_dormida">
+        <item>Zzz… cinco minutitos más…</item>
+        <item>Zzz… sueño con un solo de guitarra…</item>
+        <item>Zzz… despiértame con un acorde…</item>
+        <item>Zzz… la, la, la… zzz…</item>
+        <item>Zzz… mmm… ¿ya toca tocar?</item>
+    </string-array>
+    <plurals name="widget_dias">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+</resources>
