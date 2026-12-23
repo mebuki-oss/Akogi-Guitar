@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { rasguear } from '../audio/cuerdas'
+import { cargarSonido } from '../audio/carga'
 import { Boton } from '../componentes/Boton'
 import { Diapason } from '../componentes/Diapason'
 import { ManoDedos } from '../componentes/ManoDedos'
@@ -59,7 +59,7 @@ export function Acordes() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -18 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.12 }}
           >
             {cifra}
           </motion.p>
@@ -91,7 +91,7 @@ export function Acordes() {
           alCambiar={(nuevo) => { setTipo(nuevo); setVariante(0) }}
           className="grid-cols-3"
         />
-        <Boton variante="principal" className="min-h-14 md:order-2" onClick={() => void rasguear(posicion, alPulsar)}>
+        <Boton variante="principal" className="min-h-14 md:order-2" onClick={() => void cargarSonido().then((s) => s.rasguear(posicion, alPulsar)).catch(() => {})}>
           {t.acordes.rasguear}
         </Boton>
       </div>
