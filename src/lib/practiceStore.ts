@@ -1,6 +1,6 @@
 import type { Textos } from '../i18n'
 import { avisarProgreso, marcarCambio } from './marca'
-import { RUTINA_INICIAL, type Progreso } from './progreso'
+import { DE_PRUEBA, RUTINA_INICIAL, type Progreso } from './progreso'
 
 /**
  * Datos de práctica: se guardan en el localStorage de este navegador.
@@ -96,6 +96,7 @@ const esTarea = (v: unknown): v is Tarea =>
 const esSesion = (v: unknown): v is Sesion =>
   esObjeto(v) &&
   typeof v.id === 'string' &&
+  (__PANEL__ || !v.id.startsWith(DE_PRUEBA)) && // la versión final no hereda los días de prueba
   /^\d{4}-\d{2}-\d{2}$/.test(String(v.fecha)) &&
   typeof v.momento === 'number' &&
   CATEGORIAS.includes(v.categoria as Categoria) &&
