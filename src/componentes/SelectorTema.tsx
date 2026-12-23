@@ -17,7 +17,7 @@ export function SelectorTema() {
             aria-label={t.ajustes.temas[id]}
             aria-pressed={id === tema}
             onClick={() => cambiarTema(id)}
-            className={`flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition-colors ${id === tema ? 'border-laton bg-felpa' : 'border-transparent text-polvo hover:bg-felpa hover:text-hueso'}`}
+            className={`flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition-colors ${id === tema ? 'border-laton bg-estuche/50' : 'border-transparent text-polvo hover:bg-estuche/50 hover:text-hueso'}`}
           >
             {/* La muestra toma los colores de su propio tema. */}
             <span data-theme={id} className="flex size-8 items-center justify-center rounded-full border border-costura bg-estuche">
