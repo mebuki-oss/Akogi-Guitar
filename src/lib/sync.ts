@@ -2,10 +2,11 @@
  * Copia opcional de las preferencias en Supabase. localStorage manda siempre:
  * si la nube falla o no está configurada, la aplicación no se entera.
  */
+import { Capacitor } from '@capacitor/core'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { alCambiarPreferencias, guardarMarca, leerMarca } from './marca'
 import { aplicarPreferencias, obtenerEstado } from './practiceStore'
-import { CLAVE_SESION, crearCliente, haySesion } from './supabase'
+import { CLAVE_SESION, crearCliente, haySesion, nubeDisponible } from './supabase'
 import { buscarTema, cambiarTema, temaActual } from './tema'
 
 export interface EstadoNube {
@@ -14,6 +15,9 @@ export interface EstadoNube {
 }
 
 const ESPERA = 1500
+/** En Android, Google vuelve a la aplicación por este enlace (AndroidManifest.xml y Supabase). */
+const RETORNO = 'com.akogi.app://login-callback'
+const nativa = Capacitor.isNativePlatform()
 
 let estado: EstadoNube = { conSesion: false, etiqueta: 'local' }
 let usuario: string | null = null
@@ -81,11 +85,23 @@ async function sincronizar(operacion: (id: string) => Promise<void>) {
 }
 
 export async function entrarConGoogle() {
-  const { error } = await (await conectar()).auth.signInWithOAuth({
+  const { data, error } = await (await conectar()).auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin + window.location.pathname },
+    options: {
+      redirectTo: nativa ? RETORNO : window.location.origin + window.location.pathname,
+      skipBrowserRedirect: nativa,
+    },
   })
   if (error) throw error
+  // Google no permite entrar desde un WebView: se abre en el navegador del sistema.
+  if (nativa) await (await import('@capacitor/browser')).Browser.open({ url: data.url! })
+}
+
+/** Cambia el código que trae el enlace por la sesión; onAuthStateChange hace el resto. */
+async function completarAcceso(enlace: string) {
+  if (!enlace.startsWith(RETORNO)) return
+  const codigo = new URL(enlace).searchParams.get('code')
+  if (codigo) await (await conectar()).auth.exchangeCodeForSession(codigo)
 }
 
 export async function salir() {
@@ -124,6 +140,10 @@ const conectarSiHaySesion = () => {
   if (haySesion()) conectar().catch(() => {})
 }
 conectarSiHaySesion()
+if (nativa && nubeDisponible)
+  void import('@capacitor/app').then(({ App }) =>
+    App.addListener('appUrlOpen', ({ url }) => void completarAcceso(url).catch(() => {})),
+  )
 window.addEventListener('storage', (e) => {
   if (e.key && e.key === CLAVE_SESION) conectarSiHaySesion() // sesión iniciada en otra ventana
 })
