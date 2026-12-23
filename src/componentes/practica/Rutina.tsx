@@ -13,7 +13,7 @@ function Tarjeta({ tarea, hecha, editando }: { tarea: Tarea; hecha: boolean; edi
   const texto = textoTarea(t, tarea.texto)
   return (
     <div className={`flex items-center rounded-2xl transition-colors ${hecha ? 'bg-felpa/50' : 'bg-felpa'}`}>
-      <label className="flex min-h-16 min-w-0 grow cursor-pointer items-center gap-4 px-4 py-3">
+      <label className="flex min-h-16 min-w-0 grow cursor-pointer items-center gap-4 px-4 py-3 apaisado:min-h-12 apaisado:py-2">
         <input type="checkbox" className="peer sr-only" checked={hecha} onChange={() => alternarTarea(tarea)} />
         <motion.span
           className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 outline-offset-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-foco ${hecha ? 'border-laton bg-laton' : 'border-costura'}`}
@@ -122,7 +122,7 @@ export function Rutina({ datos, hoy }: { datos: DatosPractica; hoy: string }) {
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <div className="py-1.5">
+              <div className="py-1.5 apaisado:py-1">
                 <Tarjeta tarea={tarea} hecha={hechas.has(tarea.id)} editando={editando} />
               </div>
             </motion.li>
