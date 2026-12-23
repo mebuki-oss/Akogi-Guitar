@@ -36,6 +36,16 @@ android {
     }
 }
 
+// La versión final no puede llevar el panel de desarrollo (npm run build:dev).
+tasks.configureEach { tarea ->
+    if (tarea.name == 'preReleaseBuild') {
+        tarea.doFirst {
+            if (!fileTree('src/main/assets/public').matching { include '**/PanelDev*' }.isEmpty())
+                throw new GradleException('Lleva el panel de desarrollo. Ejecuta: npm run build && npx cap sync android')
+        }
+    }
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
