@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { CUERDAS, estaAfinada, MARGEN_AFINADO } from '../datos/afinacion'
+import { useNotas } from '../hooks/useNotas'
 import { useTranslation } from '../i18n'
 
 const MARCAS = Array.from({ length: 21 }, (_, i) => (i - 10) * 5)
@@ -18,6 +19,7 @@ interface Props {
 /** Medidor horizontal de −50 a +50 cents. */
 export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
   const { t, idioma } = useTranslation()
+  const { principal } = useNotas()
   const afinada = cents !== null && estaAfinada(cents)
   const redondeo = Math.round(cents ?? 0)
   const posicion = 50 + Math.max(-50, Math.min(50, cents ?? 0))
@@ -25,7 +27,8 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
   const pista = cents === null ? espera : afinada ? t.afinador.afinada : cents < 0 ? t.afinador.aprieta : t.afinador.afloja
 
   return (
-    <div>
+    // En horizontal ocupa el alto libre, en su propio panel y con la nota más grande.
+    <div className="apaisado:row-start-3 apaisado:flex apaisado:flex-col apaisado:justify-center apaisado:rounded-3xl apaisado:bg-felpa apaisado:px-5 apaisado:py-2">
       <div className="flex items-center gap-4 text-sm text-polvo">
         <span>{t.afinador.grave}</span>
         <div className="relative h-10 grow" aria-hidden="true">
@@ -55,13 +58,13 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
         <span>{t.afinador.aguda}</span>
       </div>
 
-      <div className="mt-1 flex h-[72px] flex-col items-center justify-center text-center">
+      <div className="mt-1 flex h-[72px] apaisado:h-24 flex-col items-center justify-center text-center">
         {indice !== null && (
-          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-4 text-polvo tabular-nums">
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline gap-4 text-polvo tabular-nums apaisado:gap-2 apaisado:text-sm">
             <span className="text-right">
               {cents !== null && `${redondeo > 0 ? '+' : redondeo < 0 ? '−' : ''}${Math.abs(redondeo)} ${t.afinador.cents}`}
             </span>
-            <span className="font-partitura text-4xl leading-none font-bold text-hueso">{CUERDAS[indice].nota}</span>
+            <span className="font-partitura text-4xl leading-none font-bold text-hueso apaisado:text-5xl">{principal(CUERDAS[indice].nota)}</span>
             <span className="text-left">{frecuencia !== null && `${frecuencia.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hz`}</span>
           </div>
         )}
