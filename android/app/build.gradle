@@ -28,8 +28,21 @@ android {
             enableSplit = false
         }
     }
+    // Clave de Google Play: solo la da `npm run firmar`. Sin ella, la versión final se compila sin firmar.
+    def clave = System.getenv('AKOGI_CLAVE')
+    signingConfigs {
+        if (clave) {
+            release {
+                storeFile = file(clave)
+                storePassword = System.getenv('AKOGI_CONTRASENA')
+                keyAlias = 'akogi'
+                keyPassword = System.getenv('AKOGI_CONTRASENA')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (clave) signingConfig = signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
