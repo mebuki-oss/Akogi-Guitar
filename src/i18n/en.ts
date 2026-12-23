@@ -174,7 +174,7 @@ export const en: Textos = {
     paso: (n, total) => `Step ${n} of ${total}: `,
     repetir: 'View welcome tutorial',
     sinCuenta: 'Continue without an account (local only)',
-    googleDetalle: 'Google is optional: it backs up your name, goal, theme and automatic tracking. Your sessions and routine aren’t backed up.',
+    googleDetalle: 'Google is optional: it backs up your sessions, streak and routine, plus your name, goal, theme and automatic tracking.',
     pasos: [
       { titulo: 'Welcome to Akogi', texto: 'Your guitar companion: metronome, tuner, chords and daily practice in one place.' },
       { titulo: 'Rhythm and tuning', texto: 'Set the BPM and follow the beat on screen. Tune string by string: Auto recognizes the one you play, and Manual locks the note you choose.' },
@@ -186,7 +186,7 @@ export const en: Textos = {
     privacidad: [
       { titulo: 'On your device', texto: 'Your sessions, routine and settings are saved in this browser. You can delete them anytime.' },
       { titulo: 'Microphone', texto: 'The tuner only listens when you turn it on. It never records or sends the sound.' },
-      { titulo: 'Google, only if you want', texto: 'If you sign in, we store basic account details, such as your email, and your preferences.' },
+      { titulo: 'Google, only if you want', texto: 'If you sign in, we store basic account details, such as your email, your preferences, your sessions and your routine.' },
     ],
   },
 
@@ -211,6 +211,6 @@ export const en: Textos = {
     salir: 'Sign out',
     estados: { local: 'Local only', sincronizando: 'Syncing...', sincronizado: 'Synced' },
     fallo: 'Something went wrong. Please try again.',
-    detalle: 'Optional: backs up your name, goal, theme and automatic tracking. Your sessions and routine are saved only in this browser.',
+    detalle: 'Optional: backs up your sessions, streak and routine to your account, plus your name, goal, theme and automatic tracking.',
   },
 }
