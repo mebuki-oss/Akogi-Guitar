@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from '../../i18n'
-import { borrarDatosLocales, descargarRespaldo, leerRespaldo, restaurarRespaldo, type Respaldo } from '../../lib/respaldo'
+import { borrarDatosLocales, exportarRespaldo, leerRespaldo, restaurarRespaldo, type Respaldo } from '../../lib/respaldo'
 import { Boton } from '../Boton'
 
 function Confirmar({ texto, aceptar, alAceptar, alCancelar }: { texto: string; aceptar: string; alAceptar: () => void; alCancelar: () => void }) {
@@ -22,8 +22,18 @@ export function DatosLocales() {
   const archivo = useRef<HTMLInputElement>(null)
   const [pendiente, setPendiente] = useState<Respaldo | null>(null)
   const [borrando, setBorrando] = useState(false)
-  const [aviso, setAviso] = useState<'importado' | 'errorArchivo' | 'errorGuardar' | null>(null)
+  const [aviso, setAviso] = useState<'exportado' | 'importado' | 'errorExportar' | 'errorArchivo' | 'errorGuardar' | null>(null)
 
+  const bien = aviso === 'exportado' || aviso === 'importado'
+
+  const exportar = async () => {
+    setAviso(null)
+    try {
+      if (await exportarRespaldo()) setAviso('exportado')
+    } catch {
+      setAviso('errorExportar')
+    }
+  }
   const elegir = async (f?: File) => {
     if (!f) return
     setAviso(null)
@@ -48,7 +58,7 @@ export function DatosLocales() {
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
-        <Boton className="!px-3" onClick={descargarRespaldo}>{t.respaldo.exportar}</Boton>
+        <Boton className="!px-3" onClick={exportar}>{t.respaldo.exportar}</Boton>
         <Boton className="!px-3" onClick={() => archivo.current?.click()}>{t.respaldo.importar}</Boton>
       </div>
       <input
@@ -70,7 +80,7 @@ export function DatosLocales() {
         />
       )}
       {aviso && (
-        <p role={aviso === 'importado' ? 'status' : 'alert'} className={`text-sm ${aviso === 'importado' ? 'text-afinado' : 'text-alto'}`}>
+        <p role={bien ? 'status' : 'alert'} className={`text-sm ${bien ? 'text-afinado' : 'text-alto'}`}>
           {t.respaldo[aviso]}
         </p>
       )}
