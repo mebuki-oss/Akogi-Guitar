@@ -1,11 +1,10 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react'
 import { useAjustesLocales, cambiarAjuste, A4_MAX, A4_MIN } from '../../lib/ajustesLocales'
 import { cambiarIdioma, IDIOMAS, idiomaDelDispositivo, nombreVisible, useTranslation, type Idioma, type Preferencia } from '../../i18n'
 import { CREDITO, NOMBRE, VERSION } from '../../lib/app'
 import { abrirOnboarding } from '../../lib/onboarding'
 import { pantallaDisponible } from '../../lib/pantalla'
 import { cambiarMeta, cambiarNombre, cambiarRegistroAutomatico, METAS, type DatosPractica } from '../../lib/practiceStore'
-import { cambiarRecordatorio, recordatorioDisponible, useRecordatorioBloqueado } from '../../lib/recordatorio'
 import { vibracionDisponible } from '../../lib/vibracion'
 import { Selector } from '../Selector'
 import { SelectorTema } from '../SelectorTema'
@@ -13,6 +12,9 @@ import { DatosLocales } from './DatosLocales'
 import { EliminarCuenta } from './EliminarCuenta'
 import { CAMPO } from './estilos'
 import { Interruptor } from './Interruptor'
+import { Notificaciones } from './Notificaciones'
+
+const PanelDev = __PANEL__ ? lazy(() => import('../../dev/PanelDev')) : null
 
 const nombreDe = (idioma: Idioma) => IDIOMAS.find((i) => i.id === idioma)!.nombre
 const OPCIONES = METAS.map((m) => ({ clave: String(m), valor: m, contenido: m }))
@@ -26,8 +28,7 @@ const Seccion = ({ titulo, children }: { titulo: string; children: ReactNode }) 
 
 export function Ajustes({ datos }: { datos: DatosPractica }) {
   const { t, preferencia } = useTranslation()
-  const { notacion, a4, pantallaEncendida, vibracion, recordatorio, horaRecordatorio } = useAjustesLocales()
-  const bloqueado = useRecordatorioBloqueado()
+  const { notacion, a4, pantallaEncendida, vibracion } = useAjustesLocales()
   const [borrador, setBorrador] = useState<string | null>(null) // null: no se está escribiendo
   const relleno = { '--relleno': `${((a4 - A4_MIN) / (A4_MAX - A4_MIN)) * 100}%` } as CSSProperties
 
@@ -86,24 +87,6 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
           activo={datos.registroAutomatico}
           alCambiar={cambiarRegistroAutomatico}
         />
-        <Interruptor
-          etiqueta={t.ajustes.recordatorio}
-          detalle={recordatorioDisponible ? t.ajustes.recordatorioDetalle : t.ajustes.recordatorioWeb}
-          activo={recordatorio}
-          alCambiar={(v) => void cambiarRecordatorio(v)}
-        />
-        {recordatorio && (
-          <label className="flex items-center justify-between gap-4">
-            <span className="text-polvo">{t.ajustes.recordatorioHora}</span>
-            <input
-              type="time"
-              className={`${CAMPO} !w-auto tabular-nums`}
-              value={horaRecordatorio}
-              onChange={(e) => e.target.value && cambiarAjuste({ horaRecordatorio: e.target.value })}
-            />
-          </label>
-        )}
-        {recordatorio && bloqueado && <p role="alert" className="text-sm text-alto">{t.ajustes.recordatorioBloqueado}</p>}
         {pantallaDisponible && (
           <Interruptor
             etiqueta={t.ajustes.pantalla}
@@ -112,6 +95,10 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             alCambiar={(v) => cambiarAjuste({ pantallaEncendida: v })}
           />
         )}
+      </Seccion>
+
+      <Seccion titulo={t.ajustes.notificaciones}>
+        <Notificaciones />
       </Seccion>
 
       <Seccion titulo={t.ajustes.audio}>
@@ -158,6 +145,14 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
         <DatosLocales />
         <EliminarCuenta />
       </Seccion>
+
+      {PanelDev && (
+        <Seccion titulo="Panel de desarrollo">
+          <Suspense>
+            <PanelDev datos={datos} />
+          </Suspense>
+        </Seccion>
+      )}
 
       <footer className="border-t border-costura pt-5 pb-2 text-center text-sm text-polvo">
         <p className="font-semibold text-hueso">{NOMBRE}</p>
