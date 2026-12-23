@@ -11,21 +11,43 @@ const REACCIONES = [
   { rotate: [0, -14, 12, -9, 6, 0], y: [0, -6, 0, -4, 0, 0] },
 ]
 
+/** Con qué frecuencia sale cada frase rara cuando la púa está despierta. */
+const SECRETA = 0.001 // una de cada mil
+const ANIME = 0.08
+const MEMES = 0.05
+
+const sortear = () => ({ grupo: Math.random(), azar: Math.random() })
+
 export function Cabecera({ datos, hoy, alAjustar }: { datos: DatosPractica; hoy: string; alAjustar: () => void }) {
-  const { t } = useTranslation()
+  const { t, idioma } = useTranslation()
   const { nombre, meta, sesiones } = datos
   const minutos = minutosDelDia(agruparPorDia(sesiones).get(hoy))
   const racha = calcularRacha(sesiones, hoy)
   const animo: Animo = minutos <= 0 ? 'dormida' : minutos < meta ? 'contenta' : 'celebra'
   const [mascota, animar] = useAnimate<HTMLSpanElement>()
-  const [toque, setToque] = useState<{ animo: Animo; n: number }>({ animo, n: 0 })
-  const n = toque.animo === animo ? toque.n : 0 // cada estado empieza por su primer mensaje
-  const opciones = t.practica.mensajes(racha, Math.ceil(meta - minutos))[animo]
-  const texto = opciones[n % opciones.length]
+  const [suerte, setSuerte] = useState(sortear)
+  const [toques, setToques] = useState(0)
+  const mensajes = t.practica.mensajes(racha, Math.ceil(meta - minutos))[animo]
+  const { musicos, anime, memes, secreta } = t.practica.frases
+
+  const fraseDe = ({ grupo, azar }: ReturnType<typeof sortear>) => {
+    const opciones =
+      animo === 'dormida' ? mensajes
+      : grupo < SECRETA ? [secreta]
+      : grupo < SECRETA + ANIME ? anime
+      : grupo < SECRETA + ANIME + MEMES ? memes
+      : [...mensajes, ...musicos]
+    return opciones[Math.floor(azar * opciones.length)]
+  }
+  const texto = fraseDe(suerte)
+  const largo = texto.length * (idioma === 'ja' ? 2 : 1) // los caracteres japoneses ocupan el doble
 
   const tocar = () => {
-    void animar(mascota.current, REACCIONES[n % 2], { duration: 0.65, ease: 'easeOut' })
-    setToque({ animo, n: n + 1 })
+    void animar(mascota.current, REACCIONES[toques % 2], { duration: 0.65, ease: 'easeOut' })
+    setToques(toques + 1)
+    let nueva = sortear()
+    while (fraseDe(nueva) === texto) nueva = sortear() // nunca la misma dos veces seguidas
+    setSuerte(nueva)
   }
 
   return (
@@ -54,11 +76,11 @@ export function Cabecera({ datos, hoy, alAjustar }: { datos: DatosPractica; hoy:
           {t.practica.dias(racha)}
         </p>
         <p className="mt-1.5 text-polvo">{t.practica.deRacha}</p>
-        <div role="status" className="mt-3 flex min-h-14 items-center">
+        <div role="status" className="mt-3 flex min-h-21 items-center">
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={texto}
-            className="text-lg text-balance"
+            className={`text-balance ${largo > 150 ? 'text-[13px]/5' : largo > 60 ? 'text-sm' : 'text-lg'}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
