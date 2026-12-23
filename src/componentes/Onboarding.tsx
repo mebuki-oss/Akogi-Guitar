@@ -164,8 +164,8 @@ function Panel() {
     setOcupado(true)
     setFallo(false)
     try {
-      await entrarConGoogle()
-      terminarOnboarding()
+      if (await entrarConGoogle()) terminarOnboarding()
+      else setOcupado(false)
     } catch {
       setFallo(true)
       setOcupado(false)
