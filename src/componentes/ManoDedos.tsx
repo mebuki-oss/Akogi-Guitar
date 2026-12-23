@@ -13,8 +13,8 @@ const TRAZOS = [
 export function ManoDedos({ usados }: { usados: number[] }) {
   const { t } = useTranslation()
   return (
-    <div className="mx-auto mt-5 flex w-fit items-center gap-7">
-      <svg viewBox="0 0 182 200" aria-hidden="true" className="w-32 shrink-0">
+    <div className="mx-auto flex w-fit items-center gap-7">
+      <svg viewBox="0 0 182 200" aria-hidden="true" className="w-[clamp(6rem,30vw,8rem)] shrink-0 md:w-32 apaisado:w-20">
         <line x1={68} y1={160} x2={22} y2={108} stroke="var(--costura)" strokeWidth={27} strokeLinecap="round" />
         {TRAZOS.map(({ base, yema, ancho }, i) => {
           const { numero, color } = DEDOS[i]
@@ -43,7 +43,8 @@ export function ManoDedos({ usados }: { usados: number[] }) {
         />
       </svg>
 
-      <div>
+      {/* En el teléfono basta con los números de la mano. */}
+      <div className="max-md:sr-only apaisado:sr-only">
         <h3 className="mb-1.5 text-polvo">{t.acordes.manoIzquierda}</h3>
         <ul>
           {DEDOS.map(({ numero, color }) => {
