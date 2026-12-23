@@ -28,10 +28,12 @@ const politica = (nube: string): Plugin => ({
   },
 })
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const nube = loadEnv(mode, process.cwd()).VITE_SUPABASE_URL
   return {
     plugins: [react(), tailwindcss(), politica(nube && URL.canParse(nube) ? new URL(nube).origin : '')],
+    // Panel de desarrollo: solo en `npm run dev` y `npm run build:dev`.
+    define: { __PANEL__: JSON.stringify(command === 'serve' || mode === 'panel') },
     build: { chunkSizeWarningLimit: 800 },
   }
 })
