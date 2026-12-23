@@ -44,14 +44,14 @@ function Panel({ titulo, alCerrar, children }: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.15 }}
       />
       <motion.div
         className="relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-felpa px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl apaisado:max-h-[calc(100dvh-0.75rem)] apaisado:max-w-[640px] apaisado:overscroll-contain apaisado:rounded-b-none apaisado:pb-[max(1rem,env(safe-area-inset-bottom))]"
         initial={{ y: '110%' }}
         animate={{ y: 0 }}
-        exit={{ y: '110%' }}
-        transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+        exit={{ y: '110%', transition: { duration: 0.16, ease: 'easeIn' } }}
+        transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
         drag="y"
         dragListener={false}
         dragControls={arrastre}
