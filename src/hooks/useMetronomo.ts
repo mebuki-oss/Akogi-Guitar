@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import * as Tone from 'tone'
-import { sonarClic } from '../audio/clics'
-import { iniciarAudio } from '../audio/motor'
+import { cargarSonido, sonido } from '../audio/carga'
 import { vibrar } from '../lib/vibracion'
 import { BPM_MAX, BPM_MIN, COMPASES, type Compas } from '../datos/compases'
 
@@ -15,16 +13,17 @@ export function useMetronomo() {
   const encendido = useRef(false)
   const siguiente = useRef(0)
   const compasActual = useRef(compas)
+  const bpmActual = useRef(bpm)
   const toques = useRef<number[]>([])
 
   useEffect(() => {
-    Tone.getTransport().bpm.value = bpm
+    bpmActual.current = bpm
+    sonido()?.fijarBpm(bpm)
   }, [bpm])
 
   const detener = useCallback(() => {
     encendido.current = false
-    Tone.getTransport().stop().cancel()
-    Tone.getDraw().cancel()
+    sonido()?.pararPulso()
     setActivo(false)
     setPulso(null)
   }, [])
@@ -33,22 +32,25 @@ export function useMetronomo() {
     if (encendido.current) return detener()
     encendido.current = true
     setActivo(true)
-    await iniciarAudio()
-    if (!encendido.current) return // se detuvo mientras arrancaba el audio
-    const transporte = Tone.getTransport()
-    transporte.stop().cancel()
-    siguiente.current = 0
-    transporte.scheduleRepeat((momento) => {
-      const { acentos } = compasActual.current
-      const indice = siguiente.current % acentos.length
-      siguiente.current = indice + 1
-      sonarClic(acentos[indice], momento)
-      Tone.getDraw().schedule(() => {
-        setPulso(indice)
-        vibrar(acentos[indice])
-      }, momento)
-    }, '4n')
-    transporte.start('+0.05')
+    try {
+      const { iniciarAudio, iniciarPulso, fijarBpm, sonarClic } = await cargarSonido()
+      await iniciarAudio()
+      if (!encendido.current) return // se detuvo mientras arrancaba el audio
+      fijarBpm(bpmActual.current)
+      siguiente.current = 0
+      iniciarPulso((momento) => {
+        const { acentos } = compasActual.current
+        const indice = siguiente.current % acentos.length
+        siguiente.current = indice + 1
+        sonarClic(acentos[indice], momento)
+        return () => {
+          setPulso(indice)
+          vibrar(acentos[indice])
+        }
+      })
+    } catch {
+      detener()
+    }
   }, [detener])
 
   useEffect(() => detener, [detener])
