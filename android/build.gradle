@@ -24,6 +24,19 @@ allprojects {
     }
 }
 
+// Este complemento exige tener instalado Java 21. Se compila con el Java que ya usa Gradle,
+// generando código para Java 21 como los demás módulos.
+subprojects {
+    if (name == 'capacitor-local-notifications') {
+        afterEvaluate {
+            kotlin {
+                jvmToolchain(JavaVersion.current().majorVersion.toInteger())
+                compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+            }
+        }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
