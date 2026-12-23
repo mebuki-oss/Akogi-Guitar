@@ -218,6 +218,7 @@ export const es = {
   ajustes: {
     titulo: 'Ajustes',
     version: (v: string) => `Versión ${v}`,
+    politica: 'Política de privacidad',
     general: 'General',
     practica: 'Práctica',
     audio: 'Afinador y audio',
@@ -324,11 +325,11 @@ export const es = {
       { titulo: 'Ritmo y afinación', texto: 'Elige los BPM y sigue el pulso con la vista. Afina cuerda por cuerda: en Auto, Akogi reconoce la que tocas; en Manual, fijas tú la nota.' },
       { titulo: 'Acordes a todo color', texto: 'Busca un acorde y mira dónde va cada dedo. Cada color es un dedo, y puedes escuchar cómo suena.' },
       { titulo: 'Tu rutina diaria', texto: 'Crea tareas con «+ Añadir» y márcalas al terminar. También puedes registrar cualquier sesión de práctica.' },
-      { titulo: 'Tu privacidad, primero', texto: 'Puedes usar Akogi sin cuenta. No recopilamos datos sobre cómo practicas.' },
+      { titulo: 'Tu privacidad, primero', texto: 'Puedes usar Akogi sin cuenta. Tu práctica se queda en este dispositivo, salvo que la guardes con Google.' },
       { titulo: 'Tu progreso es tuyo', texto: 'En Perfil verás tu racha y tu mapa de práctica. Todo se guarda en este dispositivo. En Ajustes puedes elegir entre 5 temas y 4 idiomas.' },
     ],
     privacidad: [
-      { titulo: 'En tu dispositivo', texto: 'Tus sesiones, tu rutina y tus ajustes se guardan en este navegador. Puedes borrarlos cuando quieras.' },
+      { titulo: 'En tu dispositivo', texto: 'Tus sesiones, tu rutina y tus ajustes se guardan aquí. Puedes borrarlos cuando quieras.' },
       { titulo: 'Micrófono', texto: 'El afinador solo escucha cuando lo activas. No graba ni envía el sonido.' },
       { titulo: 'Google, solo si quieres', texto: 'Si inicias sesión, guardamos los datos básicos de tu cuenta, como tu correo, tus preferencias, tus sesiones y tu rutina.' },
     ],
