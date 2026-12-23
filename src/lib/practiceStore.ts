@@ -223,22 +223,33 @@ const sinSesiones = (d: DatosPractica, sobra: (s: Sesion) => boolean) => ({
 
 export const borrarSesion = (id: string) => practicar((d) => sinSesiones(d, (s) => s.id === id))
 
-/**
- * Registro discreto para el metrónomo, el afinador u otras herramientas.
- * Respeta la preferencia del usuario y acumula el uso del día en una sola sesión.
- */
-export function registrarUso(categoria: Categoria, segundos: number) {
-  if (!estado.datos.registroAutomatico || !(segundos >= 10)) return
-  const minutos = Math.min(segundos / 60, 180)
-  const fecha = claveFecha()
+const USO_MINIMO = 10_000
+const USO_MAXIMO = 180 * 60_000
+
+function anotarUso(categoria: Categoria, desde: number, hasta: number) {
+  if (hasta - desde < USO_MINIMO) return
+  const fecha = claveFecha(new Date(desde))
+  const minutos = (hasta - desde) / 60_000
   practicar(({ sesiones }) => {
     const previa = sesiones.find((s) => s.origen === 'auto' && s.fecha === fecha && s.categoria === categoria)
     return {
       sesiones: previa
-        ? sesiones.map((s) => (s === previa ? { ...s, minutos: s.minutos + minutos, momento: Date.now() } : s))
-        : [...sesiones, crearSesion({ categoria, minutos, nota: '', origen: 'auto' })],
+        ? sesiones.map((s) => (s === previa ? { ...s, minutos: s.minutos + minutos, momento: hasta } : s))
+        : [...sesiones, { ...crearSesion({ categoria, minutos, nota: '', origen: 'auto' }), fecha, momento: hasta }],
     }
   })
+}
+
+/**
+ * Registro discreto para el metrónomo, el afinador u otras herramientas, entre dos momentos.
+ * Respeta la preferencia del usuario y acumula el uso del día en una sola sesión; lo que cruza la medianoche se reparte.
+ */
+export function registrarUso(categoria: Categoria, desde: number, hasta: number) {
+  if (!estado.datos.registroAutomatico) return
+  const fin = Math.min(hasta, desde + USO_MAXIMO)
+  const medianoche = aFecha(claveFecha(new Date(fin))).getTime()
+  if (desde < medianoche) anotarUso(categoria, desde, medianoche - 1)
+  anotarUso(categoria, Math.max(desde, medianoche), fin)
 }
 
 /** Reconoce la categoría en los cuatro idiomas de la interfaz. */
