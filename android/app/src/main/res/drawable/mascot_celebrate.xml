@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hoy ya practicó. Para usar otra imagen: borra este archivo y pon drawable-nodpi/mascot_celebrate.png. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="170dp"
+    android:viewportWidth="200"
+    android:viewportHeight="170">
+    <group android:translateY="-14">
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M100 24C122 24 142 27 154 32.5C162 36.3 165 41 165 49C165 74 155 116 115 164C110 170 105.5 174 100 174C94.5 174 90 170 85 164C45 116 35 74 35 49C35 41 38 36.3 46 32.5C58 27 78 24 100 24Z" />
+        <path
+            android:strokeColor="?attr/akogiBrillo"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.75"
+            android:pathData="M49 54Q53 42 74 39" />
+        <path
+            android:fillColor="?attr/akogiRubor"
+            android:fillAlpha="0.7"
+            android:pathData="M56 99a8 5 0 1 0 16 0a8 5 0 1 0 -16 0ZM128 99a8 5 0 1 0 16 0a8 5 0 1 0 -16 0Z" />
+        <path
+            android:strokeColor="?attr/akogiTinta"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M69 86Q78 73 87 86M113 86Q122 73 131 86" />
+        <path
+            android:fillColor="?attr/akogiTinta"
+            android:pathData="M86 100H114Q113 119 100 119Q87 119 86 100Z" />
+        <path
+            android:fillColor="?attr/akogiRubor"
+            android:pathData="M93 114Q100 108 107 114Q104 119 100 119Q96 119 93 114Z" />
+        <path
+            android:fillColor="?attr/akogiAcento"
+            android:pathData="M28 17Q28 25 36 25Q28 25 28 33Q28 25 20 25Q28 25 28 17ZM174 16Q174 27 185 27Q174 27 174 38Q174 27 163 27Q174 27 174 16ZM188 124Q188 132 196 132Q188 132 188 140Q188 132 180 132Q188 132 188 124ZM14 125Q14 134 23 134Q14 134 14 143Q14 134 5 134Q14 134 14 125Z" />
+    </group>
+</vector>
