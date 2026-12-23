@@ -30,8 +30,7 @@ export function Clavijero({ pulsaciones, activa, midiendo, afinada, fijada, alTo
   return (
     // El ancho depende de la altura libre para que todo quepa sin desplazarse.
     <div
-      className="relative mx-auto aspect-[380/350]"
-      style={{ width: 'max(240px, min(100%, 440px, (100dvh - 356px) * 1.086))' }}
+      className="relative mx-auto aspect-[380/350] w-[max(240px,min(100%,440px,(100dvh-356px)*1.086))] apaisado:col-start-2 apaisado:row-span-3 apaisado:row-start-1 apaisado:w-[min(100%,(100dvh-5rem)*1.086)]"
     >
       <svg viewBox="0 0 380 350" role="group" aria-label={t.afinador.clavijero} className="block size-full">
         {CUERDAS.map((c, i) => (
