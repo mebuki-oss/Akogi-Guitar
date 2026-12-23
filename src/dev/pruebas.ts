@@ -1,6 +1,6 @@
 /** Práctica inventada para el panel de desarrollo. Lleva el prefijo «dev-»: no se copia a la nube y la versión final la descarta. */
 import { DE_PRUEBA } from '../lib/progreso'
-import { aFecha, agruparPorDia, aplicarProgreso, claveFecha, diaPracticado, obtenerEstado, sumarDias, type Sesion } from '../lib/practiceStore'
+import { aFecha, agruparPorDia, aplicarProgreso, calcularRacha, claveFecha, diaPracticado, obtenerEstado, sumarDias, type Sesion } from '../lib/practiceStore'
 
 const sesiones = () => obtenerEstado().datos.sesiones
 const guardar = (nuevas: Sesion[]) => aplicarProgreso({ ...obtenerEstado().datos, sesiones: nuevas })
@@ -16,24 +16,38 @@ const crear = (fecha: string, minutos: number): Sesion => ({
 const esDePrueba = (s: Sesion) => s.id.startsWith(DE_PRUEBA)
 export const contarPruebas = (lista: Sesion[]) => lista.filter(esDePrueba).length
 
-/** Alarga la racha hacia atrás, sin tocar los días que ya tienen práctica. */
-export function sumarRacha(dias: number) {
-  const porDia = agruparPorDia(sesiones())
+/** Primer día de la racha hacia atrás: hoy, o ayer si hoy aún no se practicó. */
+const finRacha = (porDia: Map<string, Sesion[]>) => {
   const hoy = claveFecha()
-  let dia = diaPracticado(porDia.get(hoy)) ? hoy : sumarDias(hoy, -1)
-  const nuevas = [...sesiones()]
-  for (let faltan = dias; faltan > 0; dia = sumarDias(dia, -1)) {
-    if (diaPracticado(porDia.get(dia))) continue
-    nuevas.push(crear(dia, 15))
-    faltan--
+  return diaPracticado(porDia.get(hoy)) ? hoy : sumarDias(hoy, -1)
+}
+
+/** Alarga la racha hacia atrás. Vacía el día de prueba siguiente, para que no se una a otros más antiguos. */
+export function sumarRacha(dias: number) {
+  const fin = finRacha(agruparPorDia(sesiones()))
+  const total = calcularRacha(sesiones(), claveFecha()) + dias
+  const corte = sumarDias(fin, -total)
+  const nuevas = sesiones().filter((s) => !(esDePrueba(s) && s.fecha === corte))
+  const porDia = agruparPorDia(nuevas)
+  for (let n = 0; n < total; n++) {
+    const dia = sumarDias(fin, -n)
+    if (!diaPracticado(porDia.get(dia))) nuevas.push(crear(dia, 15))
   }
   guardar(nuevas)
 }
 
-/** Quita el día de prueba más antiguo. */
+/** El día de prueba más antiguo de la racha: al quitarlo, se acorta. */
+export function ultimaDeRacha(lista: Sesion[]) {
+  const porDia = agruparPorDia(lista)
+  let ultima: Sesion | undefined
+  for (let dia = finRacha(porDia); diaPracticado(porDia.get(dia)); dia = sumarDias(dia, -1))
+    ultima = porDia.get(dia)!.find(esDePrueba) ?? ultima
+  return ultima
+}
+
 export function restarRacha() {
-  const antigua = sesiones().filter(esDePrueba).sort((a, b) => (a.fecha < b.fecha ? -1 : 1))[0]
-  if (antigua) guardar(sesiones().filter((s) => s !== antigua))
+  const ultima = ultimaDeRacha(sesiones())
+  guardar(sesiones().filter((s) => s !== ultima))
 }
 
 /** Suma minutos al día de hoy. */
@@ -43,14 +57,15 @@ export function practicarHoy(minutos: number) {
   guardar([...sesiones().filter((s) => s.id !== id), crear(claveFecha(), (previa?.minutos ?? 0) + minutos)])
 }
 
-/** Doce semanas con práctica variada, para ver el mapa y los widgets llenos. */
+/** Doce semanas con práctica variada y una racha de 5 días, para ver el mapa y los widgets llenos. Cada vez sale uno distinto. */
 export function llenarMapa() {
-  const porDia = agruparPorDia(sesiones())
-  const nuevas = [...sesiones()]
+  const hoy = claveFecha()
+  const nuevas = sesiones().filter((s) => !esDePrueba(s) || s.fecha === hoy)
+  const porDia = agruparPorDia(nuevas)
   for (let n = 1; n <= 84; n++) {
-    const fecha = sumarDias(claveFecha(), -n)
-    const minutos = [0, 5, 30, 12, 0, 50, 20][(n * n + 3 * n) % 7]
-    if (minutos && !porDia.has(fecha)) nuevas.push(crear(fecha, minutos))
+    const fecha = sumarDias(hoy, -n)
+    const descanso = n === 6 || (n > 6 && Math.random() < 0.3)
+    if (!descanso && !diaPracticado(porDia.get(fecha))) nuevas.push(crear(fecha, [5, 12, 25, 50][Math.floor(Math.random() * 4)]))
   }
   guardar(nuevas)
 }
