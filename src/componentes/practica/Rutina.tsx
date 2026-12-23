@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { textoTarea, useTranslation } from '../../i18n'
 import {
   alternarTarea, anadirTarea, borrarTarea, MINUTOS_MAX, tareasHechas, type DatosPractica, type Tarea,
@@ -19,7 +19,7 @@ function Tarjeta({ tarea, hecha, editando }: { tarea: Tarea; hecha: boolean; edi
           className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 outline-offset-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-foco ${hecha ? 'border-laton bg-laton' : 'border-costura'}`}
           initial={false}
           animate={{ scale: hecha ? [0.8, 1.15, 1] : 1 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.2 }}
         >
           <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
             <motion.path
@@ -31,7 +31,7 @@ function Tarjeta({ tarea, hecha, editando }: { tarea: Tarea; hecha: boolean; edi
               strokeLinejoin="round"
               initial={false}
               animate={{ pathLength: hecha ? 1 : 0, opacity: hecha ? 1 : 0 }}
-              transition={{ pathLength: { duration: 0.25, delay: hecha ? 0.08 : 0 }, opacity: { duration: 0.05 } }}
+              transition={{ pathLength: { duration: 0.16, delay: hecha ? 0.04 : 0 }, opacity: { duration: 0.05 } }}
             />
           </svg>
         </motion.span>
@@ -47,17 +47,19 @@ function NuevaTarea() {
   const { t } = useTranslation()
   const [texto, setTexto] = useState('')
   const [minutos, setMinutos] = useState('5')
+  const anadida = useRef('') // un doble toque llega antes de que el campo se vacíe
 
   const enviar = (e: FormEvent) => {
     e.preventDefault()
-    if (!texto.trim()) return
+    if (!texto.trim() || anadida.current === texto) return
+    anadida.current = texto
     anadirTarea(texto, Number(minutos))
     setTexto('')
   }
 
   return (
     <form onSubmit={enviar} className="grid grid-cols-[1fr_5.5rem] gap-2 p-1">
-      <input autoFocus className={CAMPO} aria-label={t.practica.nuevaTarea} placeholder={t.practica.nuevaTarea} maxLength={60} value={texto} onChange={(e) => setTexto(e.target.value)} />
+      <input autoFocus className={CAMPO} aria-label={t.practica.nuevaTarea} placeholder={t.practica.nuevaTarea} maxLength={60} value={texto} onChange={(e) => { anadida.current = ''; setTexto(e.target.value) }} />
       <span className="relative block">
         <input
           type="number"
@@ -104,7 +106,7 @@ export function Rutina({ datos, hoy }: { datos: DatosPractica; hoy: string }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.14 }}
           >
             <NuevaTarea />
           </motion.div>
@@ -120,7 +122,7 @@ export function Rutina({ datos, hoy }: { datos: DatosPractica; hoy: string }) {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.14 }}
             >
               <div className="py-1.5 apaisado:py-1">
                 <Tarjeta tarea={tarea} hecha={hechas.has(tarea.id)} editando={editando} />
