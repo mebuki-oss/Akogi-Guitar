@@ -5,14 +5,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import './lib/sync'
+import { vigilarAvisos } from './lib/avisos'
 import { vigilarPantalla } from './lib/pantalla'
-import { vigilarRecordatorio } from './lib/recordatorio'
 import { vigilarTeclado } from './lib/teclado'
 import { vigilarWidget } from './lib/widgetBridge'
 
 vigilarTeclado()
 vigilarPantalla()
-vigilarRecordatorio()
+vigilarAvisos()
 vigilarWidget()
 
 createRoot(document.getElementById('root')!).render(
