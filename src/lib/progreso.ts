@@ -3,6 +3,9 @@ import type { DatosPractica, Sesion, Tarea } from './practiceStore'
 
 export type Progreso = Pick<DatosPractica, 'sesiones' | 'rutina' | 'rutinaActualizada' | 'borradas'>
 
+/** Prefijo de las sesiones inventadas con el panel de desarrollo. */
+export const DE_PRUEBA = 'dev-'
+
 export const RUTINA_INICIAL: Tarea[] = [
   { id: 'afinar', texto: 'Afinar la guitarra', minutos: 2 },
   { id: 'cambios', texto: 'Cambio de acordes', minutos: 5 },
