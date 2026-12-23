@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Piernas; la guitarra va delante, en pose_guitarra. Se dibuja con la púa en Paleta.pintar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="260dp"
+    android:viewportWidth="280"
+    android:viewportHeight="260">
+    <group
+        android:translateX="40"
+        android:translateY="20">
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M92 160V198H80" />
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M108 160L116 196L129 191" />
+    </group>
+</vector>
