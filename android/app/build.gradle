@@ -22,6 +22,12 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // El idioma se elige en Akogi: Google Play debe entregar los textos de todos, no solo los del teléfono.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
