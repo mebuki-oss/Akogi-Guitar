@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descripcion">Sua sequência e sua prática de hoje</string>
+    <string name="widget_inicio">Toque para começar</string>
+    <string name="widget_nombre_racha">Sequência</string>
+    <string name="widget_nombre_semana">Sequência e semana</string>
+    <string name="widget_nombre_mapa">Mapa de prática</string>
+    <string name="widget_calma">Hora de praticar!</string>
+    <string name="widget_logrado">Sequência a salvo!</string>
+    <string name="widget_urgente">Não perca sua sequência!</string>
+    <string name="widget_menos">Menos</string>
+    <string name="widget_mas">Mais</string>
+    <string name="widget_minutos">%1$d / %2$d min</string>
+    <string name="widget_de_racha">de sequência</string>
+    <string-array name="widget_dormida">
+        <item>Zzz… só mais cinco minutinhos…</item>
+        <item>Zzz… sonhando com um solo de guitarra…</item>
+        <item>Zzz… me acorde com um acorde…</item>
+        <item>Zzz… lá, lá, lá… zzz…</item>
+        <item>Zzz… hmm… já é hora de tocar?</item>
+    </string-array>
+    <plurals name="widget_dias">
+        <item quantity="one">%d dia</item>
+        <item quantity="other">%d dias</item>
+    </plurals>
+</resources>
