@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:dev": "tsc --noEmit && vite build --mode panel",
+    "firmar": "bash scripts/firmar.sh",
     "preview": "vite preview",
     "acordes": "node scripts/generar-acordes.mjs"
   },
