@@ -1,14 +1,14 @@
 # Respuestas para Play Console
 
-Reflejan la versión 1.0.0. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
+Reflejan la versión 1.0.2. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
 Los nombres de los menús pueden variar un poco.
 
 ## Antes de empezar
 
-- [ ] Poner el correo de contacto en `docs/privacidad.html` y `docs/eliminar-cuenta.html` (ahora pone `CORREO_DE_CONTACTO`).
+- [x] Poner el correo de contacto en `docs/privacidad.html` y `docs/eliminar-cuenta.html`.
 - [ ] Publicar esas páginas: en GitHub, Settings → Pages → Deploy from a branch → `main` → `/docs`.
-- [ ] Enlazar la política desde la app. Google la exige dentro de la app, además de en la ficha.
-- [ ] Generar de nuevo el archivo firmado con `npm run firmar`.
+- [x] Enlazar la política desde la app (Ajustes, al final). Google la exige dentro de la app, además de en la ficha.
+- [ ] Generar de nuevo el archivo firmado con `npm run firmar`, desde la rama `main`.
 
 ## Datos de la app
 
@@ -17,7 +17,7 @@ Los nombres de los menús pueden variar un poco.
 | Tipo | Aplicación (no juego) |
 | Categoría | Música y audio |
 | Precio | Gratuita. Una app gratuita no puede pasar a ser de pago después. |
-| Correo de contacto | Obligatorio y **visible para todo el mundo** |
+| Correo de contacto | `rottioris@gmail.com`, **visible para todo el mundo** |
 | Política de privacidad | `https://mebuki-oss.github.io/Akogi-Guitar/privacidad.html` |
 
 ## Contenido de la app
