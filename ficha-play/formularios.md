@@ -6,7 +6,7 @@ Los nombres de los menús pueden variar un poco.
 ## Antes de empezar
 
 - [x] Poner el correo de contacto en `docs/privacidad.html` y `docs/eliminar-cuenta.html`.
-- [ ] Publicar esas páginas: en GitHub, Settings → Pages → Deploy from a branch → `main` → `/docs`.
+- [x] Publicar esas páginas con GitHub Pages: rama `main`, carpeta `/docs`. La portada es `https://mebuki-oss.github.io/Akogi-Guitar/`.
 - [x] Enlazar la política desde la app (Ajustes, al final). Google la exige dentro de la app, además de en la ficha.
 - [ ] Generar de nuevo el archivo firmado con `npm run firmar`, desde la rama `main`.
 
