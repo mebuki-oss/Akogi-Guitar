@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './temas.css';
 
+/* Teléfono girado: horizontal y con poca altura. No afecta a vertical, tabletas ni escritorio. */
+@custom-variant apaisado (@media (orientation: landscape) and (max-height: 520px));
+
 /* Los colores apuntan a las variables del tema activo (temas.css). */
 @theme inline {
   --color-estuche: var(--estuche);
