@@ -47,10 +47,11 @@ export const pt: Textos = {
     cuerdaAnterior: 'Fixar a corda anterior, mais grave',
     cuerdaSiguiente: 'Fixar a próxima corda, mais aguda',
     errores: {
-      bloqueado: 'O microfone está bloqueado. Permita o acesso nas configurações do navegador e ative-o novamente.',
+      bloqueado: 'O microfone está bloqueado. Permita o acesso nas configurações do navegador ou do celular e ative-o novamente.',
       ausente: 'Nenhum microfone encontrado. Conecte um e ative-o novamente.',
       ocupado: 'Não foi possível abrir o microfone. Feche outros aplicativos que o estejam usando e ative-o novamente.',
       inseguro: 'O microfone só funciona em localhost ou com HTTPS. Abra o aplicativo em um desses endereços.',
+      mudo: 'O microfone não está recebendo som. Verifique se ele não está coberto nem bloqueado nas configurações do celular.',
       desconectado: 'O microfone foi desconectado. Conecte-o e ative-o novamente.',
     },
   },
@@ -136,6 +137,17 @@ export const pt: Textos = {
 
   ajustes: {
     titulo: 'Configurações',
+    version: (v: string) => `Versão ${v}`,
+    general: 'Geral',
+    practica: 'Prática',
+    audio: 'Afinador e áudio',
+    datos: 'Dados',
+    pantalla: 'Manter a tela ligada',
+    pantallaDetalle: 'Evita que ela se apague enquanto você usa o Akogi.',
+    notacion: 'Notação de notas e acordes',
+    referencia: 'Frequência de referência A4',
+    vibracion: 'Vibração do metrônomo',
+    vibracionDetalle: 'O celular vibra a cada pulso.',
     nombre: 'Seu nome',
     meta: 'Meta diária em minutos',
     registro: 'Registro automático',
@@ -150,6 +162,45 @@ export const pt: Textos = {
       ume: 'Ume — Ameixa suave',
       washi: 'Washi — Dia / papel creme',
     },
+  },
+
+  bienvenida: {
+    etiqueta: 'Boas-vindas',
+    omitir: 'Pular',
+    atras: 'Voltar',
+    siguiente: 'Avançar',
+    paso: (n, total) => `Passo ${n} de ${total}: `,
+    repetir: 'Ver tutorial de boas-vindas',
+    sinCuenta: 'Continuar sem conta (somente local)',
+    googleDetalle: 'O Google é opcional: ele copia seu nome, meta, tema e registro automático. Suas sessões e sua rotina não são copiadas.',
+    pasos: [
+      { titulo: 'Boas-vindas ao Akogi', texto: 'Seu companheiro para tocar violão e guitarra: metrônomo, afinador, acordes e prática diária em um só lugar.' },
+      { titulo: 'Ritmo e afinação', texto: 'Escolha o BPM e acompanhe o pulso na tela. Afine corda por corda: no Auto, o Akogi reconhece a que você toca; no Manual, você fixa a nota.' },
+      { titulo: 'Acordes em cores', texto: 'Escolha um acorde e veja onde vai cada dedo. Cada cor é um dedo, e você pode ouvir como soa.' },
+      { titulo: 'Sua rotina diária', texto: 'Crie tarefas com “+ Adicionar” e marque-as ao terminar. Você também pode registrar qualquer sessão de prática.' },
+      { titulo: 'Sua privacidade em primeiro lugar', texto: 'Você pode usar o Akogi sem conta. Não coletamos dados sobre como você pratica.' },
+      { titulo: 'Seu progresso é seu', texto: 'No Perfil você vê sua sequência e seu mapa de prática. Tudo fica salvo neste dispositivo. Nas Configurações, escolha entre 5 temas e 4 idiomas.' },
+    ],
+    privacidad: [
+      { titulo: 'No seu dispositivo', texto: 'Suas sessões, sua rotina e suas configurações ficam salvas neste navegador. Você pode apagá-las quando quiser.' },
+      { titulo: 'Microfone', texto: 'O afinador só escuta quando você o ativa. Ele não grava nem envia o som.' },
+      { titulo: 'Google, só se você quiser', texto: 'Se você entrar, guardamos os dados básicos da sua conta, como seu e-mail, e suas preferências.' },
+    ],
+  },
+
+  respaldo: {
+    exportar: 'Exportar JSON',
+    importar: 'Importar JSON',
+    cancelar: 'Cancelar',
+    reemplazar: 'Substituir',
+    importado: 'Backup importado.',
+    errorArchivo: 'Esse arquivo não é um backup do Akogi.',
+    errorGuardar: 'Não foi possível salvar o backup. Libere espaço no navegador e tente novamente.',
+    borrar: 'Apagar dados locais',
+    borrarTodo: 'Apagar tudo',
+    confirmarBorrar: 'Suas sessões, sua rotina e suas configurações serão apagadas deste dispositivo. Não é possível desfazer. A cópia na sua conta Google não será apagada.',
+    confirmarImportar: (sesiones, tareas) =>
+      `O backup tem ${sesiones} ${sesiones === 1 ? 'sessão' : 'sessões'} e ${tareas} ${tareas === 1 ? 'tarefa' : 'tarefas'}. Ele substituirá todos os dados deste dispositivo.`,
   },
 
   nube: {
