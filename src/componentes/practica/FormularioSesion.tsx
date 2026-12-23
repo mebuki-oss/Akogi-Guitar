@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from '../../i18n'
 import { CATEGORIAS, MINUTOS_MAX, type Categoria } from '../../lib/practiceStore'
 import { Boton } from '../Boton'
@@ -9,12 +9,15 @@ export function FormularioSesion({ alRegistrar }: { alRegistrar: (categoria: Cat
   const opciones = CATEGORIAS.map((c) => ({ clave: c, valor: c, contenido: t.practica.categorias[c] }))
   const [categoria, setCategoria] = useState<Categoria>('Acordes')
   const [minutos, setMinutos] = useState('15')
+  const enviado = useRef(false) // el panel tarda un instante en cerrarse: un segundo toque no debe repetirla
   const valor = Number(minutos)
   const valido = Number.isInteger(valor) && valor >= 1 && valor <= MINUTOS_MAX
 
   const enviar = (e: FormEvent) => {
     e.preventDefault()
-    if (valido) alRegistrar(categoria, valor)
+    if (!valido || enviado.current) return
+    enviado.current = true
+    alRegistrar(categoria, valor)
   }
   // Los botones van de cinco en cinco; el campo admite cualquier minuto.
   const restar = () => setMinutos(String(Math.max(1, Math.ceil(valor / 5) * 5 - 5)))
