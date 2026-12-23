@@ -1,11 +1,12 @@
 /**
- * Copia opcional de las preferencias en Supabase. localStorage manda siempre:
+ * Copia opcional de las preferencias y el progreso en Supabase. localStorage manda siempre:
  * si la nube falla o no está configurada, la aplicación no se entera.
  */
 import { Capacitor } from '@capacitor/core'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { alCambiarPreferencias, guardarMarca, leerMarca } from './marca'
-import { aplicarPreferencias, obtenerEstado } from './practiceStore'
+import { alCambiar, guardarCuenta, guardarMarca, leerCuenta, leerMarca } from './marca'
+import { aplicarPreferencias, aplicarProgreso, leerProgreso, obtenerEstado } from './practiceStore'
+import { fusionar, mismoProgreso, posteriorA, type Progreso } from './progreso'
 import { CLAVE_SESION, crearCliente, googleNativo, haySesion, nubeDisponible } from './supabase'
 import { buscarTema, cambiarTema, temaActual } from './tema'
 
@@ -15,6 +16,9 @@ export interface EstadoNube {
 }
 
 const ESPERA = 1500
+const LIMITE = 15_000
+/** Al volver a la aplicación se mira si otro dispositivo cambió algo, como mucho cada minuto. */
+const REPASO = 60_000
 /** En Android, Google vuelve a la aplicación por este enlace (AndroidManifest.xml y Supabase). */
 const RETORNO = 'com.akogi.app://login-callback'
 const nativa = Capacitor.isNativePlatform()
@@ -23,6 +27,8 @@ let estado: EstadoNube = { conSesion: false, etiqueta: 'local' }
 let usuario: string | null = null
 let cliente: Promise<SupabaseClient> | null = null
 let temporizador = 0
+let cola = Promise.resolve()
+let ultima = 0
 let turno = 0 // solo la operación más reciente cambia la etiqueta
 const oyentes = new Set<() => void>()
 
@@ -36,52 +42,77 @@ function publicar(etiqueta: EstadoNube['etiqueta']) {
   oyentes.forEach((f) => f())
 }
 
-async function subir(id: string) {
-  const { nombre, meta, registroAutomatico } = obtenerEstado().datos
-  const fecha = leerMarca() ?? new Date().toISOString()
-  const { error } = await (await conectar()).from('profiles').upsert({
-    id,
-    display_name: nombre,
-    daily_goal_min: meta,
-    theme: temaActual(),
-    auto_track: registroAutomatico,
-    updated_at: fecha,
-  })
-  if (error) throw error
-  if (usuario === id && !leerMarca()) guardarMarca(fecha)
-}
-
-/** Se queda con lo más reciente: la nube o este navegador. */
+/**
+ * Junta este dispositivo con la nube y guarda el resultado en los dos sitios.
+ * En las preferencias vale lo más reciente; las sesiones y la rutina se fusionan (progreso.ts).
+ */
 async function conciliar(id: string) {
-  const { data, error } = await (await conectar())
-    .from('profiles')
-    .select('display_name, daily_goal_min, theme, auto_track, updated_at')
+  const perfiles = (await conectar()).from('profiles')
+  const { data, error } = await perfiles
+    .select('display_name, daily_goal_min, theme, auto_track, updated_at, progress')
     .eq('id', id)
+    .abortSignal(AbortSignal.timeout(LIMITE))
     .maybeSingle()
   if (error) throw error
   if (usuario !== id) return
+  // Desde aquí hasta guardar no hay esperas: ningún cambio del usuario puede colarse en medio.
+  const ahora = Date.now()
   const remota = Date.parse(data?.updated_at ?? '') || 0
   const local = Date.parse(leerMarca() ?? '') || 0
-  if (!data || local > remota) return subir(id)
-  if (local === remota) return
+  if (data && remota > local) {
+    aplicarPreferencias({ nombre: data.display_name, meta: data.daily_goal_min, registroAutomatico: data.auto_track })
+    const tema = buscarTema(data.theme)
+    if (tema) cambiarTema(tema, false)
+    guardarMarca(data.updated_at)
+  }
 
-  aplicarPreferencias({ nombre: data.display_name, meta: data.daily_goal_min, registroAutomatico: data.auto_track })
-  const tema = buscarTema(data.theme)
-  if (tema) cambiarTema(tema, false)
-  guardarMarca(data.updated_at)
+  const cuenta = leerCuenta()
+  const actual: Progreso = obtenerEstado().datos
+  const nube = leerProgreso(data?.progress)
+  const progreso = fusionar(cuenta && cuenta.id !== id ? posteriorA(actual, cuenta.fecha) : actual, nube)
+  if (!mismoProgreso(progreso, actual)) aplicarProgreso(progreso)
+
+  const cambios: Record<string, unknown> = {}
+  if (!data || local > remota) {
+    const { nombre, meta, registroAutomatico } = obtenerEstado().datos
+    const fecha = leerMarca() ?? new Date(ahora).toISOString()
+    guardarMarca(fecha)
+    Object.assign(cambios, {
+      display_name: nombre,
+      daily_goal_min: meta,
+      theme: temaActual(),
+      auto_track: registroAutomatico,
+      updated_at: fecha,
+    })
+  }
+  if (!nube || !mismoProgreso(progreso, nube)) {
+    const { sesiones, rutina, rutinaActualizada, borradas } = progreso
+    cambios.progress = { sesiones, rutina, rutinaActualizada, borradas }
+  }
+  if (Object.keys(cambios).length) {
+    const { error } = await perfiles.upsert({ id, ...cambios }).abortSignal(AbortSignal.timeout(LIMITE))
+    if (error) throw error
+  }
+  if (usuario === id) guardarCuenta(id, ahora)
 }
 
-async function sincronizar(operacion: (id: string) => Promise<void>) {
+/** De una en una: si dos se cruzaran, la más antigua podría guardarse la última. */
+function sincronizar() {
+  clearTimeout(temporizador)
   if (!usuario) return
   const mio = ++turno
   publicar('sincronizando')
-  let etiqueta: EstadoNube['etiqueta'] = 'sincronizado'
-  try {
-    await operacion(usuario)
-  } catch {
-    etiqueta = 'local' // se reintenta con el próximo cambio o al volver a abrir
-  }
-  if (mio === turno) publicar(etiqueta)
+  cola = cola.then(async () => {
+    if (mio !== turno || !usuario) return // ya hay otra más reciente en espera
+    let etiqueta: EstadoNube['etiqueta'] = 'sincronizado'
+    try {
+      await conciliar(usuario)
+      ultima = Date.now()
+    } catch {
+      etiqueta = 'local' // se reintenta con el próximo cambio, al recuperar la conexión o al volver
+    }
+    if (mio === turno) publicar(etiqueta)
+  })
 }
 
 /** Con la ventana de cuentas de Android si está configurada; si no, o si falla, por el navegador. Devuelve false si se cancela. */
@@ -132,7 +163,7 @@ function conectar() {
         usuario = id
         turno++
         clearTimeout(temporizador)
-        if (id) void sincronizar(conciliar)
+        if (id) sincronizar()
         else publicar('local')
       })
       return supabase
@@ -157,10 +188,16 @@ window.addEventListener('storage', (e) => {
   if (e.key && e.key === CLAVE_SESION) conectarSiHaySesion() // sesión iniciada en otra ventana
 })
 
-alCambiarPreferencias(() => {
+window.addEventListener('online', sincronizar)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || estado.etiqueta === 'sincronizando') return
+  if (estado.etiqueta === 'local' || Date.now() - ultima > REPASO) sincronizar()
+})
+
+alCambiar(() => {
   if (!usuario) return
   turno++
   publicar('sincronizando')
   clearTimeout(temporizador)
-  temporizador = window.setTimeout(() => void sincronizar(subir), ESPERA)
+  temporizador = window.setTimeout(sincronizar, ESPERA)
 })
