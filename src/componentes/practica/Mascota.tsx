@@ -51,16 +51,12 @@ function Cara({ animo }: { animo: Animo }) {
     )
   return (
     <>
-      <motion.g
-        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-        animate={{ scaleY: [1, 1, 0.1, 1] }}
-        transition={{ duration: 3.8, times: [0, 0.93, 0.965, 1], repeat: Infinity }}
-      >
+      <g className="parpadeo">
         <circle cx={78} cy={82} r={7.5} fill={TINTA} />
         <circle cx={122} cy={82} r={7.5} fill={TINTA} />
         <circle cx={80.500} cy={79} r={2.4} fill="var(--brillo)" />
         <circle cx={124.500} cy={79} r={2.4} fill="var(--brillo)" />
-      </motion.g>
+      </g>
       <path d="M88 101Q100 113 112 101" {...trazo} />
     </>
   )
@@ -70,7 +66,7 @@ function Pua({ animo }: { animo: Animo }) {
   return (
     <>
       <path
-        d="M100 24C132 24 158 31 165 45C173 62 150 118 122 160C110 178 90 178 78 160C50 118 27 62 35 45C42 31 68 24 100 24Z"
+        d="M100 24C122 24 142 27 154 32.5C162 36.3 165 41 165 49C165 74 155 116 115 164C110 170 105.5 174 100 174C94.5 174 90 170 85 164C45 116 35 74 35 49C35 41 38 36.3 46 32.5C58 27 78 24 100 24Z"
         fill="var(--pua)"
       />
       <path d="M49 54Q53 42 74 39" fill="none" stroke="var(--brillo)" strokeWidth={6} strokeLinecap="round" opacity={0.75} />
@@ -102,10 +98,20 @@ export function Mascota({ animo }: { animo: Animo }) {
   const { animate, transition } = MOVIMIENTO[animo]
   return (
     <svg viewBox="0 0 200 190" className="h-44 w-auto overflow-visible apaisado:h-28" aria-hidden="true">
+      {/* Un degradado quieto: un desenfoque sobre algo que se mueve se recalcula en cada fotograma. */}
+      {animo === 'celebra' && (
+        <>
+          <radialGradient id="brillo-pua">
+            <stop offset="45%" stopColor="var(--pua)" stopOpacity={0.38} />
+            <stop offset="100%" stopColor="var(--pua)" stopOpacity={0} />
+          </radialGradient>
+          <circle cx={100} cy={90} r={105} fill="url(#brillo-pua)" />
+        </>
+      )}
       <ellipse cx={100} cy={180} rx={30} ry={5} fill="var(--sombra)" />
       <motion.g
         key={animo}
-        style={{ transformBox: 'fill-box', transformOrigin: '50% 100%', filter: animo === 'celebra' ? 'drop-shadow(0 0 16px color-mix(in srgb, var(--pua) 53%, transparent))' : undefined }}
+        style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
         animate={animate}
         transition={transition}
       >
