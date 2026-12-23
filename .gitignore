@@ -10,6 +10,8 @@ dist
 *.p12
 *.jks
 *.keystore
+claves-akogi/
+keystore.properties
 id_rsa*
 id_ed25519*
 client_secret*.json
