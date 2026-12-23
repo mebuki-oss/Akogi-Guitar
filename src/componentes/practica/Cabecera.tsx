@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useAnimate } from 'motion/react'
 import { useState } from 'react'
 import { nombreVisible, useTranslation } from '../../i18n'
 import { agruparPorDia, calcularRacha, minutosDelDia, type DatosPractica } from '../../lib/practiceStore'
+import { Avance } from './Avance'
 import { Mascota, type Animo } from './Mascota'
 
 /** Dos reacciones que se alternan: salto y meneo. */
@@ -10,7 +11,7 @@ const REACCIONES = [
   { rotate: [0, -14, 12, -9, 6, 0], y: [0, -6, 0, -4, 0, 0] },
 ]
 
-export function Cabecera({ datos, hoy }: { datos: DatosPractica; hoy: string }) {
+export function Cabecera({ datos, hoy, alAjustar }: { datos: DatosPractica; hoy: string; alAjustar: () => void }) {
   const { t } = useTranslation()
   const { nombre, meta, sesiones } = datos
   const minutos = minutosDelDia(agruparPorDia(sesiones).get(hoy))
@@ -28,8 +29,20 @@ export function Cabecera({ datos, hoy }: { datos: DatosPractica; hoy: string }) 
   }
 
   return (
-    <section>
-      <h2 className="truncate text-center text-lg text-polvo">{t.practica.saludo(nombreVisible(t, nombre))}</h2>
+    <section className="relative">
+      <h2 className="truncate px-12 text-center text-lg text-polvo">{t.practica.saludo(nombreVisible(t, nombre))}</h2>
+      <button
+        type="button"
+        aria-label={t.ajustes.titulo}
+        aria-haspopup="dialog"
+        onClick={alAjustar}
+        className="absolute -top-2 -right-2.5 flex size-11 items-center justify-center rounded-full text-polvo transition-colors hover:bg-felpa hover:text-hueso"
+      >
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10.300 3.600h3.400l.5 2.500 1.700 1 2.400-.8 1.700 2.900-1.900 1.700v2.200l1.900 1.700-1.700 2.900-2.400-.8-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.8L4 14.800l1.900-1.700v-2.200L4 9.200l1.700-2.900 2.400.8 1.700-1z" />
+          <circle cx={12} cy={12} r={2.800} />
+        </svg>
+      </button>
 
       <div className="mt-2 flex flex-col items-center text-center">
         <button type="button" aria-label={t.practica.pedirAnimo} onClick={tocar} className="rounded-3xl px-4">
@@ -37,7 +50,7 @@ export function Cabecera({ datos, hoy }: { datos: DatosPractica; hoy: string }) 
             <Mascota animo={animo} />
           </span>
         </button>
-        <p className="mt-5 font-partitura text-5xl leading-none font-bold">
+        <p className="mt-5 font-partitura text-5xl apaisado:mt-2 apaisado:text-4xl leading-none font-bold">
           {t.practica.dias(racha)}
         </p>
         <p className="mt-1.5 text-polvo">{t.practica.deRacha}</p>
@@ -57,24 +70,8 @@ export function Cabecera({ datos, hoy }: { datos: DatosPractica; hoy: string }) 
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-4">
-        <div
-          role="progressbar"
-          aria-label={t.practica.avance}
-          aria-valuemin={0}
-          aria-valuemax={meta}
-          aria-valuenow={Math.min(meta, Math.floor(minutos))}
-          aria-valuetext={t.practica.avanceValor(Math.floor(minutos), meta)}
-          className="h-2.5 grow overflow-hidden rounded-full bg-felpa-2"
-        >
-          <motion.div
-            className={`h-full rounded-full transition-colors duration-300 ${animo === 'celebra' ? 'bg-afinado' : 'bg-laton'}`}
-            initial={false}
-            animate={{ width: `${Math.min(1, minutos / meta) * 100}%` }}
-            transition={{ type: 'spring', stiffness: 160, damping: 26 }}
-          />
-        </div>
-        <p className="shrink-0 tabular-nums">{t.practica.avanceMinutos(Math.floor(minutos), meta)}</p>
+      <div className="mt-3">
+        <Avance minutos={minutos} meta={meta} />
       </div>
     </section>
   )
