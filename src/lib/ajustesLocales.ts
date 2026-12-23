@@ -8,12 +8,22 @@ export interface AjustesLocales {
   a4: number
   pantallaEncendida: boolean
   vibracion: boolean
+  recordatorio: boolean
+  /** HH:MM, en la hora local. */
+  horaRecordatorio: string
 }
 
 const CLAVE = 'seis-cuerdas:ajustes'
 export const A4_MIN = 432
 export const A4_MAX = 444
-const INICIAL: AjustesLocales = { notacion: 'cifrado', a4: 440, pantallaEncendida: false, vibracion: false }
+const INICIAL: AjustesLocales = {
+  notacion: 'cifrado',
+  a4: 440,
+  pantallaEncendida: false,
+  vibracion: false,
+  recordatorio: false,
+  horaRecordatorio: '19:00',
+}
 const oyentes = new Set<() => void>()
 
 function leer(): AjustesLocales {
@@ -24,6 +34,8 @@ function leer(): AjustesLocales {
       a4: Number.isInteger(d.a4) && d.a4 >= A4_MIN && d.a4 <= A4_MAX ? d.a4 : INICIAL.a4,
       pantallaEncendida: d.pantallaEncendida === true,
       vibracion: d.vibracion === true,
+      recordatorio: d.recordatorio === true,
+      horaRecordatorio: /^([01]\d|2[0-3]):[0-5]\d$/.test(d.horaRecordatorio) ? d.horaRecordatorio : INICIAL.horaRecordatorio,
     }
   } catch {
     return INICIAL
