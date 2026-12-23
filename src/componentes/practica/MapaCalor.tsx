@@ -1,13 +1,11 @@
 import { memo, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { textoTarea, useTranslation, type Textos } from '../../i18n'
-import { aFecha, agruparPorDia, formatearMinutos, minutosDelDia, sumarDias, type Sesion } from '../../lib/practiceStore'
+import { aFecha, agruparPorDia, formatearMinutos, minutosDelDia, nivelDePractica, sumarDias, type Sesion } from '../../lib/practiceStore'
 import { TITULO } from './estilos'
 
 const SEMANAS = 12
 const COLORES = [0, 1, 2, 3, 4].map((n) => `var(--calor-${n})`)
 const ANCHO_AVISO = 220
-
-const nivel = (min: number) => (min <= 0 ? 0 : min < 10 ? 1 : min < 20 ? 2 : min < 40 ? 3 : 4)
 
 /** Qué se practicó, sin repetidos: la tarea o la categoría, con su nota si la hay. */
 const resumir = (sesiones: Sesion[], t: Textos) => [
@@ -102,7 +100,7 @@ export const MapaCalor = memo(function MapaCalor({ sesiones, hoy }: { sesiones: 
                 tabIndex={f === enfocable ? 0 : -1}
                 aria-label={`${fechaLarga.format(aFecha(f))}: ${min ? formatearMinutos(min, t) : t.practica.sinPractica}`}
                 className={`aspect-square rounded-md transition-colors hover:ring-2 hover:ring-hueso ${f === hoy ? 'ring-[1.5px] ring-hueso' : ''}`}
-                style={{ backgroundColor: COLORES[nivel(min)] }}
+                style={{ backgroundColor: COLORES[nivelDePractica(min)] }}
               />
             )
           })}
