@@ -18,7 +18,7 @@ export function Pestanas({ etiqueta: grupo, pestanas, actual, alCambiar }: Props
   }
 
   return (
-    <div role="tablist" aria-label={grupo} onKeyDown={navegar} className="flex border-b border-costura max-sm:order-last max-sm:w-full">
+    <div role="tablist" aria-label={grupo} onKeyDown={navegar} className="flex border-b border-costura max-sm:order-last max-sm:w-full apaisado:order-none apaisado:w-auto">
       {pestanas.map(({ id, etiqueta }, i) => (
         <button
           key={id}
@@ -28,7 +28,7 @@ export function Pestanas({ etiqueta: grupo, pestanas, actual, alCambiar }: Props
           aria-controls={i === actual ? `panel-${id}` : undefined}
           tabIndex={i === (pestanas[actual] ? actual : 0) ? 0 : -1} // en Perfil no hay ninguna activa
           onClick={() => alCambiar(i)}
-          className={`relative grow px-1 py-3 text-[13px] font-medium whitespace-nowrap transition-colors min-[360px]:text-[15px] sm:px-6 sm:text-base ${i === actual ? 'text-hueso' : 'text-polvo hover:text-hueso'}`}
+          className={`relative grow px-1 py-3 text-[13px] font-medium whitespace-nowrap transition-colors min-[360px]:text-[15px] sm:px-6 sm:text-base apaisado:px-3 apaisado:py-2.5 ${i === actual ? 'text-hueso' : 'text-polvo hover:text-hueso'}`}
         >
           {etiqueta}
           {i === actual && (
