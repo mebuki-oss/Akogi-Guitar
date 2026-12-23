@@ -35,7 +35,7 @@ export function Pestanas({ etiqueta: grupo, pestanas, actual, alCambiar }: Props
             <motion.span
               layoutId="pestana-activa"
               className="absolute inset-x-0 -bottom-0.5 h-[3px] rounded-full bg-laton"
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              transition={{ type: 'spring', stiffness: 700, damping: 48 }}
             />
           )}
         </button>
