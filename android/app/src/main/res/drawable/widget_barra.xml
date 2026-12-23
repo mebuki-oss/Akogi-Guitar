@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- En blanco: el widget le pone el color del tema. -->
+<!-- El nivel de la imagen, de 0 a 10000, es el avance. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+    android:scaleGravity="start"
+    android:scaleWidth="100%">
+    <shape>
+        <solid android:color="#FFFFFF" />
+        <corners android:radius="4dp" />
+    </shape>
+</scale>
