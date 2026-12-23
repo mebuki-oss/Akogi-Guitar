@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Es tarde y la racha peligra. Para usar otra imagen: borra este archivo y pon drawable-nodpi/mascot_urgent.png. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="170dp"
+    android:viewportWidth="200"
+    android:viewportHeight="170">
+    <group android:translateY="-14">
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M100 24C122 24 142 27 154 32.5C162 36.3 165 41 165 49C165 74 155 116 115 164C110 170 105.5 174 100 174C94.5 174 90 170 85 164C45 116 35 74 35 49C35 41 38 36.3 46 32.5C58 27 78 24 100 24Z" />
+        <path
+            android:strokeColor="?attr/akogiBrillo"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.75"
+            android:pathData="M49 54Q53 42 74 39" />
+        <path
+            android:fillColor="?attr/akogiRubor"
+            android:fillAlpha="0.7"
+            android:pathData="M56 99a8 5 0 1 0 16 0a8 5 0 1 0 -16 0ZM128 99a8 5 0 1 0 16 0a8 5 0 1 0 -16 0Z" />
+        <path
+            android:fillColor="?attr/akogiTinta"
+            android:pathData="M70.5 82a7.5 7.5 0 1 0 15.0 0a7.5 7.5 0 1 0 -15.0 0ZM114.5 82a7.5 7.5 0 1 0 15.0 0a7.5 7.5 0 1 0 -15.0 0Z" />
+        <path
+            android:fillColor="?attr/akogiBrillo"
+            android:pathData="M78.1 79a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0ZM122.1 79a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0Z" />
+        <path
+            android:strokeColor="?attr/akogiTinta"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M66 68L84 62M134 68L116 62" />
+        <path
+            android:strokeColor="?attr/akogiTinta"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M86 110Q91 102 96 108Q101 114 106 107Q110 102 114 108" />
+        <path
+            android:fillColor="?attr/akogiAcento2"
+            android:pathData="M178 46C184 56 187 61 187 66A9 9 0 1 1 169 66C169 61 172 56 178 46Z" />
+    </group>
+</vector>
