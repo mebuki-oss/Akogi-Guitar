@@ -1,6 +1,7 @@
 import * as Tone from 'tone'
 import { CUERDAS, midiAFrecuencia } from '../datos/afinacion'
 import type { Posicion } from '../datos/acordes'
+import { ajustesLocales } from '../lib/ajustesLocales'
 import { sintetizarCuerda } from './karplus'
 import { iniciarAudio, obtenerSalida } from './motor'
 
@@ -9,8 +10,14 @@ type AlPulsar = (cuerda: number) => void
 const muestras = new Map<number, Tone.ToneAudioBuffer>()
 const sonando = new Map<number, Tone.ToneBufferSource>()
 let caja: Tone.Filter | undefined
+let a4Muestras = 0
 
 function muestra(midi: number) {
+  const { a4 } = ajustesLocales()
+  if (a4 !== a4Muestras) {
+    muestras.clear() // cambió la referencia: hay que volver a sintetizar
+    a4Muestras = a4
+  }
   let buffer = muestras.get(midi)
   if (!buffer) {
     buffer = Tone.ToneAudioBuffer.fromArray(
