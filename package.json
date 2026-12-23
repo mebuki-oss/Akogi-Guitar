@@ -15,6 +15,8 @@
     "@capacitor/browser": "^9.0.3",
     "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/splash-screen": "^9.0.3",
     "@capgo/capacitor-social-login": "^9.0.3",
     "@fontsource-variable/bodoni-moda": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -31,5 +33,8 @@
     "tone": "^15.1.22",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0"
   }
 }
