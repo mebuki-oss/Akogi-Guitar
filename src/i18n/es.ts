@@ -8,7 +8,7 @@ export const es = {
   // Espacio duro: la cifra no se separa de su unidad.
   duracion: (h: number, m: number) => (h ? `${h}\u00a0h${m ? ` ${m}\u00a0min` : ''}` : `${m}\u00a0min`),
   menosDeUnMinuto: 'menos de 1 min',
-  /** Nombre de cada nota natural, por su cifra. */
+  /** Nombre de cada nota natural en solfeo, por su cifra. */
   notas: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
 
   metronomo: {
@@ -48,10 +48,11 @@ export const es = {
     cuerdaAnterior: 'Fijar la cuerda anterior, más grave',
     cuerdaSiguiente: 'Fijar la cuerda siguiente, más aguda',
     errores: {
-      bloqueado: 'El micrófono está bloqueado. Permítelo en los ajustes del navegador y vuelve a activarlo.',
+      bloqueado: 'El micrófono está bloqueado. Permítelo en los ajustes del navegador o del teléfono y vuelve a activarlo.',
       ausente: 'No hay ningún micrófono. Conecta uno y vuelve a activarlo.',
       ocupado: 'No se pudo abrir el micrófono. Cierra otras aplicaciones que lo usen y vuelve a activarlo.',
       inseguro: 'El micrófono solo funciona en localhost o con HTTPS. Abre la aplicación desde una de esas direcciones.',
+      mudo: 'El micrófono no recibe sonido. Comprueba que no esté tapado ni bloqueado en los ajustes del teléfono.',
       desconectado: 'El micrófono se desconectó. Conéctalo y vuelve a activarlo.',
     },
   },
@@ -140,6 +141,17 @@ export const es = {
 
   ajustes: {
     titulo: 'Ajustes',
+    version: (v: string) => `Versión ${v}`,
+    general: 'General',
+    practica: 'Práctica',
+    audio: 'Afinador y audio',
+    datos: 'Datos',
+    pantalla: 'Mantener pantalla encendida',
+    pantallaDetalle: 'Evita que se apague mientras usas Akogi.',
+    notacion: 'Notación de notas y acordes',
+    referencia: 'Frecuencia de referencia A4',
+    vibracion: 'Vibración del metrónomo',
+    vibracionDetalle: 'El teléfono vibra en cada pulso.',
     nombre: 'Tu nombre',
     meta: 'Meta diaria en minutos',
     registro: 'Registro automático',
@@ -154,6 +166,45 @@ export const es = {
       ume: 'Ume — Ciruela suave',
       washi: 'Washi — Día / papel crema',
     },
+  },
+
+  bienvenida: {
+    etiqueta: 'Bienvenida',
+    omitir: 'Omitir',
+    atras: 'Atrás',
+    siguiente: 'Siguiente',
+    paso: (n: number, total: number) => `Paso ${n} de ${total}: `,
+    repetir: 'Ver tutorial de bienvenida',
+    sinCuenta: 'Continuar sin cuenta (solo local)',
+    googleDetalle: 'Google es opcional: copia tu nombre, meta, tema y registro automático. Tus sesiones y tu rutina no se copian.',
+    pasos: [
+      { titulo: 'Te damos la bienvenida a Akogi', texto: 'Tu compañero para tocar la guitarra: metrónomo, afinador, acordes y práctica diaria en un solo lugar.' },
+      { titulo: 'Ritmo y afinación', texto: 'Elige los BPM y sigue el pulso con la vista. Afina cuerda por cuerda: en Auto, Akogi reconoce la que tocas; en Manual, fijas tú la nota.' },
+      { titulo: 'Acordes a todo color', texto: 'Busca un acorde y mira dónde va cada dedo. Cada color es un dedo, y puedes escuchar cómo suena.' },
+      { titulo: 'Tu rutina diaria', texto: 'Crea tareas con «+ Añadir» y márcalas al terminar. También puedes registrar cualquier sesión de práctica.' },
+      { titulo: 'Tu privacidad, primero', texto: 'Puedes usar Akogi sin cuenta. No recopilamos datos sobre cómo practicas.' },
+      { titulo: 'Tu progreso es tuyo', texto: 'En Perfil verás tu racha y tu mapa de práctica. Todo se guarda en este dispositivo. En Ajustes puedes elegir entre 5 temas y 4 idiomas.' },
+    ],
+    privacidad: [
+      { titulo: 'En tu dispositivo', texto: 'Tus sesiones, tu rutina y tus ajustes se guardan en este navegador. Puedes borrarlos cuando quieras.' },
+      { titulo: 'Micrófono', texto: 'El afinador solo escucha cuando lo activas. No graba ni envía el sonido.' },
+      { titulo: 'Google, solo si quieres', texto: 'Si inicias sesión, guardamos los datos básicos de tu cuenta, como tu correo, y tus preferencias.' },
+    ],
+  },
+
+  respaldo: {
+    exportar: 'Exportar JSON',
+    importar: 'Importar JSON',
+    cancelar: 'Cancelar',
+    reemplazar: 'Reemplazar',
+    importado: 'Respaldo importado.',
+    errorArchivo: 'Ese archivo no es un respaldo de Akogi.',
+    errorGuardar: 'No se pudo guardar el respaldo. Libera espacio en el navegador e inténtalo de nuevo.',
+    borrar: 'Borrar datos locales',
+    borrarTodo: 'Borrar todo',
+    confirmarBorrar: 'Se borrarán tus sesiones, tu rutina y tus ajustes de este dispositivo. No se puede deshacer. La copia de tu cuenta de Google no se borra.',
+    confirmarImportar: (sesiones: number, tareas: number) =>
+      `El respaldo tiene ${sesiones} ${sesiones === 1 ? 'sesión' : 'sesiones'} y ${tareas} ${tareas === 1 ? 'tarea' : 'tareas'}. Reemplazará todos los datos de este dispositivo.`,
   },
 
   nube: {
