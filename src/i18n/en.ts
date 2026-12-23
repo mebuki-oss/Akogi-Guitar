@@ -216,6 +216,7 @@ export const en: Textos = {
   ajustes: {
     titulo: 'Settings',
     version: (v: string) => `Version ${v}`,
+    politica: 'Privacy policy',
     general: 'General',
     practica: 'Practice',
     audio: 'Tuner and audio',
@@ -321,11 +322,11 @@ export const en: Textos = {
       { titulo: 'Rhythm and tuning', texto: 'Set the BPM and follow the beat on screen. Tune string by string: Auto recognizes the one you play, and Manual locks the note you choose.' },
       { titulo: 'Chords in color', texto: 'Pick a chord and see where each finger goes. Each color is a finger, and you can hear how it sounds.' },
       { titulo: 'Your daily routine', texto: 'Create tasks with “+ Add” and check them off as you finish. You can also log any practice session.' },
-      { titulo: 'Your privacy comes first', texto: 'You can use Akogi without an account. We don’t collect data about how you practice.' },
+      { titulo: 'Your privacy comes first', texto: 'You can use Akogi without an account. Your practice stays on this device unless you save it with Google.' },
       { titulo: 'Your progress is yours', texto: 'Profile shows your streak and practice map. Everything is saved on this device. In Settings you can choose from 5 themes and 4 languages.' },
     ],
     privacidad: [
-      { titulo: 'On your device', texto: 'Your sessions, routine and settings are saved in this browser. You can delete them anytime.' },
+      { titulo: 'On your device', texto: 'Your sessions, routine and settings are saved here. You can delete them anytime.' },
       { titulo: 'Microphone', texto: 'The tuner only listens when you turn it on. It never records or sends the sound.' },
       { titulo: 'Google, only if you want', texto: 'If you sign in, we store basic account details, such as your email, your preferences, your sessions and your routine.' },
     ],
