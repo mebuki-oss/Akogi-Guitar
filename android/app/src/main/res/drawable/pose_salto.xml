@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazos arriba y piernas dobladas, en pleno salto. Se dibuja con la púa en Paleta.pintar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="260dp"
+    android:viewportWidth="280"
+    android:viewportHeight="260">
+    <group
+        android:translateX="40"
+        android:translateY="20">
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M50 88Q18 82 12 44" />
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M2 40a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" />
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M150 88Q182 82 188 44" />
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M180 40a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" />
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M90 158Q84 186 66 190L56 180" />
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M110 158Q116 186 136 186L148 176" />
+    </group>
+</vector>
