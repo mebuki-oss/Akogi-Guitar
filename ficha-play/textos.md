@@ -1,0 +1,219 @@
+# Textos de la ficha de Google Play
+
+Copia cada bloque en Play Console → Crecimiento → Presencia en Google Play Store → Ficha principal.
+Idioma predeterminado recomendado: **inglés (en-US)**, porque es el que verá quien use un idioma que Akogi no tiene.
+Para España, usa el mismo texto de español en `es-ES`.
+
+Límites: nombre 30, descripción breve 80, descripción completa 4000, texto alternativo 140.
+
+## Inglés (en-US)
+
+### Nombre
+
+```text
+Akogi: Guitar Tuner & Chords
+```
+
+### Descripción breve
+
+```text
+Tuner, metronome, chords and a daily practice routine for your guitar.
+```
+
+### Descripción completa
+
+```text
+Akogi brings your guitar practice together in one app: a tuner, a metronome, chords and a daily routine that helps you keep the habit.
+
+Tuner
+Play a string and Akogi recognizes which one it is and tells you whether to tighten or loosen it. In Manual mode you pick the string yourself. Tap any string to hear its reference note. Made for standard tuning (E A D G B E), with a reference A you can set between 432 and 444 Hz.
+
+Metronome
+From 30 to 240 BPM, in 2/4, 3/4, 4/4 and 6/8. Follow the beat by ear and by eye, or tap along to find the tempo of a song.
+
+Chords
+Major, minor and seventh chords for all 12 notes, with different positions on the neck. Each finger has its own color, so you can see at a glance where it goes, and you can hear how the chord sounds.
+
+Daily practice
+Build your routine, check off each task and log your sessions. A friendly guitar pick keeps you company and celebrates when you reach your daily goal. See your streak and a map of your last 12 weeks.
+
+Widgets and notifications
+Put your streak or your practice map on your home screen. If you like, turn on reminders, a daily message of encouragement and a weekly summary. You choose which ones you get.
+
+Make it yours
+Pick from 5 color themes and 4 languages: English, Spanish, Portuguese and Japanese. Read notes as C D E or Do Re Mi.
+
+Your data
+You can use Akogi without an account and without a connection: everything is saved on your device. The microphone is only used while the tuner is on, and the sound is never recorded or sent. If you want a cloud backup, sign in with Google. You can delete your account and data from the app at any time.
+```
+
+### Textos alternativos de las imágenes
+
+| Imagen | Texto |
+| --- | --- |
+| cabecera | Akogi, a smiling guitar pick, next to the words “Tuner, metronome, chords and daily practice”. |
+| 1-afinador | Tuner showing the A string in tune, with the guitar headstock and its six strings. |
+| 2-metronomo | Metronome at 96 BPM with a pendulum and the beats of the bar. |
+| 3-acordes | C major chord on the fretboard, with a different color for each finger. |
+| 4-rutina | Daily routine with practice tasks, some of them already checked off. |
+| 5-racha | Profile with a 12-day streak, today’s progress and the practice map. |
+| 6-ajustes | Settings with the choice of language and five color themes. |
+
+## Español (es-419 y es-ES)
+
+### Nombre
+
+```text
+Akogi: Afinador y Acordes
+```
+
+### Descripción breve
+
+```text
+Afinador, metrónomo, acordes y una rutina diaria para practicar guitarra.
+```
+
+### Descripción completa
+
+```text
+Akogi reúne tu práctica de guitarra en una sola app: afinador, metrónomo, acordes y una rutina diaria que te ayuda a mantener el hábito.
+
+Afinador
+Toca una cuerda y Akogi reconoce cuál es y te dice si debes apretarla o aflojarla. En modo Manual eliges tú la cuerda. Toca cualquiera de ellas en la pantalla para escuchar su nota de referencia. Está hecho para la afinación estándar (Mi La Re Sol Si Mi), con un La de referencia que puedes ajustar entre 432 y 444 Hz.
+
+Metrónomo
+De 30 a 240 BPM, en 2/4, 3/4, 4/4 y 6/8. Sigue el pulso con el oído y con la vista, o márcalo con el dedo para encontrar el tempo de una canción.
+
+Acordes
+Acordes mayores, menores y de séptima en las 12 notas, con distintas posiciones en el mástil. Cada dedo tiene su color, así que ves al momento dónde va, y puedes escuchar cómo suena el acorde.
+
+Práctica diaria
+Crea tu rutina, marca cada tarea y registra tus sesiones. Una púa muy simpática te acompaña y celebra contigo cuando cumples tu meta del día. Mira tu racha y un mapa de tus últimas 12 semanas.
+
+Widgets y notificaciones
+Pon tu racha o tu mapa de práctica en la pantalla de inicio. Si quieres, activa recordatorios, un mensaje de ánimo al día y un resumen semanal. Tú eliges cuáles recibes.
+
+A tu manera
+Elige entre 5 temas de color y 4 idiomas: español, inglés, portugués y japonés. Lee las notas como C D E o Do Re Mi.
+
+Tus datos
+Puedes usar Akogi sin cuenta y sin conexión: todo se guarda en tu dispositivo. El micrófono solo se usa mientras el afinador está activo, y el sonido no se graba ni se envía. Si quieres una copia en la nube, inicia sesión con Google. Puedes eliminar tu cuenta y tus datos desde la app cuando quieras.
+```
+
+### Textos alternativos de las imágenes
+
+| Imagen | Texto |
+| --- | --- |
+| cabecera | Akogi, una púa sonriente, junto a las palabras «Afinador, metrónomo, acordes y práctica diaria». |
+| 1-afinador | Afinador con la cuerda La afinada, el clavijero de la guitarra y sus seis cuerdas. |
+| 2-metronomo | Metrónomo a 96 BPM, con un péndulo y los tiempos del compás. |
+| 3-acordes | Acorde de Do mayor en el diapasón, con un color distinto para cada dedo. |
+| 4-rutina | Rutina diaria con tareas de práctica, algunas ya marcadas. |
+| 5-racha | Perfil con una racha de 12 días, el avance de hoy y el mapa de práctica. |
+| 6-ajustes | Ajustes con la elección de idioma y cinco temas de color. |
+
+## Portugués (pt-BR)
+
+### Nombre
+
+```text
+Akogi: Afinador e Acordes
+```
+
+### Descripción breve
+
+```text
+Afinador, metrônomo, acordes e uma rotina diária para praticar violão.
+```
+
+### Descripción completa
+
+```text
+O Akogi reúne sua prática de violão e guitarra em um só app: afinador, metrônomo, acordes e uma rotina diária que ajuda você a manter o hábito.
+
+Afinador
+Toque uma corda e o Akogi reconhece qual é e diz se você deve apertar ou afrouxar. No modo Manual, você escolhe a corda. Toque em qualquer uma na tela para ouvir a nota de referência. Feito para a afinação padrão (Mi Lá Ré Sol Si Mi), com um Lá de referência que você ajusta entre 432 e 444 Hz.
+
+Metrônomo
+De 30 a 240 BPM, em 2/4, 3/4, 4/4 e 6/8. Acompanhe o pulso com o ouvido e com os olhos, ou marque com o dedo para encontrar o andamento de uma música.
+
+Acordes
+Acordes maiores, menores e com sétima nas 12 notas, com diferentes posições no braço. Cada dedo tem sua cor, para você ver na hora onde ele vai, e dá para ouvir como o acorde soa.
+
+Prática diária
+Monte sua rotina, marque cada tarefa e registre suas sessões. Uma palheta simpática acompanha você e comemora quando a meta do dia é cumprida. Veja sua sequência e um mapa das últimas 12 semanas.
+
+Widgets e notificações
+Coloque sua sequência ou seu mapa de prática na tela inicial. Se quiser, ative lembretes, uma mensagem de incentivo por dia e um resumo semanal. Você escolhe quais receber.
+
+Do seu jeito
+Escolha entre 5 temas de cores e 4 idiomas: português, espanhol, inglês e japonês. Leia as notas como C D E ou Dó Ré Mi.
+
+Seus dados
+Você pode usar o Akogi sem conta e sem conexão: tudo fica salvo no seu dispositivo. O microfone só é usado enquanto o afinador está ligado, e o som não é gravado nem enviado. Se quiser um backup na nuvem, entre com o Google. Você pode excluir sua conta e seus dados pelo app quando quiser.
+```
+
+### Textos alternativos de las imágenes
+
+| Imagen | Texto |
+| --- | --- |
+| cabecera | Akogi, uma palheta sorridente, ao lado das palavras “Afinador, metrônomo, acordes e prática diária”. |
+| 1-afinador | Afinador com a corda Lá afinada, a mão do violão e suas seis cordas. |
+| 2-metronomo | Metrônomo a 96 BPM, com um pêndulo e os tempos do compasso. |
+| 3-acordes | Acorde de Dó maior no braço, com uma cor diferente para cada dedo. |
+| 4-rutina | Rotina diária com tarefas de prática, algumas já marcadas. |
+| 5-racha | Perfil com uma sequência de 12 dias, o progresso de hoje e o mapa de prática. |
+| 6-ajustes | Configurações com a escolha de idioma e cinco temas de cores. |
+
+## Japonés (ja-JP)
+
+### Nombre
+
+```text
+Akogi: ギターチューナー＆コード
+```
+
+### Descripción breve
+
+```text
+チューナー、メトロノーム、コード、毎日の練習ルーティンをひとつに。ギターの練習を続けるためのアプリです。
+```
+
+### Descripción completa
+
+```text
+Akogiは、チューナー、メトロノーム、コード、毎日のルーティンをひとつにまとめた、ギターの練習を続けるためのアプリです。
+
+チューナー
+弦を鳴らすと、どの弦かを聞き分けて、締めるか緩めるかを教えてくれます。手動モードでは自分で弦を選べます。画面の弦をタップすると、基準の音を聞けます。スタンダードチューニング（E A D G B E）に対応し、基準のAは432〜444 Hzで調整できます。
+
+メトロノーム
+30〜240 BPM、2/4、3/4、4/4、6/8拍子に対応。耳と目で拍を追えます。「タップテンポ」で、曲のテンポを調べることもできます。
+
+コード
+12の音すべてのメジャー、マイナー、セブンスコードを、いろいろなポジションで確認できます。指ごとに色が違うので、どこを押さえるかがひと目でわかり、コードの響きも聞けます。
+
+毎日の練習
+ルーティンを作り、終わったらチェックを付けて、練習を記録しましょう。かわいいピックがそばで見守り、1日の目標を達成すると一緒に喜んでくれます。連続記録と、直近12週間の練習マップも確認できます。
+
+ウィジェットと通知
+連続記録や練習マップをホーム画面に置けます。リマインダー、1日1回の応援メッセージ、週間まとめは、必要なものだけをオンにできます。
+
+自分好みに
+5つのカラーテーマと、日本語、英語、スペイン語、ポルトガル語の4言語から選べます。音名はC D EとDo Re Miを切り替えられます。
+
+データについて
+アカウントなしでも、オフラインでも使えます。データはすべてお使いのデバイスに保存されます。マイクを使うのはチューナーがオンのときだけで、音を録音したり送信したりすることはありません。クラウドにバックアップしたい場合は、Googleでログインできます。アカウントとデータは、いつでもアプリから削除できます。
+```
+
+### Textos alternativos de las imágenes
+
+| Imagen | Texto |
+| --- | --- |
+| cabecera | 笑顔のギターピック「Akogi」と、「チューナー、メトロノーム、コード、毎日の練習」の文字。 |
+| 1-afinador | A弦のチューニングが合ったチューナー画面。ギターのヘッドと6本の弦が見える。 |
+| 2-metronomo | 96 BPMのメトロノーム。振り子と拍の表示がある。 |
+| 3-acordes | 指板に表示されたCメジャーコード。指ごとに色が違う。 |
+| 4-rutina | 毎日の練習ルーティン。いくつかの項目にチェックが付いている。 |
+| 5-racha | 12日連続の記録、今日の進み具合、練習マップがあるプロフィール画面。 |
+| 6-ajustes | 言語と5つのカラーテーマを選べる設定画面。 |
