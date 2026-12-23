@@ -178,7 +178,7 @@ function Panel() {
       aria-label={t.bienvenida.etiqueta}
       onKeyDown={teclas}
       onCancel={(e) => { e.preventDefault(); terminarOnboarding() }}
-      className="m-0 flex size-full max-h-none max-w-none flex-col bg-estuche pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-hueso transition-opacity duration-300 backdrop:bg-velo motion-reduce:transition-none sm:m-auto sm:h-[min(700px,94dvh)] sm:w-[440px] sm:rounded-3xl sm:border sm:border-costura starting:opacity-0 apaisado:m-0 apaisado:size-full apaisado:rounded-none apaisado:border-0 apaisado:pr-[env(safe-area-inset-right)] apaisado:pb-[max(0.75rem,env(safe-area-inset-bottom))] apaisado:pl-[env(safe-area-inset-left)]"
+      className="m-0 flex size-full max-h-none max-w-none flex-col bg-estuche pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-hueso transition-opacity duration-150 backdrop:bg-velo motion-reduce:transition-none sm:m-auto sm:h-[min(700px,94dvh)] sm:w-[440px] sm:rounded-3xl sm:border sm:border-costura starting:opacity-0 apaisado:m-0 apaisado:size-full apaisado:rounded-none apaisado:border-0 apaisado:pr-[env(safe-area-inset-right)] apaisado:pb-[max(0.75rem,env(safe-area-inset-bottom))] apaisado:pl-[env(safe-area-inset-left)]"
     >
       <div className="flex shrink-0 justify-between px-3 pt-3 apaisado:relative apaisado:z-10 apaisado:-mb-4 apaisado:pt-1">
         <button type="button" onClick={() => mover(-1)} className={`min-h-11 rounded-full px-3 text-polvo transition-colors hover:text-hueso ${paso ? '' : 'invisible'}`}>
@@ -201,7 +201,7 @@ function Panel() {
       >
         <div
           ref={pista}
-          className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+          className="flex h-full transition-transform duration-200 ease-out motion-reduce:transition-none"
           style={{ transform: `translateX(-${paso * 100}%)` }}
         >
           {vistas.map((vista, i) => (
@@ -242,7 +242,7 @@ function Panel() {
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-3 apaisado:mx-auto apaisado:w-full apaisado:max-w-[820px] apaisado:flex-row apaisado:flex-wrap apaisado:items-center apaisado:gap-x-3 apaisado:pt-1.5 apaisado:[&_button]:min-h-11">
         <div aria-hidden="true" className="mb-3 flex justify-center gap-2 apaisado:mr-3 apaisado:mb-0">
           {vistas.map((_, i) => (
-            <span key={i} className={`h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${i === paso ? 'w-6 bg-laton' : 'w-2 bg-costura'}`} />
+            <span key={i} className={`h-2 rounded-full transition-all duration-200 motion-reduce:transition-none ${i === paso ? 'w-6 bg-laton' : 'w-2 bg-costura'}`} />
           ))}
         </div>
         {fallo && <p role="alert" className="text-center text-sm text-alto apaisado:order-first apaisado:w-full">{t.nube.fallo}</p>}
