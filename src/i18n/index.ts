@@ -22,7 +22,9 @@ const CLAVE = 'seis-cuerdas:idioma'
 const oyentes = new Set<() => void>()
 
 const buscar = (id: unknown) => IDIOMAS.find((i) => i.id === id)?.id
-const detectar = (): Idioma => buscar(navigator.language?.toLowerCase().split('-')[0]) ?? 'en'
+/** El primer idioma del navegador que Akogi tenga; si no hay ninguno, inglés. */
+const detectar = (): Idioma =>
+  navigator.languages.map((l) => buscar(l.toLowerCase().split('-')[0])).find(Boolean) ?? 'en'
 
 function leer(): Preferencia {
   try {
@@ -63,14 +65,12 @@ const suscribir = (f: () => void) => {
   return () => void oyentes.delete(f)
 }
 
+export const preferenciaIdioma = () => estado.preferencia
+
 /** `t` contiene los textos del idioma activo: `t.metronomo.iniciar`. */
 export const useTranslation = () => useSyncExternalStore(suscribir, () => estado)
 
 /* ---------- Datos que se guardan en español y se traducen al mostrarlos ---------- */
-
-/** Nombre de una nota a partir de su cifra: «C♯» o «E2». */
-export const nombreNota = (t: Textos, cifra: string) =>
-  t.notas[cifra[0] as keyof Textos['notas']] + cifra.slice(1).replace(/\d/g, '')
 
 /** Las tareas iniciales se traducen; las que escribió el usuario se quedan como están. */
 export const textoTarea = (t: Textos, texto: string) =>
