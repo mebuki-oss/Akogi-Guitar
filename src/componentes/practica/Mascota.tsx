@@ -101,7 +101,7 @@ export function Logo({ className }: { className?: string }) {
 export function Mascota({ animo }: { animo: Animo }) {
   const { animate, transition } = MOVIMIENTO[animo]
   return (
-    <svg viewBox="0 0 200 190" className="h-44 w-auto overflow-visible" aria-hidden="true">
+    <svg viewBox="0 0 200 190" className="h-44 w-auto overflow-visible apaisado:h-28" aria-hidden="true">
       <ellipse cx={100} cy={180} rx={30} ry={5} fill="var(--sombra)" />
       <motion.g
         key={animo}
