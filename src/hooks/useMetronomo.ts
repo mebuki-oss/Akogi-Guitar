@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Tone from 'tone'
 import { sonarClic } from '../audio/clics'
 import { iniciarAudio } from '../audio/motor'
+import { vibrar } from '../lib/vibracion'
 import { BPM_MAX, BPM_MIN, COMPASES, type Compas } from '../datos/compases'
 
 const limitar = (v: number) => Math.round(Math.min(BPM_MAX, Math.max(BPM_MIN, v)))
@@ -42,7 +43,10 @@ export function useMetronomo() {
       const indice = siguiente.current % acentos.length
       siguiente.current = indice + 1
       sonarClic(acentos[indice], momento)
-      Tone.getDraw().schedule(() => setPulso(indice), momento)
+      Tone.getDraw().schedule(() => {
+        setPulso(indice)
+        vibrar(acentos[indice])
+      }, momento)
     }, '4n')
     transporte.start('+0.05')
   }, [detener])
