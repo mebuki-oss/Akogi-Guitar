@@ -19,7 +19,7 @@ export function Avance({ minutos, meta }: { minutos: number; meta: number }) {
           className={`h-full rounded-full transition-colors duration-300 ${minutos >= meta ? 'bg-afinado' : 'bg-laton'}`}
           initial={false}
           animate={{ width: `${Math.min(1, minutos / meta) * 100}%` }}
-          transition={{ type: 'spring', stiffness: 160, damping: 26 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 36 }}
         />
       </div>
       <p className="shrink-0 tabular-nums">{t.practica.avanceMinutos(Math.floor(minutos), meta)}</p>
