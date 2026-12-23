@@ -152,6 +152,17 @@ export async function salir() {
   if (aSalvo) guardarMarca(null)
 }
 
+/** Borra la cuenta y su copia en la nube. Si falla, lanza el error y la sesión sigue como estaba. */
+export async function eliminarCuenta() {
+  const supabase = await conectar()
+  const { error } = await supabase.rpc('delete_my_account').abortSignal(AbortSignal.timeout(LIMITE))
+  if (error) throw error
+  usuario = null // nada más se sube
+  turno++
+  clearTimeout(temporizador)
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {}) // la cuenta ya no existe: da igual lo que responda
+}
+
 /** Carga Supabase una sola vez, y solo cuando hace falta. */
 function conectar() {
   cliente ??= crearCliente().then(
