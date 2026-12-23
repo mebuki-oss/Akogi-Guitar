@@ -6,7 +6,7 @@ import { Capacitor } from '@capacitor/core'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { alCambiar, guardarCuenta, guardarMarca, leerCuenta, leerMarca } from './marca'
 import { aplicarPreferencias, aplicarProgreso, leerProgreso, obtenerEstado } from './practiceStore'
-import { fusionar, mismoProgreso, posteriorA, type Progreso } from './progreso'
+import { DE_PRUEBA, fusionar, mismoProgreso, posteriorA, type Progreso } from './progreso'
 import { CLAVE_SESION, crearCliente, googleNativo, haySesion, nubeDisponible } from './supabase'
 import { buscarTema, cambiarTema, temaActual } from './tema'
 
@@ -67,10 +67,13 @@ async function conciliar(id: string) {
   }
 
   const cuenta = leerCuenta()
-  const actual: Progreso = obtenerEstado().datos
+  const datos = obtenerEstado().datos
+  // Los días inventados con el panel de desarrollo se quedan en este dispositivo.
+  const pruebas = __PANEL__ ? datos.sesiones.filter((s) => s.id.startsWith(DE_PRUEBA)) : []
+  const actual: Progreso = pruebas.length ? { ...datos, sesiones: datos.sesiones.filter((s) => !pruebas.includes(s)) } : datos
   const nube = leerProgreso(data?.progress)
   const progreso = fusionar(cuenta && cuenta.id !== id ? posteriorA(actual, cuenta.fecha) : actual, nube)
-  if (!mismoProgreso(progreso, actual)) aplicarProgreso(progreso)
+  if (!mismoProgreso(progreso, actual)) aplicarProgreso({ ...progreso, sesiones: [...progreso.sesiones, ...pruebas] })
 
   const cambios: Record<string, unknown> = {}
   if (!data || local > remota) {
