@@ -1,8 +1,37 @@
+import { createHash } from 'node:crypto'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  build: { chunkSizeWarningLimit: 800 },
+/** Solo se ejecuta el código de Akogi y solo se habla con su Supabase, aunque algo se colara en la página. */
+const politica = (nube: string): Plugin => ({
+  name: 'politica-de-contenido',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => {
+      const propios = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+        .map(([, codigo]) => `'sha256-${createHash('sha256').update(codigo).digest('base64')}'`)
+      const content = [
+        "default-src 'self'",
+        `script-src 'self' ${propios.join(' ')}`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        `connect-src 'self' ${nube}`,
+        "worker-src 'self' blob:", // el reloj de Tone.js
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'self'",
+      ].join('; ')
+      return html.replace('<meta charset="UTF-8" />', `$&\n    <meta http-equiv="Content-Security-Policy" content="${content.trim()}" />`)
+    },
+  },
+})
+
+export default defineConfig(({ mode }) => {
+  const nube = loadEnv(mode, process.cwd()).VITE_SUPABASE_URL
+  return {
+    plugins: [react(), tailwindcss(), politica(nube && URL.canParse(nube) ? new URL(nube).origin : '')],
+    build: { chunkSizeWarningLimit: 800 },
+  }
 })
