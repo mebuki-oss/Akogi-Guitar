@@ -334,6 +334,8 @@ export const pt: Textos = {
     importar: 'Importar JSON',
     cancelar: 'Cancelar',
     reemplazar: 'Substituir',
+    exportado: 'Backup salvo.',
+    errorExportar: 'Não foi possível salvar o backup. Tente outra pasta.',
     importado: 'Backup importado.',
     errorArchivo: 'Esse arquivo não é um backup do Akogi.',
     errorGuardar: 'Não foi possível salvar o backup. Libere espaço no navegador e tente novamente.',
