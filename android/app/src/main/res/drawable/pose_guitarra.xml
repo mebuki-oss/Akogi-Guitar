@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guitarra y brazos, por delante de la púa. Se dibuja con la púa en Paleta.pintar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="260dp"
+    android:viewportWidth="280"
+    android:viewportHeight="260">
+    <group
+        android:translateX="40"
+        android:translateY="20">
+        <path
+            android:strokeColor="?attr/akogiTextoSuave"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M98 144L190 104" />
+        <path
+            android:strokeColor="?attr/akogiTextoSuave"
+            android:strokeWidth="15"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M190 104L204 98" />
+        <path
+            android:fillColor="?attr/akogiAcento2"
+            android:pathData="M39 159a25 25 0 1 0 50 0a25 25 0 1 0 -50 0ZM73 147a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z" />
+        <path
+            android:fillColor="?attr/akogiTinta"
+            android:pathData="M76 150a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" />
+        <path
+            android:strokeColor="?attr/akogiTinta"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M52 157L58 171" />
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M46 92Q8 128 44 146Q58 150 72 144" />
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M66 144a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" />
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M152 86Q184 88 172 108" />
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M161 112a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" />
+    </group>
+</vector>
