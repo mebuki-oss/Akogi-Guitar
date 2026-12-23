@@ -3,6 +3,7 @@ import { preferenciaIdioma } from '../i18n'
 import { ajustesLocales } from './ajustesLocales'
 import { marcarCambio } from './marca'
 import { claveFecha, obtenerEstado, prepararRespaldo } from './practiceStore'
+import { CLAVE_SESION } from './supabase'
 import { buscarTema, temaActual } from './tema'
 
 const PREFIJO = 'seis-cuerdas:'
@@ -62,4 +63,12 @@ export function borrarDatosLocales() {
     .filter((c) => c.startsWith(PREFIJO))
     .forEach((c) => localStorage.removeItem(c))
   location.reload()
+}
+
+/** Tras eliminar la cuenta no queda nada: ni la sesión ni la bienvenida ya vista. */
+export function borrarTodoRastro() {
+  Object.keys(localStorage)
+    .filter((c) => c.startsWith('akogi_') || (CLAVE_SESION && c.startsWith(CLAVE_SESION)))
+    .forEach((c) => localStorage.removeItem(c))
+  borrarDatosLocales()
 }
