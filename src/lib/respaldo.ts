@@ -1,4 +1,5 @@
 /** Copia de los datos locales en un archivo JSON. Nunca incluye la sesión de Google. */
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { preferenciaIdioma } from '../i18n'
 import { ajustesLocales } from './ajustesLocales'
 import { marcarCambio } from './marca'
@@ -17,8 +18,15 @@ export interface Respaldo {
   ajustes?: unknown
 }
 
-export function descargarRespaldo() {
-  const contenido = {
+const Archivos = registerPlugin<{
+  elegir(o: { nombre: string }): Promise<{ elegido: boolean }>
+  escribir(o: { contenido: string }): Promise<void>
+}>('Archivos')
+
+/** En Android se elige dónde guardarlo y devuelve si se guardó; en la web lo descarga el navegador, que ya avisa. */
+export async function exportarRespaldo(): Promise<boolean> {
+  const nombre = `akogi-${claveFecha()}.json`
+  const contenido = JSON.stringify({
     app: 'akogi',
     formato: FORMATO,
     fecha: new Date().toISOString(),
@@ -26,13 +34,20 @@ export function descargarRespaldo() {
     tema: temaActual(),
     idioma: preferenciaIdioma(),
     ajustes: ajustesLocales(),
+  }, null, 2)
+
+  if (Capacitor.getPlatform() === 'android') {
+    if (!(await Archivos.elegir({ nombre })).elegido) return false
+    await Archivos.escribir({ contenido })
+    return true
   }
-  const url = URL.createObjectURL(new Blob([JSON.stringify(contenido, null, 2)], { type: 'application/json' }))
+  const url = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }))
   const enlace = document.createElement('a')
   enlace.href = url
-  enlace.download = `akogi-${claveFecha()}.json`
+  enlace.download = nombre
   enlace.click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return false
 }
 
 /** Lanza un error si el archivo no es un respaldo de Akogi; no cambia nada. */
