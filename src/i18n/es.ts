@@ -176,7 +176,7 @@ export const es = {
     paso: (n: number, total: number) => `Paso ${n} de ${total}: `,
     repetir: 'Ver tutorial de bienvenida',
     sinCuenta: 'Continuar sin cuenta (solo local)',
-    googleDetalle: 'Google es opcional: copia tu nombre, meta, tema y registro automático. Tus sesiones y tu rutina no se copian.',
+    googleDetalle: 'Google es opcional: guarda en tu cuenta tus sesiones, racha y rutina, además de tu nombre, meta, tema y registro automático.',
     pasos: [
       { titulo: 'Te damos la bienvenida a Akogi', texto: 'Tu compañero para tocar la guitarra: metrónomo, afinador, acordes y práctica diaria en un solo lugar.' },
       { titulo: 'Ritmo y afinación', texto: 'Elige los BPM y sigue el pulso con la vista. Afina cuerda por cuerda: en Auto, Akogi reconoce la que tocas; en Manual, fijas tú la nota.' },
@@ -188,7 +188,7 @@ export const es = {
     privacidad: [
       { titulo: 'En tu dispositivo', texto: 'Tus sesiones, tu rutina y tus ajustes se guardan en este navegador. Puedes borrarlos cuando quieras.' },
       { titulo: 'Micrófono', texto: 'El afinador solo escucha cuando lo activas. No graba ni envía el sonido.' },
-      { titulo: 'Google, solo si quieres', texto: 'Si inicias sesión, guardamos los datos básicos de tu cuenta, como tu correo, y tus preferencias.' },
+      { titulo: 'Google, solo si quieres', texto: 'Si inicias sesión, guardamos los datos básicos de tu cuenta, como tu correo, tus preferencias, tus sesiones y tu rutina.' },
     ],
   },
 
@@ -213,7 +213,7 @@ export const es = {
     salir: 'Cerrar sesión',
     estados: { local: 'Solo local', sincronizando: 'Sincronizando...', sincronizado: 'Sincronizado' },
     fallo: 'No se pudo completar. Inténtalo de nuevo.',
-    detalle: 'Opcional: copia tu nombre, meta, tema y registro automático. Tus sesiones y tu rutina se guardan solo en este navegador.',
+    detalle: 'Opcional: guarda en tu cuenta tus sesiones, racha y rutina, además de tu nombre, meta, tema y registro automático.',
   },
 }
 
