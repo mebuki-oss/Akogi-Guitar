@@ -1,17 +1,20 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useAjustesLocales, cambiarAjuste, A4_MAX, A4_MIN } from '../../lib/ajustesLocales'
-import { cambiarIdioma, IDIOMAS, nombreVisible, useTranslation, type Preferencia } from '../../i18n'
+import { cambiarIdioma, IDIOMAS, idiomaDelDispositivo, nombreVisible, useTranslation, type Idioma, type Preferencia } from '../../i18n'
 import { CREDITO, NOMBRE, VERSION } from '../../lib/app'
 import { abrirOnboarding } from '../../lib/onboarding'
 import { pantallaDisponible } from '../../lib/pantalla'
 import { cambiarMeta, cambiarNombre, cambiarRegistroAutomatico, METAS, type DatosPractica } from '../../lib/practiceStore'
+import { cambiarRecordatorio, recordatorioDisponible, useRecordatorioBloqueado } from '../../lib/recordatorio'
 import { vibracionDisponible } from '../../lib/vibracion'
 import { Selector } from '../Selector'
 import { SelectorTema } from '../SelectorTema'
 import { DatosLocales } from './DatosLocales'
+import { EliminarCuenta } from './EliminarCuenta'
 import { CAMPO } from './estilos'
 import { Interruptor } from './Interruptor'
 
+const nombreDe = (idioma: Idioma) => IDIOMAS.find((i) => i.id === idioma)!.nombre
 const OPCIONES = METAS.map((m) => ({ clave: String(m), valor: m, contenido: m }))
 
 const Seccion = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
@@ -23,7 +26,8 @@ const Seccion = ({ titulo, children }: { titulo: string; children: ReactNode }) 
 
 export function Ajustes({ datos }: { datos: DatosPractica }) {
   const { t, preferencia } = useTranslation()
-  const { notacion, a4, pantallaEncendida, vibracion } = useAjustesLocales()
+  const { notacion, a4, pantallaEncendida, vibracion, recordatorio, horaRecordatorio } = useAjustesLocales()
+  const bloqueado = useRecordatorioBloqueado()
   const [borrador, setBorrador] = useState<string | null>(null) // null: no se está escribiendo
   const relleno = { '--relleno': `${((a4 - A4_MIN) / (A4_MAX - A4_MIN)) * 100}%` } as CSSProperties
 
@@ -43,22 +47,19 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
           />
         </label>
         <SelectorTema />
-        <label>
-          <span className="mb-2 block text-polvo">{t.ajustes.idioma}</span>
-          <span className="relative block">
-            <select
-              className={`${CAMPO} cursor-pointer appearance-none pr-11`}
-              value={preferencia}
-              onChange={(e) => cambiarIdioma(e.target.value as Preferencia)}
-            >
-              <option value="auto">{t.ajustes.automatico}</option>
-              {IDIOMAS.map(({ id, nombre }) => <option key={id} value={id} lang={id}>{nombre}</option>)}
-            </select>
-            <svg viewBox="0 0 20 20" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-polvo" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 7L10 13L16 7" />
-            </svg>
-          </span>
-        </label>
+        <div>
+          <p className="mb-2 text-polvo">{t.ajustes.idioma}</p>
+          <Selector<Preferencia>
+            etiqueta={t.ajustes.idioma}
+            opciones={[
+              { clave: 'auto', valor: 'auto', contenido: `${t.ajustes.automatico} · ${nombreDe(idiomaDelDispositivo())}` },
+              ...IDIOMAS.map(({ id, nombre }) => ({ clave: id, valor: id, contenido: <span lang={id}>{nombre}</span> })),
+            ]}
+            valor={preferencia}
+            alCambiar={cambiarIdioma}
+            className="grid-cols-2 [&>button]:bg-estuche/50 [&>button:first-child]:col-span-2"
+          />
+        </div>
         <button
           type="button"
           onClick={abrirOnboarding}
@@ -85,6 +86,24 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
           activo={datos.registroAutomatico}
           alCambiar={cambiarRegistroAutomatico}
         />
+        <Interruptor
+          etiqueta={t.ajustes.recordatorio}
+          detalle={recordatorioDisponible ? t.ajustes.recordatorioDetalle : t.ajustes.recordatorioWeb}
+          activo={recordatorio}
+          alCambiar={(v) => void cambiarRecordatorio(v)}
+        />
+        {recordatorio && (
+          <label className="flex items-center justify-between gap-4">
+            <span className="text-polvo">{t.ajustes.recordatorioHora}</span>
+            <input
+              type="time"
+              className={`${CAMPO} !w-auto tabular-nums`}
+              value={horaRecordatorio}
+              onChange={(e) => e.target.value && cambiarAjuste({ horaRecordatorio: e.target.value })}
+            />
+          </label>
+        )}
+        {recordatorio && bloqueado && <p role="alert" className="text-sm text-alto">{t.ajustes.recordatorioBloqueado}</p>}
         {pantallaDisponible && (
           <Interruptor
             etiqueta={t.ajustes.pantalla}
@@ -137,6 +156,7 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
 
       <Seccion titulo={t.ajustes.datos}>
         <DatosLocales />
+        <EliminarCuenta />
       </Seccion>
 
       <footer className="border-t border-costura pt-5 pb-2 text-center text-sm text-polvo">
