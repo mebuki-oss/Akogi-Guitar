@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react'
 import { useAjustesLocales, cambiarAjuste, A4_MAX, A4_MIN } from '../../lib/ajustesLocales'
 import { cambiarIdioma, IDIOMAS, idiomaDelDispositivo, nombreVisible, useTranslation, type Idioma, type Preferencia } from '../../i18n'
-import { CREDITO, NOMBRE, VERSION } from '../../lib/app'
+import { CREDITO, NOMBRE, POLITICA, VERSION } from '../../lib/app'
 import { abrirOnboarding } from '../../lib/onboarding'
 import { pantallaDisponible } from '../../lib/pantalla'
 import { cambiarMeta, cambiarNombre, cambiarRegistroAutomatico, METAS, type DatosPractica } from '../../lib/practiceStore'
@@ -27,7 +27,7 @@ const Seccion = ({ titulo, children }: { titulo: string; children: ReactNode }) 
 )
 
 export function Ajustes({ datos }: { datos: DatosPractica }) {
-  const { t, preferencia } = useTranslation()
+  const { t, idioma, preferencia } = useTranslation()
   const { notacion, a4, pantallaEncendida, vibracion } = useAjustesLocales()
   const [borrador, setBorrador] = useState<string | null>(null) // null: no se está escribiendo
   const relleno = { '--relleno': `${((a4 - A4_MIN) / (A4_MAX - A4_MIN)) * 100}%` } as CSSProperties
@@ -157,7 +157,10 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
       <footer className="border-t border-costura pt-5 pb-2 text-center text-sm text-polvo">
         <p className="font-semibold text-hueso">{NOMBRE}</p>
         <p>{t.ajustes.version(VERSION)}</p>
-        <p className="mt-2 text-xs" lang="en">{CREDITO}</p>
+        <a href={`${POLITICA}#${idioma}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4 transition-colors hover:text-hueso">
+          {t.ajustes.politica}
+        </a>
+        <p className="text-xs" lang="en">{CREDITO}</p>
       </footer>
     </div>
   )
