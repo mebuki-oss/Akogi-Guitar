@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un brazo que señala el mapa. Se dibuja con la púa en Paleta.pintar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="260dp"
+    android:viewportWidth="280"
+    android:viewportHeight="260">
+    <group
+        android:translateX="40"
+        android:translateY="20">
+        <path
+            android:strokeColor="?attr/akogiPua"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M50 92Q26 104 8 92" />
+        <path
+            android:fillColor="?attr/akogiPua"
+            android:pathData="M-5 90a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" />
+    </group>
+</vector>
