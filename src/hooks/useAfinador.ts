@@ -1,5 +1,5 @@
-import { PitchDetector } from 'pitchy'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { BANDA, crearDetector } from '../audio/detector'
 import { cuerdaMasCercana } from '../datos/afinacion'
 import type { Textos } from '../i18n'
 
@@ -8,7 +8,13 @@ export type ErrorMicro = keyof Textos['afinador']['errores']
 export type EstadoMicro = 'apagado' | 'pidiendo' | 'escuchando'
 
 const INTERVALO = 50
-const ESPERA_SILENCIO = 1500
+/** Un micrófono que funciona nunca da ceros exactos: tras este tiempo así, algo lo bloquea. */
+const ESPERA_MUDO = 1500
+/** Sin procesar se oye mejor la guitarra; si así llega mudo, se prueba con lo que dé el dispositivo. */
+const SIN_PROCESAR = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+
+/** Nivel de entrada, de 0 a 4 barras. */
+const barras = (pico: number) => Math.max(0, Math.min(4, Math.round((20 * Math.log10(pico || 1e-6) + 58) / 11)))
 
 const tipoError = (error: unknown): ErrorMicro => {
   const nombre = error instanceof DOMException ? error.name : ''
@@ -20,6 +26,7 @@ const tipoError = (error: unknown): ErrorMicro => {
 export function useAfinador() {
   const [estado, setEstado] = useState<EstadoMicro>('apagado')
   const [lectura, setLectura] = useState<Lectura | null>(null)
+  const [nivel, setNivel] = useState(0)
   const [error, setError] = useState<ErrorMicro | null>(null)
   const limpiar = useRef<(() => void) | null>(null)
   const sesion = useRef(0)
@@ -30,6 +37,7 @@ export function useAfinador() {
     limpiar.current = null
     setEstado('apagado')
     setLectura(null)
+    setNivel(0)
   }, [])
 
   const encender = useCallback(async () => {
@@ -41,53 +49,93 @@ export function useAfinador() {
     }
     setEstado('pidiendo')
     let flujo: MediaStream | undefined
-    try {
-      flujo = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      })
-      if (propia !== sesion.current) return flujo.getTracks().forEach((p) => p.stop())
-
-      const contexto = new AudioContext()
-      const analizador = contexto.createAnalyser()
-      analizador.fftSize = 4096
-      contexto.createMediaStreamSource(flujo).connect(analizador)
-      const detector = PitchDetector.forFloat32Array(analizador.fftSize)
-      detector.minVolumeDecibels = -50
-      const muestras = new Float32Array(analizador.fftSize)
-      const recientes: number[] = []
-      let ultima = 0
-
-      const reloj = setInterval(() => {
-        analizador.getFloatTimeDomainData(muestras)
-        const [frecuencia, claridad] = detector.findPitch(muestras, contexto.sampleRate)
-        const ahora = performance.now()
-        if (claridad > 0.93 && frecuencia > 55 && frecuencia < 700) {
-          if (recientes.length && Math.abs(Math.log2(frecuencia / recientes[recientes.length - 1])) > 0.05)
-            recientes.length = 0 // nota nueva
-          recientes.push(frecuencia)
-          if (recientes.length > 5) recientes.shift()
-          const mediana = [...recientes].sort((a, b) => a - b)[recientes.length >> 1]
-          ultima = ahora
-          setLectura({ ...cuerdaMasCercana(mediana), frecuencia: mediana })
-        } else if (ahora - ultima > ESPERA_SILENCIO) {
-          recientes.length = 0
-          setLectura(null)
-        }
-      }, INTERVALO)
-
-      const pistas = flujo.getTracks()
-      limpiar.current = () => {
-        clearInterval(reloj)
-        pistas.forEach((p) => p.stop())
-        void contexto.close()
+    // Se crea aquí, dentro del toque del usuario: tras esperar el permiso podría nacer suspendido.
+    const contexto = new AudioContext()
+    const alVolver = () => document.visibilityState === 'visible' && void contexto.resume()
+    const abrir = async (audio: MediaTrackConstraints | true) => {
+      const nuevo = await navigator.mediaDevices.getUserMedia({ audio })
+      if (propia !== sesion.current) {
+        nuevo.getTracks().forEach((p) => p.stop())
+        return false
       }
-      pistas[0].onended = () => {
+      flujo?.getTracks().forEach((p) => { p.onended = null; p.stop() })
+      flujo = nuevo
+      flujo.getTracks()[0].onended = () => {
         apagar()
         setError('desconectado')
+      }
+      return true
+    }
+    try {
+      if (!(await abrir(SIN_PROCESAR))) return void contexto.close()
+      await contexto.resume()
+      if (propia !== sesion.current) {
+        flujo!.getTracks().forEach((p) => p.stop())
+        return void contexto.close()
+      }
+
+      const filtro = (type: BiquadFilterType, frequency: number) => new BiquadFilterNode(contexto, { type, frequency, Q: -3 })
+      const entrada = filtro('highpass', BANDA.grave)
+      const detector = crearDetector(contexto.sampleRate)
+      const analizador = new AnalyserNode(contexto, { fftSize: detector.muestras })
+      entrada.connect(filtro('highpass', BANDA.grave)).connect(filtro('lowpass', BANDA.aguda)).connect(analizador)
+      const crudo = new AnalyserNode(contexto, { fftSize: 2048 }) // sin filtrar, para el nivel
+      let fuente = contexto.createMediaStreamSource(flujo!)
+      const conectar = () => { fuente.connect(entrada); fuente.connect(crudo) }
+      conectar()
+
+      const muestras = new Float32Array(detector.muestras)
+      const sinFiltrar = new Float32Array(crudo.fftSize)
+      let conSonido = performance.now()
+      let reintentado = false
+      let avisado = false
+
+      const reloj = setInterval(() => {
+        const ahora = performance.now()
+        if (contexto.state !== 'running') {
+          conSonido = ahora
+          if (document.visibilityState === 'visible') void contexto.resume()
+          return
+        }
+        crudo.getFloatTimeDomainData(sinFiltrar)
+        const pico = sinFiltrar.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+        setNivel(barras(pico))
+        if (pico > 0) {
+          conSonido = ahora
+          if (avisado) setError(null)
+          avisado = false
+        } else if (ahora - conSonido > ESPERA_MUDO && !avisado) {
+          if (reintentado) {
+            avisado = true
+            setError('mudo')
+          } else {
+            reintentado = true
+            conSonido = ahora
+            abrir(true).then((abierto) => {
+              if (!abierto) return
+              fuente.disconnect()
+              fuente = contexto.createMediaStreamSource(flujo!)
+              conectar()
+            }, () => {}) // si no se puede, sigue el primero y saldrá el aviso
+          }
+        }
+
+        analizador.getFloatTimeDomainData(muestras)
+        const frecuencia = detector.leer(muestras, ahora)
+        setLectura(frecuencia === null ? null : { ...cuerdaMasCercana(frecuencia), frecuencia })
+      }, INTERVALO)
+
+      document.addEventListener('visibilitychange', alVolver)
+      limpiar.current = () => {
+        clearInterval(reloj)
+        document.removeEventListener('visibilitychange', alVolver)
+        flujo?.getTracks().forEach((p) => { p.onended = null; p.stop() })
+        void contexto.close()
       }
       setEstado('escuchando')
     } catch (e) {
       flujo?.getTracks().forEach((p) => p.stop())
+      if (contexto.state !== 'closed') void contexto.close()
       if (propia !== sesion.current) return
       setEstado('apagado')
       setError(tipoError(e))
@@ -96,5 +144,5 @@ export function useAfinador() {
 
   useEffect(() => apagar, [apagar])
 
-  return { estado, lectura, error, encender, apagar }
+  return { estado, lectura, nivel, error, encender, apagar }
 }
