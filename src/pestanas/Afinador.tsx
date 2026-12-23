@@ -17,7 +17,7 @@ export function Afinador() {
   const { t } = useTranslation()
   const { pulsaciones, alPulsar } = usePulsaciones()
   const { estado, lectura, nivel, error, encender, apagar } = useAfinador()
-  useRegistroAutomatico('Afinador', estado === 'escuchando')
+  useRegistroAutomatico('Afinador', estado === 'escuchando', true)
   const [modo, setModo] = useState<Modo>('auto')
   const [objetivo, setObjetivo] = useState(0)
   const [referencia, setReferencia] = useState(false)
