@@ -26,3 +26,6 @@ supabase/
 *.log
 *.local
 .claude/settings.local.json
+
+# Imágenes de Google Play
+ficha-play/imagenes/
