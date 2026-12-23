@@ -172,7 +172,7 @@ export const pt: Textos = {
     paso: (n, total) => `Passo ${n} de ${total}: `,
     repetir: 'Ver tutorial de boas-vindas',
     sinCuenta: 'Continuar sem conta (somente local)',
-    googleDetalle: 'O Google é opcional: ele copia seu nome, meta, tema e registro automático. Suas sessões e sua rotina não são copiadas.',
+    googleDetalle: 'O Google é opcional: salva na sua conta suas sessões, sequência e rotina, além do seu nome, meta, tema e registro automático.',
     pasos: [
       { titulo: 'Boas-vindas ao Akogi', texto: 'Seu companheiro para tocar violão e guitarra: metrônomo, afinador, acordes e prática diária em um só lugar.' },
       { titulo: 'Ritmo e afinação', texto: 'Escolha o BPM e acompanhe o pulso na tela. Afine corda por corda: no Auto, o Akogi reconhece a que você toca; no Manual, você fixa a nota.' },
@@ -184,7 +184,7 @@ export const pt: Textos = {
     privacidad: [
       { titulo: 'No seu dispositivo', texto: 'Suas sessões, sua rotina e suas configurações ficam salvas neste navegador. Você pode apagá-las quando quiser.' },
       { titulo: 'Microfone', texto: 'O afinador só escuta quando você o ativa. Ele não grava nem envia o som.' },
-      { titulo: 'Google, só se você quiser', texto: 'Se você entrar, guardamos os dados básicos da sua conta, como seu e-mail, e suas preferências.' },
+      { titulo: 'Google, só se você quiser', texto: 'Se você entrar, guardamos os dados básicos da sua conta, como seu e-mail, suas preferências, suas sessões e sua rotina.' },
     ],
   },
 
@@ -209,6 +209,6 @@ export const pt: Textos = {
     salir: 'Sair',
     estados: { local: 'Somente local', sincronizando: 'Sincronizando...', sincronizado: 'Sincronizado' },
     fallo: 'Não foi possível concluir. Tente novamente.',
-    detalle: 'Opcional: copia seu nome, meta, tema e registro automático. Suas sessões e sua rotina são salvas apenas neste navegador.',
+    detalle: 'Opcional: salva na sua conta suas sessões, sequência e rotina, além do seu nome, meta, tema e registro automático.',
   },
 }
