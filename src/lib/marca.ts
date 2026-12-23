@@ -23,4 +23,25 @@ export function marcarCambio() {
   oyentes.forEach((f) => f())
 }
 
-export const alCambiarPreferencias = (f: () => void) => void oyentes.add(f)
+/** Cambió el progreso. No toca la fecha de las preferencias, que se comparan aparte. */
+export const avisarProgreso = () => oyentes.forEach((f) => f())
+
+export const alCambiar = (f: () => void) => void oyentes.add(f)
+
+/** Última cuenta con la que se sincronizó este dispositivo, y cuándo: evita mezclar los datos de dos personas. */
+const CUENTA = 'seis-cuerdas:cuenta'
+
+export function leerCuenta(): { id: string; fecha: number } | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(CUENTA) ?? 'null')
+    return typeof c?.id === 'string' && typeof c.fecha === 'number' ? c : null
+  } catch {
+    return null
+  }
+}
+
+export function guardarCuenta(id: string, fecha: number) {
+  try {
+    localStorage.setItem(CUENTA, JSON.stringify({ id, fecha }))
+  } catch { /* sin almacenamiento */ }
+}
