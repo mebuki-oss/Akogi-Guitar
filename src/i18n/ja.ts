@@ -334,6 +334,8 @@ export const ja: Textos = {
     importar: 'JSONを読み込む',
     cancelar: 'キャンセル',
     reemplazar: '置き換える',
+    exportado: 'バックアップを保存しました。',
+    errorExportar: 'バックアップを保存できませんでした。別のフォルダをお試しください。',
     importado: 'バックアップを読み込みました。',
     errorArchivo: 'このファイルはAkogiのバックアップではありません。',
     errorGuardar: 'バックアップを保存できませんでした。ブラウザの空き容量を増やして、もう一度お試しください。',
