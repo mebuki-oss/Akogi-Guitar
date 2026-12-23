@@ -36,5 +36,5 @@ npx cap sync android >/dev/null
 firma=$("$JAVA_HOME/bin/jarsigner" -J-Duser.language=en -verify "$aab" || true)
 grep -q '^jar verified' <<<"$firma" || fallo "El archivo no quedó bien firmado."
 echo "✓ Listo y firmado: $PWD/$aab"
-echo "  $(grep -E 'versionCode|versionName' android/app/build.gradle | xargs)"
+echo "  Versión $(node -p "require('./package.json').version")"
 echo "  Huella de la clave, $(grep -m1 'SHA1:' <<<"$datos" | xargs)"
