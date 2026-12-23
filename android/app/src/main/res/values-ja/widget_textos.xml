@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_descripcion">連続日数と今日の練習</string>
+    <string name="widget_inicio">タップして開始</string>
+    <string name="widget_nombre_racha">連続記録</string>
+    <string name="widget_nombre_semana">連続記録と1週間</string>
+    <string name="widget_nombre_mapa">練習マップ</string>
+    <string name="widget_calma">練習の時間です！</string>
+    <string name="widget_logrado">連続記録キープ！</string>
+    <string name="widget_urgente">連続記録が途切れそう！</string>
+    <string name="widget_menos">少ない</string>
+    <string name="widget_mas">多い</string>
+    <string name="widget_minutos">%1$d / %2$d分</string>
+    <string name="widget_de_racha">連続</string>
+    <string-array name="widget_dormida">
+        <item>Zzz…あと5分だけ…</item>
+        <item>Zzz…ギターソロの夢…</item>
+        <item>Zzz…コードで起こして…</item>
+        <item>Zzz…ラ、ラ、ラ…zzz…</item>
+        <item>Zzz…むにゃ…もう弾く時間？</item>
+    </string-array>
+    <plurals name="widget_dias">
+        <item quantity="other">%d日</item>
+    </plurals>
+</resources>
