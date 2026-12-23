@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Akogi: Guitar Tuner &amp; Chords</string>
+    <string name="title_activity_main">Akogi: Guitar Tuner &amp; Chords</string>
+    <!-- Bajo el icono: el lanzador recorta el nombre completo. -->
+    <string name="launcher_name">Akogi</string>
+    <string name="package_name">com.akogi.app</string>
+    <string name="custom_url_scheme">com.akogi.app</string>
+</resources>
