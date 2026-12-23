@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { tocarCuerda } from '../audio/cuerdas'
+import { cargarSonido } from '../audio/carga'
 import { BotonMicrofono } from '../componentes/BotonMicrofono'
 import { Clavijero } from '../componentes/Clavijero'
 import { MedidorTono } from '../componentes/MedidorTono'
@@ -38,7 +38,7 @@ export function Afinador() {
     setReferencia(true)
     clearTimeout(pausa.current)
     pausa.current = window.setTimeout(() => setReferencia(false), PAUSA_REFERENCIA)
-    void tocarCuerda(i, alPulsar)
+    void cargarSonido().then((s) => s.tocarCuerda(i, alPulsar)).catch(() => {})
   }
   const mover = (paso: number) => setObjetivo((i) => (i + paso + CUERDAS.length) % CUERDAS.length)
 
