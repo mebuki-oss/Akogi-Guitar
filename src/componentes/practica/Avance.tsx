@@ -1,0 +1,28 @@
+import { motion } from 'motion/react'
+import { useTranslation } from '../../i18n'
+
+/** Minutos practicados hoy frente a la meta diaria. */
+export function Avance({ minutos, meta }: { minutos: number; meta: number }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-4">
+      <div
+        role="progressbar"
+        aria-label={t.practica.avance}
+        aria-valuemin={0}
+        aria-valuemax={meta}
+        aria-valuenow={Math.min(meta, Math.floor(minutos))}
+        aria-valuetext={t.practica.avanceValor(Math.floor(minutos), meta)}
+        className="h-2.5 grow overflow-hidden rounded-full bg-felpa-2"
+      >
+        <motion.div
+          className={`h-full rounded-full transition-colors duration-300 ${minutos >= meta ? 'bg-afinado' : 'bg-laton'}`}
+          initial={false}
+          animate={{ width: `${Math.min(1, minutos / meta) * 100}%` }}
+          transition={{ type: 'spring', stiffness: 160, damping: 26 }}
+        />
+      </div>
+      <p className="shrink-0 tabular-nums">{t.practica.avanceMinutos(Math.floor(minutos), meta)}</p>
+    </div>
+  )
+}
