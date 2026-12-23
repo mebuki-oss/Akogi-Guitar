@@ -1,6 +1,6 @@
-import { motion, useAnimationFrame, useReducedMotion } from 'motion/react'
-import { useRef } from 'react'
-import * as Tone from 'tone'
+import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { sonido } from '../audio/carga'
 import { BPM_MAX, BPM_MIN } from '../datos/compases'
 
 const EJE = { x: 200, y: 372 }
@@ -22,16 +22,21 @@ export function Pendulo({ bpm, activo, pulso }: Props) {
   const quieto = useReducedMotion()
 
   // El ángulo sale del reloj de audio: cada clic coincide con el paso por el centro.
-  useAnimationFrame((_, delta) => {
-    if (activo && !quieto) {
-      const transporte = Tone.getTransport()
-      const pulsos = transporte.getTicksAtTime(Tone.immediate()) / transporte.PPQ
-      angulo.current = AMPLITUD * Math.sin(Math.PI * pulsos)
-    } else if (Math.abs(angulo.current) > 0.01) {
-      angulo.current *= Math.exp(-delta / 90)
-    } else return
-    varilla.current?.setAttribute('transform', `rotate(${angulo.current} ${EJE.x} ${EJE.y})`)
-  })
+  // Parado no pide fotogramas, para no gastar batería.
+  useEffect(() => {
+    const oscila = activo && !quieto
+    let previo = performance.now()
+    let id = 0
+    const mover = (ahora: number) => {
+      if (oscila) angulo.current = AMPLITUD * Math.sin(Math.PI * (sonido()?.pulsosTranscurridos() ?? 0))
+      else angulo.current *= Math.exp(-(ahora - previo) / 90)
+      previo = ahora
+      varilla.current?.setAttribute('transform', `rotate(${angulo.current} ${EJE.x} ${EJE.y})`)
+      if (oscila || Math.abs(angulo.current) > 0.01) id = requestAnimationFrame(mover)
+    }
+    id = requestAnimationFrame(mover)
+    return () => cancelAnimationFrame(id)
+  }, [activo, quieto])
 
   return (
     <svg viewBox="0 0 400 440" className="mx-auto block w-full max-w-[440px]" aria-hidden="true">
