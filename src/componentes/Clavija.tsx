@@ -1,7 +1,8 @@
 import { motion } from 'motion/react'
 import type { KeyboardEvent } from 'react'
 import { CUERDAS } from '../datos/afinacion'
-import { nombreNota, useTranslation } from '../i18n'
+import { useNotas } from '../hooks/useNotas'
+import { useTranslation } from '../i18n'
 
 interface Props {
   indice: number
@@ -21,7 +22,8 @@ const transicion = { transition: 'fill .2s, stroke .2s, filter .2s' }
 export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar }: Props) {
   const { t } = useTranslation()
   const { nota, numero } = CUERDAS[indice]
-  const nombre = nombreNota(t, nota)
+  const { principal, secundaria } = useNotas()
+  const nombre = secundaria(nota).replace(/\d/, '')
   const x = lado === 'izquierda' ? 44 : 336
   const interior = lado === 'izquierda' ? 76 : 304
   const borde = lado === 'izquierda' ? 112 : 268
@@ -90,7 +92,7 @@ export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar
         className="font-partitura font-bold"
         style={{ fill: resalte ? 'var(--palisandro)' : 'var(--hueso)' }}
       >
-        {nota}
+        {principal(nota)}
       </text>
       {fijada && (
         <>
