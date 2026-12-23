@@ -34,7 +34,19 @@
   :focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
 }
 
+@keyframes entrar {
+  from { opacity: 0; transform: translateX(var(--desde, 0)); }
+}
+@keyframes parpadeo {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.1); }
+}
+
 @layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .entrar { animation: entrar 0.14s cubic-bezier(0.2, 0, 0, 1); }
+    .parpadeo { animation: parpadeo 3.8s infinite; transform-box: fill-box; transform-origin: center; }
+  }
   .deslizador {
     --relleno: 50%;
     appearance: none;
