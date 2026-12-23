@@ -31,8 +31,12 @@ function Panel({ titulo, alCerrar, children }: Props) {
     <motion.dialog
       ref={dialogo}
       aria-labelledby={id}
-      onCancel={(e) => { e.preventDefault(); alCerrar() }}
-      className="fixed inset-0 m-0 flex size-full max-h-none max-w-none items-end justify-center overflow-hidden bg-transparent text-hueso backdrop:bg-transparent sm:pb-6"
+      onCancel={(e) => {
+        if (e.target !== e.currentTarget) return // el selector de archivos también emite cancel
+        e.preventDefault()
+        alCerrar()
+      }}
+      className="fixed inset-0 m-0 flex size-full max-h-none max-w-none items-end justify-center overflow-hidden bg-transparent text-hueso backdrop:bg-transparent sm:pb-6 apaisado:pr-[env(safe-area-inset-right)] apaisado:pb-0 apaisado:pl-[env(safe-area-inset-left)]"
     >
       <motion.div
         className="absolute inset-0 bg-velo"
@@ -43,7 +47,7 @@ function Panel({ titulo, alCerrar, children }: Props) {
         transition={{ duration: 0.2 }}
       />
       <motion.div
-        className="relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-felpa px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
+        className="relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-felpa px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl apaisado:max-h-[calc(100dvh-0.75rem)] apaisado:max-w-[640px] apaisado:overscroll-contain apaisado:rounded-b-none apaisado:pb-[max(1rem,env(safe-area-inset-bottom))]"
         initial={{ y: '110%' }}
         animate={{ y: 0 }}
         exit={{ y: '110%' }}
@@ -55,12 +59,14 @@ function Panel({ titulo, alCerrar, children }: Props) {
         dragElastic={{ top: 0, bottom: 0.7 }}
         onDragEnd={(_, { offset, velocity }) => (offset.y > 90 || velocity.y > 500) && alCerrar()}
       >
-        <div className="flex cursor-grab touch-none justify-center py-3" onPointerDown={(e) => arrastre.start(e)}>
-          <span className="h-1.5 w-11 rounded-full bg-costura" />
-        </div>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id={id} className={TITULO}>{titulo}</h2>
-          <BotonBorrar etiqueta={t.cerrar} alBorrar={alCerrar} />
+        <div className="apaisado:sticky apaisado:top-0 apaisado:z-10 apaisado:bg-felpa apaisado:pb-2">
+          <div className="flex cursor-grab touch-none justify-center py-3 apaisado:pt-2 apaisado:pb-1" onPointerDown={(e) => arrastre.start(e)}>
+            <span className="h-1.5 w-11 rounded-full bg-costura" />
+          </div>
+          <div className="mb-4 flex items-center justify-between apaisado:mb-0">
+            <h2 id={id} className={TITULO}>{titulo}</h2>
+            <BotonBorrar etiqueta={t.cerrar} alBorrar={alCerrar} />
+          </div>
         </div>
         {children}
       </motion.div>
