@@ -6,6 +6,9 @@ const clave: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY
 /** false si falta la configuración: la aplicación funciona igual, sin nube. */
 export const nubeDisponible = Boolean(url && clave && URL.canParse(url))
 
+/** Identificador del cliente web de Google; sin él, Android entra por el navegador. */
+export const googleNativo: string | undefined = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID
+
 // El mismo nombre que usa Supabase por defecto, para saber si hay sesión sin cargar la biblioteca.
 export const CLAVE_SESION = nubeDisponible ? `sb-${new URL(url!).hostname.split('.')[0]}-auth-token` : ''
 
