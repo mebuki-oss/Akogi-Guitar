@@ -27,7 +27,8 @@ export function Selector<T>({ etiqueta, opciones, valor, alCambiar, className = 
             {elegida && (
               <motion.span
                 layoutId={id}
-                className="absolute inset-0 rounded-lg bg-hueso"
+                className="absolute inset-0 bg-hueso"
+                style={{ borderRadius: 8 }} // en style, motion lo conserva al pasar a un botón de otro ancho
                 transition={{ type: 'spring', stiffness: 480, damping: 36 }}
               />
             )}
