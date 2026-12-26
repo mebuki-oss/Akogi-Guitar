@@ -89,8 +89,8 @@ async function conciliar(id: string) {
     })
   }
   if (!nube || !mismoProgreso(progreso, nube)) {
-    const { sesiones, rutina, rutinaActualizada, borradas } = progreso
-    cambios.progress = { sesiones, rutina, rutinaActualizada, borradas }
+    const { sesiones, rutina, rutinaActualizada, borradas, intentos } = progreso
+    cambios.progress = { sesiones, rutina, rutinaActualizada, borradas, intentos }
   }
   if (Object.keys(cambios).length) {
     const { error } = await perfiles.upsert({ id, ...cambios }).abortSignal(AbortSignal.timeout(LIMITE))
@@ -151,7 +151,8 @@ export async function salir() {
   // Con todo a salvo, la marca se olvida: así no pisa los datos de otra cuenta que entre después.
   const aSalvo = estado.etiqueta === 'sincronizado'
   const { error } = await (await conectar()).auth.signOut({ scope: 'local' })
-  if (error) throw error
+  // Sin conexión Supabase también cierra la sesión aquí, aunque devuelva el error de red.
+  if (error && haySesion()) throw error
   if (aSalvo) guardarMarca(null)
 }
 
