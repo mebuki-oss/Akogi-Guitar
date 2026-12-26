@@ -1,3 +1,4 @@
+import { esPar } from '../datos/cambios'
 import type { Textos } from '../i18n'
 import { avisarProgreso, marcarCambio } from './marca'
 import { DE_PRUEBA, RUTINA_INICIAL, type Progreso } from './progreso'
@@ -25,6 +26,15 @@ export interface Sesion {
   origen: 'manual' | 'rutina' | 'auto'
   tareaId?: string
 }
+/** Cómo salió un ejercicio del entrenador. «fuera» marca el momento en que se quitó ese cambio. */
+export type Nota = 'bien' | 'regular' | 'mal' | 'fuera'
+/** Un minuto con el entrenador de cambios. El momento lo identifica; `par` es de datos/cambios.ts. */
+export interface Intento {
+  momento: number
+  par: string
+  bpm: number
+  nota: Nota
+}
 export interface DatosPractica {
   version: number
   nombre: string
@@ -36,6 +46,7 @@ export interface DatosPractica {
   sesiones: Sesion[]
   /** Sesiones borradas, para que no vuelvan desde otro dispositivo. */
   borradas: string[]
+  intentos: Intento[]
 }
 export interface EstadoPractica {
   datos: DatosPractica
@@ -58,6 +69,7 @@ const inicial = (): DatosPractica => ({
   rutinaActualizada: 0,
   sesiones: [],
   borradas: [],
+  intentos: [],
 })
 
 /* ---------- Fechas ---------- */
@@ -103,9 +115,14 @@ const esSesion = (v: unknown): v is Sesion =>
   minutosValidos(v.minutos) &&
   typeof v.nota === 'string'
 
+const NOTAS: unknown[] = ['bien', 'regular', 'mal', 'fuera'] satisfies Nota[]
+const esIntento = (v: unknown): v is Intento =>
+  esObjeto(v) && typeof v.momento === 'number' && minutosValidos(v.bpm) && NOTAS.includes(v.nota) && esPar(v.par)
+
 const extras = (d: Record<string, unknown>) => ({
   rutinaActualizada: minutosValidos(d.rutinaActualizada) ? d.rutinaActualizada : 0,
   borradas: Array.isArray(d.borradas) ? d.borradas.filter((id) => typeof id === 'string') : [],
+  intentos: Array.isArray(d.intentos) ? d.intentos.filter(esIntento) : [],
 })
 
 /** Progreso que llega de la nube; null si todavía no hay. */
@@ -270,27 +287,26 @@ export const anadirTarea = (texto: string, minutos: number) =>
 export const borrarTarea = (id: string) =>
   practicar((d) => ({ rutina: d.rutina.filter((t) => t.id !== id), rutinaActualizada: Date.now() }))
 
+const sesionDeTarea = (tarea: Tarea, minutos: number) =>
+  crearSesion({ categoria: categoriaDeTarea(tarea.texto), minutos, nota: tarea.texto, origen: 'rutina', tareaId: tarea.id })
+
 /** Marcar una tarea crea su sesión de hoy; desmarcarla la retira. */
 export function alternarTarea(tarea: Tarea) {
   const hoy = claveFecha()
   const esSuya = (s: Sesion) => s.tareaId === tarea.id && s.fecha === hoy
-  practicar((d) =>
-    d.sesiones.some(esSuya)
-      ? sinSesiones(d, esSuya)
-      : {
-          sesiones: [
-            ...d.sesiones,
-            crearSesion({
-              categoria: categoriaDeTarea(tarea.texto),
-              minutos: tarea.minutos,
-              nota: tarea.texto,
-              origen: 'rutina',
-              tareaId: tarea.id,
-            }),
-          ],
-        },
-  )
+  practicar((d) => (d.sesiones.some(esSuya) ? sinSesiones(d, esSuya) : { sesiones: [...d.sesiones, sesionDeTarea(tarea, tarea.minutos)] }))
 }
+
+/** La marca al terminar de practicarla con una herramienta. Cuenta lo que se practicó, no lo que dura la tarea. */
+export function marcarTarea(id: string, minutos: number) {
+  const tarea = estado.datos.rutina.find((t) => t.id === id)
+  if (!tarea || tareasHechas(estado.datos.sesiones, claveFecha()).has(id)) return
+  practicar((d) => ({ sesiones: [...d.sesiones, sesionDeTarea(tarea, ajustar(minutos))] }))
+}
+
+/** Con «fuera», el entrenador deja de proponer ese cambio. */
+export const anotarIntento = (par: string, bpm: number, nota: Nota) =>
+  practicar((d) => ({ intentos: [...d.intentos, { momento: Date.now(), par, bpm, nota }] }))
 
 /** Prepara un respaldo para que la nube no lo deshaga: lo que trae cuenta como lo más reciente. */
 export function prepararRespaldo(practica: { sesiones: unknown[] }) {
