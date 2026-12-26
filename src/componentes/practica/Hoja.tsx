@@ -19,11 +19,13 @@ function Panel({ titulo, alCerrar, children }: Props) {
   // showModal atrapa el foco, y close lo devuelve al botón de origen.
   useLayoutEffect(() => {
     const d = dialogo.current!
+    const { style } = document.documentElement
+    const previo = style.overflow // puede abrirse encima de otro diálogo
     d.showModal()
-    document.documentElement.style.overflow = 'hidden'
+    style.overflow = 'hidden'
     return () => {
       d.close()
-      document.documentElement.style.overflow = ''
+      style.overflow = previo
     }
   }, [])
 
