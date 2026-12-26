@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Boton } from '../componentes/Boton'
+import { Entrenador } from '../componentes/entrenador/Entrenador'
 import { Avance } from '../componentes/practica/Avance'
 import { AvisoRegistro, type Registrada } from '../componentes/practica/AvisoRegistro'
 import { AvisoSinGuardar } from '../componentes/practica/AvisoSinGuardar'
@@ -29,14 +30,17 @@ export function VistaRutina() {
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-8 pb-6 apaisado:grid apaisado:max-w-[860px] apaisado:grid-cols-[1fr_minmax(13rem,0.55fr)] apaisado:items-start apaisado:gap-x-6 apaisado:gap-y-0 apaisado:pt-2 apaisado:pb-3">
       <AvisoSinGuardar />
-      <Rutina datos={datos} hoy={hoy} />
+      <div className="flex flex-col gap-6 apaisado:gap-3">
+        <Entrenador />
+        <Rutina datos={datos} hoy={hoy} />
+      </div>
       <div className="flex flex-col apaisado:sticky apaisado:top-3 apaisado:col-start-2 apaisado:row-span-2 apaisado:row-start-1 apaisado:gap-4 apaisado:rounded-2xl apaisado:bg-felpa apaisado:p-4">
         {/* En horizontal acompaña a la lista; en vertical el avance está en Perfil. */}
         <div className="hidden apaisado:block">
           <p className="mb-2 text-polvo">{t.practica.avance}</p>
           <Avance minutos={minutosDelDia(agruparPorDia(datos.sesiones).get(hoy))} meta={datos.meta} />
         </div>
-        <Boton variante="principal" className="min-h-14 !rounded-2xl apaisado:min-h-12 apaisado:!rounded-xl apaisado:!px-3" onClick={() => setAbierta(true)}>
+        <Boton className="min-h-14 !rounded-2xl apaisado:min-h-12 apaisado:!rounded-xl apaisado:!px-3" onClick={() => setAbierta(true)}>
           + {t.practica.registrar}
         </Boton>
       </div>
