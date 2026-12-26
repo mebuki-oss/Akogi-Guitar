@@ -18,7 +18,8 @@ export function Pestanas({ etiqueta: grupo, pestanas, actual, alCambiar }: Props
   }
 
   return (
-    <div role="tablist" aria-label={grupo} onKeyDown={navegar} className="flex border-b border-costura max-sm:order-last max-sm:w-full apaisado:order-none apaisado:w-auto">
+    // Con la letra grande de Android no caben en una fila: sin flex-wrap, la última se queda fuera de la pantalla.
+    <div role="tablist" aria-label={grupo} onKeyDown={navegar} className="flex flex-wrap border-b border-costura max-sm:order-last max-sm:w-full apaisado:order-none apaisado:w-auto">
       {pestanas.map(({ id, etiqueta }, i) => (
         <button
           key={id}
