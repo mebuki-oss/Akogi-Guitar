@@ -3,8 +3,17 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 const url: string | undefined = import.meta.env.VITE_SUPABASE_URL
 const clave: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY
 
+// Sin URL.canParse: falta en los WebView anteriores a Chrome 120, y la aplicación no llegaría a abrir.
+const esDireccion = (texto: string) => {
+  try {
+    return Boolean(new URL(texto))
+  } catch {
+    return false
+  }
+}
+
 /** false si falta la configuración: la aplicación funciona igual, sin nube. */
-export const nubeDisponible = Boolean(url && clave && URL.canParse(url))
+export const nubeDisponible = Boolean(url && clave && esDireccion(url))
 
 /** Identificador del cliente web de Google; sin él, Android entra por el navegador. */
 export const googleNativo: string | undefined = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID
