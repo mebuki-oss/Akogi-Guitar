@@ -11,7 +11,7 @@ export const fijarBpm = (bpm: number) => {
 
 export function pararPulso() {
   Tone.getTransport().stop().cancel()
-  Tone.getDraw().cancel()
+  Tone.getDraw().cancel(0) // sin el 0 se salva el pulso que está a punto de sonar, y se pintaría ya parado
 }
 
 /** `alSonar` recibe el momento exacto de cada negra, y devuelve lo que hay que pintar cuando se oiga. */
