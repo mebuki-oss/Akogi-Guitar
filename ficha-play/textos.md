@@ -34,6 +34,9 @@ From 30 to 240 BPM, in 2/4, 3/4, 4/4 and 6/8. Follow the beat by ear and by eye,
 Chords
 Major, minor and seventh chords for all 12 notes, with different positions on the neck. Each finger has its own color, so you can see at a glance where it goes, and you can hear how the chord sounds.
 
+Chord change trainer
+Practice moving between two chords for one minute at a time. Akogi sets the beat, tells you when to change, and can listen to your guitar to count the chords you get right. You decide how it went, and the tempo goes up or down to match. The change between C and G is free. A one-time purchase, with no subscription, unlocks any change between all 36 chords, a daily plan of about five minutes and reviews of what you’ve mastered.
+
 Daily practice
 Build your routine, check off each task and log your sessions. A friendly guitar pick keeps you company and celebrates when you reach your daily goal. See your streak and a map of your last 12 weeks.
 
@@ -44,7 +47,7 @@ Make it yours
 Pick from 5 color themes and 4 languages: English, Spanish, Portuguese and Japanese. Read notes as C D E or Do Re Mi.
 
 Your data
-You can use Akogi without an account and without a connection: everything is saved on your device. The microphone is only used while the tuner is on, and the sound is never recorded or sent. If you want a cloud backup, sign in with Google. You can delete your account and data from the app at any time.
+You can use Akogi without an account and without a connection: everything is saved on your device. The microphone is only used while the tuner is on or while the trainer listens to you, and the sound is never recorded or sent. If you want a cloud backup, sign in with Google. You can delete your account and data from the app at any time.
 ```
 
 ### Textos alternativos de las imágenes
@@ -87,6 +90,9 @@ De 30 a 240 BPM, en 2/4, 3/4, 4/4 y 6/8. Sigue el pulso con el oído y con la vi
 Acordes
 Acordes mayores, menores y de séptima en las 12 notas, con distintas posiciones en el mástil. Cada dedo tiene su color, así que ves al momento dónde va, y puedes escuchar cómo suena el acorde.
 
+Entrenador de cambios
+Practica el paso de un acorde a otro, minuto a minuto. Akogi marca el pulso, te avisa cuándo cambiar y puede escuchar tu guitarra para contar los acordes que te salen. Tú decides cómo te salió, y el ritmo sube o baja según lo que digas. El cambio entre Do y Sol es gratis. Con un solo pago, sin suscripción, tienes cualquier cambio entre los 36 acordes, un plan diario de unos cinco minutos y repasos de lo que ya dominas.
+
 Práctica diaria
 Crea tu rutina, marca cada tarea y registra tus sesiones. Una púa muy simpática te acompaña y celebra contigo cuando cumples tu meta del día. Mira tu racha y un mapa de tus últimas 12 semanas.
 
@@ -97,7 +103,7 @@ A tu manera
 Elige entre 5 temas de color y 4 idiomas: español, inglés, portugués y japonés. Lee las notas como C D E o Do Re Mi.
 
 Tus datos
-Puedes usar Akogi sin cuenta y sin conexión: todo se guarda en tu dispositivo. El micrófono solo se usa mientras el afinador está activo, y el sonido no se graba ni se envía. Si quieres una copia en la nube, inicia sesión con Google. Puedes eliminar tu cuenta y tus datos desde la app cuando quieras.
+Puedes usar Akogi sin cuenta y sin conexión: todo se guarda en tu dispositivo. El micrófono solo se usa mientras el afinador está activo o el entrenador te escucha, y el sonido no se graba ni se envía. Si quieres una copia en la nube, inicia sesión con Google. Puedes eliminar tu cuenta y tus datos desde la app cuando quieras.
 ```
 
 ### Textos alternativos de las imágenes
@@ -140,6 +146,9 @@ De 30 a 240 BPM, em 2/4, 3/4, 4/4 e 6/8. Acompanhe o pulso com o ouvido e com os
 Acordes
 Acordes maiores, menores e com sétima nas 12 notas, com diferentes posições no braço. Cada dedo tem sua cor, para você ver na hora onde ele vai, e dá para ouvir como o acorde soa.
 
+Treino de trocas de acorde
+Pratique a passagem de um acorde a outro, um minuto por vez. O Akogi marca o pulso, avisa a hora de trocar e pode ouvir seu violão para contar os acordes que você acerta. Você decide como foi, e o ritmo aumenta ou diminui conforme a resposta. A troca entre Dó e Sol é grátis. Com um único pagamento, sem assinatura, você libera qualquer troca entre os 36 acordes, um plano diário de uns cinco minutos e revisões do que já domina.
+
 Prática diária
 Monte sua rotina, marque cada tarefa e registre suas sessões. Uma palheta simpática acompanha você e comemora quando a meta do dia é cumprida. Veja sua sequência e um mapa das últimas 12 semanas.
 
@@ -150,7 +159,7 @@ Do seu jeito
 Escolha entre 5 temas de cores e 4 idiomas: português, espanhol, inglês e japonês. Leia as notas como C D E ou Dó Ré Mi.
 
 Seus dados
-Você pode usar o Akogi sem conta e sem conexão: tudo fica salvo no seu dispositivo. O microfone só é usado enquanto o afinador está ligado, e o som não é gravado nem enviado. Se quiser um backup na nuvem, entre com o Google. Você pode excluir sua conta e seus dados pelo app quando quiser.
+Você pode usar o Akogi sem conta e sem conexão: tudo fica salvo no seu dispositivo. O microfone só é usado enquanto o afinador está ligado ou o treino ouve você, e o som não é gravado nem enviado. Se quiser um backup na nuvem, entre com o Google. Você pode excluir sua conta e seus dados pelo app quando quiser.
 ```
 
 ### Textos alternativos de las imágenes
@@ -193,6 +202,9 @@ Akogiは、チューナー、メトロノーム、コード、毎日のルーテ
 コード
 12の音すべてのメジャー、マイナー、セブンスコードを、いろいろなポジションで確認できます。指ごとに色が違うので、どこを押さえるかがひと目でわかり、コードの響きも聞けます。
 
+コードチェンジ練習
+2つのコードの切り替えを、1分ずつ練習します。Akogiが拍を刻み、替えるタイミングを知らせます。ギターの音を聴き取って、弾けたコードを数えることもできます。出来ばえは自分で決め、それに合わせてテンポが上下します。CとGのチェンジは無料です。買い切りのフル版（定期購入ではありません）では、36種類のコードの自由な組み合わせ、1日約5分のプラン、マスターしたチェンジの復習が使えます。
+
 毎日の練習
 ルーティンを作り、終わったらチェックを付けて、練習を記録しましょう。かわいいピックがそばで見守り、1日の目標を達成すると一緒に喜んでくれます。連続記録と、直近12週間の練習マップも確認できます。
 
@@ -203,7 +215,7 @@ Akogiは、チューナー、メトロノーム、コード、毎日のルーテ
 5つのカラーテーマと、日本語、英語、スペイン語、ポルトガル語の4言語から選べます。音名はC D EとDo Re Miを切り替えられます。
 
 データについて
-アカウントなしでも、オフラインでも使えます。データはすべてお使いのデバイスに保存されます。マイクを使うのはチューナーがオンのときだけで、音を録音したり送信したりすることはありません。クラウドにバックアップしたい場合は、Googleでログインできます。アカウントとデータは、いつでもアプリから削除できます。
+アカウントなしでも、オフラインでも使えます。データはすべてお使いのデバイスに保存されます。マイクを使うのは、チューナーがオンのときと、コードチェンジ練習で音を聴き取っているときだけで、音を録音したり送信したりすることはありません。クラウドにバックアップしたい場合は、Googleでログインできます。アカウントとデータは、いつでもアプリから削除できます。
 ```
 
 ### Textos alternativos de las imágenes
