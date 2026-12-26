@@ -1,7 +1,7 @@
 /** Fusión del progreso de dos dispositivos. Sin efectos: solo recibe datos y devuelve datos. */
-import type { DatosPractica, Sesion, Tarea } from './practiceStore'
+import type { DatosPractica, Intento, Sesion, Tarea } from './practiceStore'
 
-export type Progreso = Pick<DatosPractica, 'sesiones' | 'rutina' | 'rutinaActualizada' | 'borradas'>
+export type Progreso = Pick<DatosPractica, 'sesiones' | 'rutina' | 'rutinaActualizada' | 'borradas' | 'intentos'>
 
 /** Prefijo de las sesiones inventadas con el panel de desarrollo. */
 export const DE_PRUEBA = 'dev-'
@@ -40,6 +40,11 @@ function fusionarRutina(local: Progreso, nube: Progreso): Pick<Progreso, 'rutina
   return propias.length ? { rutina: [...nube.rutina, ...propias], rutinaActualizada: Date.now() } : nube
 }
 
+const claveIntento = (i: Intento) => `${i.momento} ${i.par}`
+/** Los intentos solo se añaden, nunca cambian: basta con juntarlos sin repetir. */
+const fusionarIntentos = (a: Intento[], b: Intento[]) =>
+  [...new Map([...a, ...b].map((i) => [claveIntento(i), i])).values()].sort((x, y) => x.momento - y.momento)
+
 export function fusionar(local: Progreso, nube: Progreso | null): Progreso {
   if (!nube) return { ...local, rutinaActualizada: local.rutinaActualizada || Date.now() }
   const borradas = new Set([...nube.borradas, ...local.borradas])
@@ -49,6 +54,7 @@ export function fusionar(local: Progreso, nube: Progreso | null): Progreso {
     rutina,
     rutinaActualizada,
     borradas: [...borradas],
+    intentos: fusionarIntentos(nube.intentos, local.intentos),
   }
 }
 
@@ -56,6 +62,7 @@ export function fusionar(local: Progreso, nube: Progreso | null): Progreso {
 export const posteriorA = (p: Progreso, desde: number): Progreso => ({
   sesiones: p.sesiones.filter((s) => s.momento > desde),
   borradas: [],
+  intentos: p.intentos.filter((i) => i.momento > desde),
   ...(p.rutinaActualizada > desde
     ? { rutina: p.rutina, rutinaActualizada: p.rutinaActualizada }
     : { rutina: RUTINA_INICIAL, rutinaActualizada: 0 }),
@@ -67,5 +74,6 @@ const firma = (p: Progreso) =>
     p.rutina.map((t) => [t.id, t.texto, t.minutos]),
     p.rutinaActualizada,
     [...p.borradas].sort(),
+    p.intentos.map(claveIntento).sort(),
   ])
 export const mismoProgreso = (a: Progreso, b: Progreso) => firma(a) === firma(b)
