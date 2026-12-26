@@ -1,6 +1,6 @@
 # Respuestas para Play Console
 
-Reflejan la versión 1.0.2. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
+Reflejan la versión 1.1.0. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
 Los nombres de los menús pueden variar un poco.
 
 ## Antes de empezar
@@ -16,7 +16,7 @@ Los nombres de los menús pueden variar un poco.
 | --- | --- |
 | Tipo | Aplicación (no juego) |
 | Categoría | Música y audio |
-| Precio | Gratuita. Una app gratuita no puede pasar a ser de pago después. |
+| Precio | Gratuita, con una compra dentro de la app. Una app gratuita no puede pasar a ser de pago después. |
 | Correo de contacto | `rottioris@gmail.com`, **visible para todo el mundo** |
 | Política de privacidad | `https://mebuki-oss.github.io/Akogi-Guitar/privacidad.html` |
 
@@ -29,7 +29,7 @@ Los nombres de los menús pueden variar un poco.
 | ID de publicidad | No se usa |
 | Público objetivo | 13 años o más. Incluir a menores de 13 activa las normas de Familias. |
 | Noticias, salud, finanzas, gobierno | No |
-| Clasificación de contenido | Categoría «Todos los demás tipos de app». Responde No a violencia, sexo, lenguaje ofensivo, drogas, apuestas, compras, ubicación compartida y contacto entre usuarios. |
+| Clasificación de contenido | Categoría «Todos los demás tipos de app». Responde No a violencia, sexo, lenguaje ofensivo, drogas, apuestas, ubicación compartida y contacto entre usuarios. Responde **Sí** a si permite comprar productos digitales. |
 
 ## Seguridad de los datos
 
@@ -56,11 +56,37 @@ Para cada dato de esta tabla: **recopilado sí, compartido no, tratamiento efím
 
 **No marques «Archivos de audio».** El micrófono se analiza en el dispositivo y el sonido no se envía.
 
+**No marques «Historial de compras» ni «Información de pago».** El pago lo gestiona Google Play y la app no los recibe: solo pregunta si está comprado y lo guarda en el teléfono.
+
 La dirección IP que queda en los registros de Supabase no tiene casilla propia en el formulario. Está explicada en la política.
+
+## Compra del entrenador completo
+
+Google no deja crear el producto hasta que haya una versión subida que ya lleve el sistema de cobro (la 1.1.0 lo lleva).
+
+1. En Play Console, crea el **perfil de pagos** (Configuración → Perfil de pagos). Pide tus datos fiscales y una cuenta bancaria.
+2. Sube la versión firmada a la **prueba interna**.
+3. En Monetizar con Play → Productos → Productos únicos, crea uno con estos datos y **actívalo**:
+
+| Campo | Valor |
+| --- | --- |
+| ID del producto | `entrenador`, escrito así: la app lo busca con ese nombre y después no se puede cambiar |
+| Nombre | Entrenador completo · Full trainer · Treino completo · フル版トレーナー |
+| Descripción | Practica cualquier cambio entre los 36 acordes, con un plan diario y repasos. |
+| Precio | 6,99 USD. En Latinoamérica, el equivalente a unos 3,99 USD. La app enseña el precio que pongas aquí. |
+
+4. En Configuración → Prueba de licencias, añade tu correo: podrás comprar con una tarjeta de prueba, sin pagar.
+5. Instala la app desde el enlace de la prueba interna y comprueba esto:
+   - Comprar lo desbloquea, y sigue así sin conexión.
+   - Cancelar no cobra ni da error.
+   - Al desinstalar y volver a instalar, se recupera solo.
+   - La tarjeta de prueba lenta sale como «pendiente» y se desbloquea sola al aprobarse.
+   - Un reembolso lo vuelve a bloquear.
 
 ## Permisos
 
-- **Micrófono:** solo para el afinador, cuando el usuario lo activa.
+- **Micrófono:** para el afinador, cuando el usuario lo activa, y para el entrenador de cambios, solo durante el ejercicio y si «Escuchar mi guitarra» está activado.
+- **Compras (`com.android.vending.BILLING`):** lo añade el sistema de cobro de Google. No se pide al usuario.
 - **Alarmas exactas (`SCHEDULE_EXACT_ALARM`):** para que los avisos lleguen a la hora elegida. Lo concede el usuario. La declaración especial es para otro permiso, `USE_EXACT_ALARM`, que Akogi no usa.
 
 ## Imágenes
@@ -97,4 +123,5 @@ Si tu cuenta de desarrollador es **personal y creada después del 13 de noviembr
 - [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es)
 - [Política de datos de usuario](https://support.google.com/googleplay/android-developer/answer/10144311?hl=es)
 - [Eliminar cuentas](https://support.google.com/googleplay/android-developer/answer/13327111?hl=es)
+- [Preparar los cobros](https://developer.android.com/google/play/billing/getting-ready)
 - [Prueba cerrada](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es)
