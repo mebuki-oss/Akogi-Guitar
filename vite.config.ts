@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { createHash } from 'node:crypto'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -35,5 +36,12 @@ export default defineConfig(({ command, mode }) => {
     // Panel de desarrollo: solo en `npm run dev` y `npm run build:dev`.
     define: { __PANEL__: JSON.stringify(command === 'serve' || mode === 'panel') },
     build: { chunkSizeWarningLimit: 800 },
+    test: {
+      environment: 'happy-dom',
+      include: ['src/**/*.test.{ts,tsx}'],
+      unstubGlobals: true,
+      // Una nube inventada: las pruebas nunca hablan con la de verdad, aunque haya un .env.
+      env: { VITE_SUPABASE_URL: 'https://pruebas.invalid', VITE_SUPABASE_ANON_KEY: 'clave-de-prueba', VITE_GOOGLE_WEB_CLIENT_ID: '' },
+    },
   }
 })
