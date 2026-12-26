@@ -1,13 +1,15 @@
-/** Mantiene la pantalla encendida mientras la aplicación está a la vista, si el usuario lo pidió. */
+/** Mantiene la pantalla encendida mientras la aplicación está a la vista, si el usuario lo pidió o durante un ejercicio. */
 import { ajustesLocales, suscribirAjustes } from './ajustesLocales'
 
 export const pantallaDisponible = 'wakeLock' in navigator
 
 let bloqueo: WakeLockSentinel | null = null
 let pidiendo = false
+let ejercicios = 0
+const haceFalta = () => ajustesLocales().pantallaEncendida || ejercicios > 0
 
 async function actualizar() {
-  if (!ajustesLocales().pantallaEncendida) {
+  if (!haceFalta()) {
     void bloqueo?.release()
     bloqueo = null
     return
@@ -19,7 +21,20 @@ async function actualizar() {
     bloqueo = await navigator.wakeLock.request('screen')
   } catch { /* batería baja o sin permiso: se reintenta al volver */ }
   pidiendo = false
-  if (!ajustesLocales().pantallaEncendida) void actualizar() // se apagó mientras se pedía
+  if (!haceFalta()) void actualizar() // se apagó mientras se pedía
+}
+
+/** La retiene aunque el ajuste esté apagado. Devuelve cómo soltarla. */
+export function retenerPantalla() {
+  let retenida = true
+  ejercicios++
+  if (pantallaDisponible) void actualizar()
+  return () => {
+    if (!retenida) return
+    retenida = false
+    ejercicios--
+    if (pantallaDisponible) void actualizar()
+  }
 }
 
 export function vigilarPantalla() {
