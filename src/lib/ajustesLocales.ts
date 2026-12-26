@@ -8,6 +8,8 @@ export interface AjustesLocales {
   a4: number
   pantallaEncendida: boolean
   vibracion: boolean
+  /** El entrenador de cambios oye la guitarra con el micrófono. */
+  escuchar: boolean
   /** Interruptor general: apagado, no llega ninguna notificación. */
   avisos: boolean
   recordatorio: boolean
@@ -31,6 +33,7 @@ const INICIAL: AjustesLocales = {
   a4: 440,
   pantallaEncendida: false,
   vibracion: false,
+  escuchar: true,
   avisos: false,
   recordatorio: true,
   horaRecordatorio: '19:00',
@@ -53,6 +56,7 @@ function leer(): AjustesLocales {
       a4: Number.isInteger(d.a4) && d.a4 >= A4_MIN && d.a4 <= A4_MAX ? d.a4 : INICIAL.a4,
       pantallaEncendida: d.pantallaEncendida === true,
       vibracion: d.vibracion === true,
+      escuchar: d.escuchar !== false,
       // Antes solo había recordatorio: quien lo tenía encendido conserva los avisos.
       avisos: (d.avisos ?? d.recordatorio) === true,
       recordatorio: d.avisos === undefined || d.recordatorio === true,
