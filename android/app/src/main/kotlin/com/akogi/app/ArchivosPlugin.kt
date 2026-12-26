@@ -11,6 +11,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.IOException
+import java.io.OutputStream
 
 /**
  * Guarda el respaldo donde elija el usuario: la vista web de Android no descarga archivos (src/lib/respaldo.ts).
@@ -42,12 +43,22 @@ class ArchivosPlugin : Plugin() {
     @PluginMethod
     fun escribir(call: PluginCall) {
         try {
-            context.contentResolver.openOutputStream(destino!!)!!.use { it.write(call.getString("contenido")!!.toByteArray()) }
+            abrirVacio(destino!!)!!.use { it.write(call.getString("contenido")!!.toByteArray()) }
             call.resolve()
         } catch (e: IOException) {
             call.reject(e.message)
         } catch (e: RuntimeException) { // sin permiso, sin destino o carpeta que ya no existe
             call.reject(e.message)
+        }
+    }
+
+    /** Si se reemplaza un respaldo más largo y no se vacía antes, queda detrás el final del viejo y no se puede restaurar. */
+    private fun abrirVacio(archivo: Uri): OutputStream? {
+        val archivos = context.contentResolver
+        return try {
+            archivos.openOutputStream(archivo, "rwt") // "w" no siempre vacía desde Android 10, y "wt" lo rechaza Google Drive
+        } catch (_: Exception) {
+            archivos.openOutputStream(archivo)
         }
     }
 }
