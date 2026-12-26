@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { cargarSonido } from '../audio/carga'
 import { Boton } from '../componentes/Boton'
 import { Diapason } from '../componentes/Diapason'
+import { BotonPracticar } from '../componentes/entrenador/Entrenador'
 import { ManoDedos } from '../componentes/ManoDedos'
 import { Selector } from '../componentes/Selector'
 import { posicionesDe, RAICES, TIPOS, type Tipo } from '../datos/acordes'
@@ -91,9 +92,12 @@ export function Acordes() {
           alCambiar={(nuevo) => { setTipo(nuevo); setVariante(0) }}
           className="grid-cols-3"
         />
-        <Boton variante="principal" className="min-h-14 md:order-2" onClick={() => void cargarSonido().then((s) => s.rasguear(posicion, alPulsar)).catch(() => {})}>
-          {t.acordes.rasguear}
-        </Boton>
+        <div className="grid grid-cols-2 gap-2 md:order-2">
+          <Boton variante="principal" className="min-h-14 !px-2" onClick={() => void cargarSonido().then((s) => s.rasguear(posicion, alPulsar)).catch(() => {})}>
+            {t.acordes.rasguear}
+          </Boton>
+          <BotonPracticar cifra={RAICES[raiz] + TIPOS.find(({ valor }) => valor === tipo)!.sufijo} />
+        </div>
       </div>
     </div>
   )
