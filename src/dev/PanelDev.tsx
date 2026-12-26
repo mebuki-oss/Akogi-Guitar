@@ -1,6 +1,8 @@
 /** Panel de desarrollo: solo en español y solo en las versiones de prueba. Se quita borrando esta carpeta y lo que use __PANEL__. */
 import { useCallback, useEffect, useState } from 'react'
 import { Boton } from '../componentes/Boton'
+import { Interruptor } from '../componentes/practica/Interruptor'
+import { esDePrueba, esPrecioDePrueba, simularCompra, simularPrecio, useCompra } from '../lib/compras'
 import { avisosDisponibles, canalDe, cargarAvisos, contenido, crearCanales, estadoAndroid, mensajesAnimo, TIPOS, type Tipo } from '../lib/avisos'
 import { calcularRacha, claveFecha, minutosDelDia, type DatosPractica } from '../lib/practiceStore'
 import { contarPruebas, llenarMapa, practicarHoy, quitarPruebas, restarRacha, sumarRacha, ultimaDeRacha } from './pruebas'
@@ -55,6 +57,7 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
   const [aviso, setAviso] = useState('')
   const [informe, setInforme] = useState('')
   const [n, setN] = useState(0)
+  useCompra()
   const mensajes = mensajesAnimo()
   const mensaje = mensajes[n]
   const pasar = (salto: number) => setN((n + salto + mensajes.length) % mensajes.length)
@@ -95,6 +98,19 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
         </div>
         <Boton className={CORTO} disabled={!pruebas} onClick={quitarPruebas}>Quitar los días de prueba</Boton>
       </div>
+
+      <Interruptor
+        etiqueta="Entrenador completo"
+        detalle="Lo desbloquea sin pagar, para probarlo. Apagado, se ve como sin comprar."
+        activo={esDePrueba()}
+        alCambiar={simularCompra}
+      />
+      <Interruptor
+        etiqueta="Precio de ejemplo"
+        detalle="Enseña el botón de pago sin Google Play. Al comprar, se desbloquea de prueba y no se cobra nada."
+        activo={esPrecioDePrueba()}
+        alCambiar={simularPrecio}
+      />
 
       <div className="flex flex-col gap-2">
         <p>Mensajes de ánimo · <span className="tabular-nums">{n + 1} de {mensajes.length}</span></p>
