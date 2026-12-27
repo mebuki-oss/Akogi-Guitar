@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { PAR_GRATIS } from '../../datos/cambios'
 import { useHoy, usePractica } from '../../hooks/usePractica'
 import { useTranslation } from '../../i18n'
@@ -7,10 +7,11 @@ import { useCompra } from '../../lib/compras'
 import { BPM_INICIAL, BPM_META, cambiosDe, hechosHoy, planDe, type Oido } from '../../lib/entrenador'
 import { anotarIntento, claveFecha, marcarTarea, type Nota } from '../../lib/practiceStore'
 import { Boton } from '../Boton'
+import { PantallaCompleta } from '../PantallaCompleta'
 import { Hoja } from '../practica/Hoja'
 import { Completo } from './Completo'
 import { Elegir } from './Elegir'
-import { Aro, useNombres } from './piezas'
+import { Aro, Flecha, useNombres } from './piezas'
 import { Plan } from './Plan'
 import { Practica } from './Practica'
 import { Resultado } from './Resultado'
@@ -48,19 +49,7 @@ function Pantalla({ inicio, alCerrar }: { inicio: Paso; alCerrar: () => void }) 
   const [desde, setDesde] = useState(0) // de qué lado entra cada paso
   const dialogo = useRef<HTMLDialogElement>(null)
   const frenar = useRef<(() => void) | null>(null)
-  const id = useId()
   const de = (par: string) => cambios.find((c) => c.par === par)
-
-  // showModal atrapa el foco, y close lo devuelve al botón de origen.
-  useLayoutEffect(() => {
-    const d = dialogo.current!
-    d.showModal()
-    document.documentElement.style.overflow = 'hidden'
-    return () => {
-      d.close()
-      document.documentElement.style.overflow = ''
-    }
-  }, [])
 
   const ir = (nuevo: Paso) => {
     setPaso(nuevo)
@@ -89,67 +78,35 @@ function Pantalla({ inicio, alCerrar }: { inicio: Paso; alCerrar: () => void }) 
   const resultado = paso.vista === 'resultado' && de(paso.par)
 
   return (
-    <motion.dialog
-      ref={dialogo}
-      aria-labelledby={id}
-      onCancel={(e) => {
-        if (e.target !== e.currentTarget) return // lo que se cierra es el panel de encima
-        e.preventDefault()
-        atras()
-      }}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-estuche text-hueso backdrop:bg-transparent"
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 24, transition: { duration: 0.12, ease: 'easeIn' } }}
-      transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+    <PantallaCompleta
+      dialogo={dialogo}
+      cierra={enInicio}
+      alVolver={atras}
+      titulo={paso.vista === 'practica' ? <><span aria-hidden="true">{titulo}</span><span className="sr-only">{hablado(paso.par)}</span></> : titulo}
     >
-      <div className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] apaisado:max-w-[900px] apaisado:pr-[max(1.25rem,env(safe-area-inset-right))] apaisado:pl-[max(1.25rem,env(safe-area-inset-left))] apaisado:pb-3">
-        <header className="mb-4 flex items-center gap-1 apaisado:mb-1">
-          <button
-            type="button"
-            aria-label={enInicio ? t.cerrar : t.bienvenida.atras}
-            onClick={atras}
-            className="-ml-3 flex size-12 shrink-0 items-center justify-center rounded-full text-polvo transition-colors hover:bg-felpa hover:text-hueso"
-          >
-            <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d={enInicio ? 'M4 4L16 16M16 4L4 16' : 'M12.500 4L6.500 10L12.500 16'} />
-            </svg>
-          </button>
-          <h2 id={id} className="min-w-0 truncate text-lg font-semibold">
-            {paso.vista === 'practica' ? <><span aria-hidden="true">{titulo}</span><span className="sr-only">{hablado(paso.par)}</span></> : titulo}
-          </h2>
-        </header>
-
-        <div key={'vez' in paso ? paso.vez : paso.vista} className="entrar flex grow flex-col" style={{ '--desde': `${desde}px` } as CSSProperties}>
-          {paso.vista === 'practica' ? (
-            <Practica
-              par={paso.par}
-              cambio={de(paso.par)}
-              frenar={frenar}
-              alValorar={(bpm, nota, oido) => valorar(paso.par, bpm, nota, oido)}
-              alQuitar={completo && de(paso.par) ? () => { anotarIntento(paso.par, de(paso.par)!.bpm, 'fuera'); ir(PLAN) } : undefined}
-            />
-          ) : paso.vista === 'elegir' ? (
-            <Elegir con={paso.con} completo={completo} alPracticar={practicar} alBloqueo={() => setBloqueo(true)} />
-          ) : resultado && paso.vista === 'resultado' ? (
-            <Resultado cambio={resultado} oido={paso.oido} logro={paso.logro} siguiente={pendiente} hoy={hoy} alSeguir={practicar} alTerminar={() => (inicio === PLAN ? ir(PLAN) : alCerrar())} />
-          ) : (
-            <Plan plan={plan} hechos={hechos} cambios={cambios} completo={completo} hoy={hoy} alPracticar={practicar} alElegir={() => ir({ vista: 'elegir' })} alBloqueo={() => setBloqueo(true)} />
-          )}
-        </div>
+      <div key={'vez' in paso ? paso.vez : paso.vista} className="entrar flex grow flex-col" style={{ '--desde': `${desde}px` } as CSSProperties}>
+        {paso.vista === 'practica' ? (
+          <Practica
+            par={paso.par}
+            cambio={de(paso.par)}
+            frenar={frenar}
+            alValorar={(bpm, nota, oido) => valorar(paso.par, bpm, nota, oido)}
+            alQuitar={completo && de(paso.par) ? () => { anotarIntento(paso.par, de(paso.par)!.bpm, 'fuera'); ir(PLAN) } : undefined}
+          />
+        ) : paso.vista === 'elegir' ? (
+          <Elegir con={paso.con} completo={completo} alPracticar={practicar} alBloqueo={() => setBloqueo(true)} />
+        ) : resultado && paso.vista === 'resultado' ? (
+          <Resultado cambio={resultado} oido={paso.oido} logro={paso.logro} siguiente={pendiente} hoy={hoy} alSeguir={practicar} alTerminar={() => (inicio === PLAN ? ir(PLAN) : alCerrar())} />
+        ) : (
+          <Plan plan={plan} hechos={hechos} cambios={cambios} completo={completo} hoy={hoy} alPracticar={practicar} alElegir={() => ir({ vista: 'elegir' })} alBloqueo={() => setBloqueo(true)} />
+        )}
       </div>
       <Hoja titulo={t.entrenador.completo.titulo} abierta={bloqueo} alCerrar={() => setBloqueo(false)}>
         <Completo alSeguir={() => setBloqueo(false)} />
       </Hoja>
-    </motion.dialog>
+    </PantallaCompleta>
   )
 }
-
-const Flecha = () => (
-  <svg viewBox="0 0 20 20" className="size-5 shrink-0 text-polvo" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7.500 4L13.500 10L7.500 16" />
-  </svg>
-)
 
 /** Lo primero de Rutina: el cambio que toca, a un toque de empezar. La parte de arriba abre el plan entero. */
 export function Entrenador() {
