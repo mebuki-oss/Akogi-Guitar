@@ -31,6 +31,12 @@ const Marca = () => (
   </svg>
 )
 
+export const Flecha = () => (
+  <svg viewBox="0 0 20 20" className="size-5 shrink-0 text-polvo" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7.500 4L13.500 10L7.500 16" />
+  </svg>
+)
+
 export const Microfono = () => (
   <svg viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
     <rect x={7} y={2} width={6} height={10} rx={3} fill="currentColor" />
