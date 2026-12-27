@@ -1,26 +1,18 @@
-import type { CSSProperties } from 'react'
 import { Boton } from '../componentes/Boton'
 import { Pendulo } from '../componentes/Pendulo'
 import { Pulsos } from '../componentes/Pulsos'
-import { Selector } from '../componentes/Selector'
-import { BPM_MAX, BPM_MIN, COMPASES, nombreTempo } from '../datos/compases'
+import { SelectorCompas, Tempo } from '../componentes/Tempo'
+import { nombreTempo } from '../datos/compases'
 import { useTranslation } from '../i18n'
 import { useBarraEspaciadora } from '../hooks/useBarraEspaciadora'
 import { useMetronomo } from '../hooks/useMetronomo'
 import { useRegistroAutomatico } from '../hooks/useRegistroAutomatico'
-
-const OPCIONES = COMPASES.map((c) => ({
-  clave: c.nombre,
-  valor: c,
-  contenido: <span className="font-partitura text-xl font-bold">{c.nombre}</span>,
-}))
 
 export function Metronomo() {
   const { t } = useTranslation()
   const { bpm, compas, activo, pulso, alternar, cambiarBpm, cambiarCompas, marcarToque } = useMetronomo()
   useBarraEspaciadora(alternar)
   useRegistroAutomatico('Metrónomo', activo)
-  const relleno = { '--relleno': `${((bpm - BPM_MIN) / (BPM_MAX - BPM_MIN)) * 100}%` } as CSSProperties
 
   return (
     <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16 apaisado:grid-cols-[1fr_1fr_2.2fr] apaisado:gap-x-5 apaisado:gap-y-2.5">
@@ -41,26 +33,9 @@ export function Metronomo() {
           </p>
         </div>
 
-        <div className="flex items-center gap-4 apaisado:col-start-3 apaisado:row-start-1">
-          <Boton aria-label={t.metronomo.bajar} className="w-12 shrink-0 !px-0 !text-2xl" disabled={bpm <= BPM_MIN} onClick={() => cambiarBpm((v) => v - 1)}>
-            −
-          </Boton>
-          <input
-            type="range"
-            aria-label={t.metronomo.tempo}
-            className="deslizador"
-            style={relleno}
-            min={BPM_MIN}
-            max={BPM_MAX}
-            value={bpm}
-            onChange={(e) => cambiarBpm(e.target.valueAsNumber)}
-          />
-          <Boton aria-label={t.metronomo.subir} className="w-12 shrink-0 !px-0 !text-2xl" disabled={bpm >= BPM_MAX} onClick={() => cambiarBpm((v) => v + 1)}>
-            +
-          </Boton>
-        </div>
+        <Tempo bpm={bpm} alCambiar={cambiarBpm} className="apaisado:col-start-3 apaisado:row-start-1" />
 
-        <Selector etiqueta={t.metronomo.compas} opciones={OPCIONES} valor={compas} alCambiar={cambiarCompas} className="grid-cols-4 apaisado:col-start-3 apaisado:row-start-2 apaisado:[&>button]:min-h-11" />
+        <SelectorCompas valor={compas} alCambiar={cambiarCompas} className="apaisado:col-start-3 apaisado:row-start-2 apaisado:[&>button]:min-h-11" />
 
         <div className="grid grid-cols-2 gap-3 apaisado:col-start-3 apaisado:row-start-3 apaisado:[&>button]:min-h-12">
           <Boton variante="principal" className="min-h-14" aria-pressed={activo} onClick={alternar}>
