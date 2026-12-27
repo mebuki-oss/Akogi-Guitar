@@ -74,7 +74,7 @@ Google no deja crear el producto hasta que haya una versión subida que ya lleve
 | --- | --- |
 | ID del producto | `entrenador`, escrito así: la app lo busca con ese nombre y después no se puede cambiar |
 | Nombre | Akogi PRO, igual en todos los idiomas |
-| Descripción | Practica cualquier cambio entre los 36 acordes, con un plan diario y repasos, y guarda todas las canciones que quieras. |
+| Descripción | Practica cualquier cambio o progresión con los 36 acordes, con un plan diario y repasos, y guarda todas las canciones que quieras. |
 | Precio | 6,99 USD. En Latinoamérica, el equivalente a unos 3,99 USD. La app enseña el precio que pongas aquí. |
 
 4. En Configuración → Prueba de licencias, añade tu correo: podrás comprar con una tarjeta de prueba, sin pagar.
