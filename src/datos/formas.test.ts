@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { partir } from '../lib/acordeTexto'
+import { mover, partir } from '../lib/acordeTexto'
 import { CUERDAS } from './afinacion'
 import { cejillasPara, formaDe } from './formas'
 import formas from './formas.json'
@@ -44,4 +44,27 @@ test('recomienda la cejilla que deja más acordes al aire', () => {
   expect(mejor(['Ab', 'Eb', 'Fm', 'Db'])).toMatchObject({ cejilla: 1, faciles: 4 }) // se tocan como G, D, Em y C
   expect(mejor(['G', 'D', 'Em', 'C'])).toMatchObject({ cejilla: 0, faciles: 4 })
   expect(cejillasPara([]).some((c) => c.recomendada)).toBe(false)
+})
+
+test('con cada cejilla se cuentan bien los acordes al aire, y la recomendada es la más baja de las mejores', () => {
+  const AL_AIRE = ['C', 'D', 'E', 'G', 'A', 'Am', 'Dm', 'Em', 'Cm', 'Gm'] // con alguna cuerda al aire y sin cejilla del dedo
+  for (let raiz = 0; raiz < 12; raiz++) {
+    // I, V, vi y IV de cada tono mayor.
+    const suenan = ['C', 'G', 'Am', 'F'].map((a) => mover(a, raiz, { raiz, menor: false }))
+    const opciones = cejillasPara(suenan)
+    expect(opciones.map((o) => o.cejilla)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    for (const { cejilla, faciles } of opciones)
+      expect(faciles, `${suenan} con cejilla ${cejilla}`).toBe(suenan.filter((a) => AL_AIRE.includes(mover(a, -cejilla, { raiz: 0, menor: false }))).length)
+    const mejor = Math.max(...opciones.map((o) => o.faciles))
+    expect(opciones.filter((o) => o.recomendada)).toEqual([opciones.find((o) => o.faciles === mejor)])
+  }
+})
+
+test('un acorde sin ninguna cuerda al aire no cuenta como abierto, aunque no lleve cejilla', () => {
+  for (const acorde of ['Eb', 'C#m', 'Ebm', 'C#7', 'Eb7']) {
+    expect(formaDe(acorde)!.trastes).not.toContain(0)
+    expect(cejillasPara([acorde])[0].faciles, acorde).toBe(0)
+  }
+  // Eb y Cm: con la cejilla en el 3 se tocan como C y Am.
+  expect(cejillasPara(['Eb', 'Cm']).find((c) => c.recomendada)).toMatchObject({ cejilla: 3, faciles: 2 })
 })
