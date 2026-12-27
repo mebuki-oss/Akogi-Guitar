@@ -42,7 +42,7 @@ export function Resultado({ cambio, oido, logro, siguiente, hoy, alSeguir, alTer
           {oido && (
             <p className="mt-4 rounded-2xl bg-felpa px-4 py-3 text-balance">
               {t.entrenador.escucha.oidos(oido.bien, oido.total)}.
-              {flojo !== null && <span className="block text-polvo">{t.entrenador.escucha.cuesta(nombres.corto(cifrasDe(par)[flojo]), oido.porAcorde[flojo], oido.total / 2)}</span>}
+              {flojo !== null && <span className="block text-polvo">{t.entrenador.escucha.cuesta(nombres.corto(cifrasDe(par)[flojo]), oido.porAcorde[flojo], oido.total / oido.porAcorde.length)}</span>}
             </p>
           )}
         </div>
