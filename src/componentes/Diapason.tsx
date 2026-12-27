@@ -3,16 +3,17 @@ import type { Posicion } from '../datos/acordes'
 import { CUERDAS } from '../datos/afinacion'
 import { colorDedo } from '../datos/dedos'
 import { useTranslation } from '../i18n'
+import { useAjustesLocales } from '../lib/ajustesLocales'
 import { CuerdaVibrante } from './CuerdaVibrante'
 
 const TRASTES = 5
+const LIENZO = 330
 const X0 = 60
 const Y0 = 58
 const PASO_X = 44
 const PASO_Y = 62
 const ANCHO = PASO_X * 5
 const ALTO = PASO_Y * TRASTES
-const x = (cuerda: number) => X0 + cuerda * PASO_X
 const y = (traste: number) => Y0 + (traste - 0.5) * PASO_Y
 const muelle = { type: 'spring', stiffness: 320, damping: 28 } as const
 
@@ -22,18 +23,23 @@ interface Props {
   descripcion: string
 }
 
+/** Para zurdos se refleja la posición de cada pieza, no el dibujo: los números y las letras se leen igual. */
 export function Diapason({ posicion, pulsaciones, descripcion }: Props) {
   const { t } = useTranslation()
   const { trastes, dedos, cejillas, trasteBase } = posicion
+  const zurdo = useAjustesLocales().leftHanded
+  const lado = (v: number) => (zurdo ? LIENZO - v : v)
+  const x = (cuerda: number) => lado(X0 + cuerda * PASO_X)
+  const borde = x(zurdo ? 5 : 0) - 14
 
   return (
-    <svg viewBox="0 0 330 392" role="img" aria-label={descripcion} className="mx-auto block w-full max-w-[350px]">
-      <rect x={X0 - 14} y={Y0} width={ANCHO + 28} height={ALTO + 14} rx={3} fill="var(--palisandro)" />
+    <svg viewBox={`0 0 ${LIENZO} 392`} role="img" aria-label={descripcion} className="mx-auto block w-full max-w-[350px]">
+      <rect x={borde} y={Y0} width={ANCHO + 28} height={ALTO + 14} rx={3} fill="var(--palisandro)" />
       {Array.from({ length: TRASTES }, (_, i) => (
-        <line key={i} x1={X0 - 14} x2={X0 + ANCHO + 14} y1={Y0 + (i + 1) * PASO_Y} y2={Y0 + (i + 1) * PASO_Y} stroke="var(--costura)" strokeWidth={3} />
+        <line key={i} x1={borde} x2={borde + ANCHO + 28} y1={Y0 + (i + 1) * PASO_Y} y2={Y0 + (i + 1) * PASO_Y} stroke="var(--costura)" strokeWidth={3} />
       ))}
       <motion.rect
-        x={X0 - 14}
+        x={borde}
         width={ANCHO + 28}
         rx={2}
         fill="var(--hueso)"
@@ -42,10 +48,10 @@ export function Diapason({ posicion, pulsaciones, descripcion }: Props) {
       />
       <AnimatePresence mode="wait" initial={false}>
         <motion.text
-          key={trasteBase}
-          x={X0 - 24}
+          key={`${trasteBase} ${zurdo}`}
+          x={lado(X0 - 24)}
           y={y(1) + 6}
-          textAnchor="end"
+          textAnchor={zurdo ? 'start' : 'end'}
           fontSize={18}
           fontWeight={600}
           fill="var(--polvo)"
@@ -75,6 +81,7 @@ export function Diapason({ posicion, pulsaciones, descripcion }: Props) {
         {cejillas.map((traste) => {
           const primera = trastes.indexOf(traste)
           const ultima = trastes.lastIndexOf(traste)
+          const inicio = Math.min(x(primera), x(ultima)) - 17
           const color = colorDedo(dedos[primera])
           return (
             <motion.rect
@@ -82,8 +89,8 @@ export function Diapason({ posicion, pulsaciones, descripcion }: Props) {
               height={34}
               rx={17}
               style={{ fill: color, transition: 'fill .25s' }}
-              initial={{ opacity: 0, x: x(primera) - 17, y: y(traste) - 17, width: 34 }}
-              animate={{ opacity: 1, x: x(primera) - 17, y: y(traste) - 17, width: x(ultima) - x(primera) + 34 }}
+              initial={{ opacity: 0, x: inicio, y: y(traste) - 17, width: 34 }}
+              animate={{ opacity: 1, x: inicio, y: y(traste) - 17, width: (ultima - primera) * PASO_X + 34 }}
               exit={{ opacity: 0 }}
               transition={muelle}
             />
