@@ -20,7 +20,7 @@ export function Metronomo({ tapada }: { tapada: boolean }) {
   return (
     <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16 apaisado:grid-cols-[1fr_1fr_2.2fr] apaisado:gap-x-5 apaisado:gap-y-2.5">
       <div className="mx-auto w-full max-w-[250px] sm:max-w-[320px] md:max-w-none apaisado:contents">
-        <div className="apaisado:row-span-2 apaisado:[&>svg]:max-h-[calc(100dvh-8rem)]">
+        <div className="apaisado:row-span-2 apaisado:[&>svg]:max-h-[calc(100vh-8rem)]">
           <Pendulo bpm={bpm} activo={activo} pulso={pulso} />
         </div>
         <div className="mt-5 apaisado:col-start-1 apaisado:row-start-3 apaisado:mt-0 apaisado:[&>div]:gap-2 apaisado:[&_span]:shrink-0">
