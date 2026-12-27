@@ -23,7 +23,7 @@ export function Compases({ cifras, compases, total, actual }: {
               return (
                 <span
                   key={n}
-                  className={`grow rounded-full transition-[height,background-color] duration-150 ${
+                  className={`grow rounded-full transition-[height,background-color] duration-150 motion-reduce:transition-none ${
                     veredicto === 'bien' ? 'h-4 bg-afinado'
                     : veredicto ? 'h-4 border-2 border-polvo opacity-60'
                     : n === actual ? 'h-4 bg-laton'
