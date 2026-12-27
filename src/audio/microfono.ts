@@ -17,6 +17,9 @@ export const tipoError = (error: unknown): ErrorMicro => {
   return 'ocupado'
 }
 
+/** Nivel de entrada, de 0 a 4 barras, a partir del pico de volumen. */
+export const barras = (pico: number) => Math.max(0, Math.min(4, Math.round((20 * Math.log10(pico || 1e-6) + 58) / 11)))
+
 interface Opciones {
   /** Falso cuando ya no hace falta: se cierra sin llegar a usarse. */
   sigue: () => boolean
