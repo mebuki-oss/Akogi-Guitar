@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { posicionesDe } from '../datos/acordes'
+import { useModal } from '../hooks/useModal'
 import { useNotas } from '../hooks/useNotas'
 import { IDIOMAS, useTranslation } from '../i18n'
 import { CREDITO, NOMBRE } from '../lib/app'
@@ -115,12 +116,7 @@ function Panel() {
   const conGoogle = nubeDisponible && !conSesion
   const mover = (d: number) => setPaso((p) => Math.max(0, Math.min(ultimo, p + d)))
 
-  // showModal atrapa el foco, y close lo devuelve a donde estaba.
-  useLayoutEffect(() => {
-    const d = dialogo.current!
-    d.showModal()
-    return () => d.close()
-  }, [])
+  useModal(dialogo)
 
   // El lector de pantalla anuncia cada paso al llegar a su título.
   useEffect(() => {
@@ -172,7 +168,7 @@ function Panel() {
       aria-label={t.bienvenida.etiqueta}
       onKeyDown={teclas}
       onCancel={(e) => { e.preventDefault(); terminarOnboarding() }}
-      className="m-0 flex size-full max-h-none max-w-none flex-col bg-estuche pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-hueso transition-opacity duration-150 backdrop:bg-velo motion-reduce:transition-none sm:m-auto sm:h-[min(700px,94dvh)] sm:w-[440px] sm:rounded-3xl sm:border sm:border-costura starting:opacity-0 apaisado:m-0 apaisado:size-full apaisado:rounded-none apaisado:border-0 apaisado:pr-[env(safe-area-inset-right)] apaisado:pb-[max(0.75rem,env(safe-area-inset-bottom))] apaisado:pl-[env(safe-area-inset-left)]"
+      className="m-0 flex size-full max-h-none max-w-none flex-col bg-estuche pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-hueso transition-opacity duration-150 backdrop:bg-velo motion-reduce:transition-none sm:m-auto sm:h-[min(700px,94vh)] sm:w-[440px] sm:rounded-3xl sm:border sm:border-costura starting:opacity-0 apaisado:m-0 apaisado:size-full apaisado:rounded-none apaisado:border-0 apaisado:pr-[env(safe-area-inset-right)] apaisado:pb-[max(0.75rem,env(safe-area-inset-bottom))] apaisado:pl-[env(safe-area-inset-left)]"
     >
       <div className="flex shrink-0 justify-between px-3 pt-3 apaisado:relative apaisado:z-10 apaisado:-mb-4 apaisado:pt-1">
         <button type="button" onClick={() => mover(-1)} className={`min-h-11 rounded-full px-3 text-polvo transition-colors hover:text-hueso ${paso ? '' : 'invisible'}`}>
