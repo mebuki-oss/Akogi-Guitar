@@ -1,7 +1,7 @@
 import type { Textos } from './es'
 
 export const pt: Textos = {
-  pestanas: { metronomo: 'Metrônomo', afinador: 'Afinador', acordes: 'Acordes', rutina: 'Rotina', perfil: 'Perfil' },
+  pestanas: { metronomo: 'Metrônomo', afinador: 'Afinador', acordes: 'Acordes', rutina: 'Rotina', entrenador: 'Treino', canciones: 'Músicas', perfil: 'Perfil' },
   herramientas: 'Ferramentas',
   cerrar: 'Fechar',
   minutos: (n) => `${n} min`,
@@ -81,9 +81,7 @@ export const pt: Textos = {
 
   entrenador: {
     titulo: 'Treino de trocas de acorde',
-    entrada: 'O Akogi ouve você e ajusta o ritmo',
     llevas: (hechos, total) => `${hechos} de ${total} por hoje`,
-    planHecho: 'Pronto por hoje',
     hoy: 'Para hoje',
     siguientes: 'Você também pratica',
     hecho: 'Feito',
@@ -96,8 +94,6 @@ export const pt: Textos = {
     bpm: (n) => `${n} BPM`,
     y: (a, b) => `${a} e ${b}`,
     elegir: 'Escolher outros acordes',
-    practicarMinuto: 'Praticar um minuto',
-    conPro: 'Com o Akogi PRO',
     bloqueado: 'Bloqueado',
     escucha: {
       opcion: 'Ouvir meu violão',
@@ -113,7 +109,6 @@ export const pt: Textos = {
       cuesta: (acorde, bien, total) => `Revise ${acorde}: saiu ${bien} de ${total} vezes.`,
     },
     terminado: 'Por hoje é só. Amanhã tem mais um pouquinho.',
-    terminadoLibre: 'Feito por hoje. Repita quando quiser.',
 
     escuchar: (acorde) => `Ouvir ${acorde}`,
     consejos: {
@@ -204,6 +199,7 @@ export const pt: Textos = {
     reintentar: 'Tentar de novo',
     fallo: 'Não foi possível concluir a compra. Tente de novo.',
     gracias: 'Obrigado! O Akogi PRO é seu.',
+    donde: 'O treino e as suas músicas estão no topo, ao lado das outras abas.',
     seguir: 'Continuar',
     invitacion: {
       afinada: 'Tudo afinado!',
@@ -216,8 +212,6 @@ export const pt: Textos = {
 
   canciones: {
     titulo: 'Minhas músicas',
-    entrada: 'Importe suas músicas e pratique',
-    cuantas: (n) => `${n} ${n === 1 ? 'música' : 'músicas'}`,
     gratis: (n, total) => `${n} de ${total} músicas grátis`,
     importar: 'Importar arquivos',
     escribir: 'Colar ou escrever',
