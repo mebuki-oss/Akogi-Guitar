@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+
 interface Props {
-  etiqueta: string
+  etiqueta: ReactNode
   detalle?: string
   activo: boolean
   alCambiar: (activo: boolean) => void
