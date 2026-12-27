@@ -26,11 +26,7 @@ export function PantallaCompleta({ dialogo, titulo, cierra, alVolver, seguida = 
   useLayoutEffect(() => {
     const d = dialogo.current!
     d.showModal()
-    document.documentElement.style.overflow = 'hidden'
-    return () => {
-      d.close()
-      document.documentElement.style.overflow = ''
-    }
+    return () => d.close()
   }, [dialogo])
 
   return (
