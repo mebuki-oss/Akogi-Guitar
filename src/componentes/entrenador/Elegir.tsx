@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { RAICES, TIPOS, type Tipo } from '../../datos/acordes'
-import { acordeDe, companeroDe, PAR_GRATIS, parDe } from '../../datos/cambios'
+import { acordeDe, ajustarA, cambioDe, cifrasDe, companeroDe, CUANTOS, PAR_GRATIS, PROGRESIONES, seRepite } from '../../datos/cambios'
 import { useTranslation } from '../../i18n'
 import { Boton } from '../Boton'
 import { Selector } from '../Selector'
-import { Acorde, Candado, useNombres } from './piezas'
+import { Cadena, Candado, useNombres } from './piezas'
 
-/** Para practicar un cambio que no está en el plan: dos acordes cualesquiera de los 36. */
+/** Para practicar algo que no está en el plan: dos, tres o cuatro acordes cualesquiera de los 36. */
 export function Elegir({ con = 'C', completo, alPracticar, alBloqueo }: {
   /** El acorde del que se parte. */
   con?: string
@@ -15,33 +15,53 @@ export function Elegir({ con = 'C', completo, alPracticar, alBloqueo }: {
   alBloqueo: () => void
 }) {
   const { t } = useTranslation()
-  const { corto, cambio } = useNombres()
-  const [cifras, setCifras] = useState<[string, string]>(() => [con, companeroDe(con)])
-  const [cual, setCual] = useState<0 | 1>(1) // el primero ya viene elegido
+  const { corto, cambio, hablado } = useNombres()
+  const [cifras, setCifras] = useState(() => [con, companeroDe(con)])
+  const [cual, setCual] = useState(1) // el primero ya viene elegido
   const { raiz, tipo } = acordeDe(cifras[cual])
-  const iguales = cifras[0] === cifras[1]
-  const par = parDe(...cifras)
+  const par = cambioDe(cifras)
   const cerrado = !completo && par !== PAR_GRATIS
 
   const poner = (nuevaRaiz: number, nuevoTipo: Tipo) => {
     const cifra = RAICES[nuevaRaiz] + TIPOS.find(({ valor }) => valor === nuevoTipo)!.sufijo
-    setCifras(([a, b]) => (cual ? [a, cifra] : [cifra, b]))
+    setCifras((lista) => lista.map((c, i) => (i === cual ? cifra : c)))
+  }
+  const dejar = (cuantos: number) => {
+    setCifras(ajustarA(cifras, cuantos))
+    setCual(cuantos > cifras.length ? cifras.length : Math.min(cual, cuantos - 1)) // si hay nuevos, el primero de ellos
   }
 
   return (
-    <div className="flex grow flex-col gap-5 apaisado:grid apaisado:grid-cols-[1.1fr_1fr] apaisado:items-center apaisado:gap-x-6">
-      <div className="grid grid-cols-2 gap-3">
-        {([0, 1] as const).map((i) => (
-          <Acorde
-            key={i}
-            cifra={cifras[i]}
-            marcado={i === cual}
-            etiqueta={i ? t.entrenador.segundo : t.entrenador.primero}
-            alTocar={() => setCual(i)}
-          />
-        ))}
-      </div>
-      <div className="flex grow flex-col gap-4 apaisado:gap-2">
+    <div className="flex grow flex-col gap-4 apaisado:grid apaisado:grid-cols-[1.1fr_1fr] apaisado:items-center apaisado:gap-x-6">
+      <Cadena
+        cifras={cifras}
+        paso={cual}
+        marcado
+        etiqueta={(n) => t.entrenador.acorde(n + 1)}
+        alTocar={setCual}
+      />
+      <div className="flex grow flex-col gap-3 apaisado:gap-2">
+        <Selector
+          etiqueta={t.entrenador.cantidad}
+          opciones={CUANTOS.map((n) => ({ clave: String(n), valor: n, contenido: t.entrenador.cuantos(n) }))}
+          valor={cifras.length}
+          alCambiar={dejar}
+          className="grid-cols-3 [&>button]:min-h-11"
+        />
+        <div role="group" aria-label={t.entrenador.progresiones} className="grid grid-cols-2 gap-2">
+          {PROGRESIONES.map((progresion) => (
+            <button
+              key={progresion}
+              type="button"
+              aria-label={hablado(progresion)}
+              aria-pressed={progresion === par}
+              onClick={() => { setCifras(cifrasDe(progresion)); setCual(0) }}
+              className={`min-h-11 rounded-full border px-2 text-sm font-medium transition-colors ${progresion === par ? 'border-laton text-laton' : 'border-costura text-polvo hover:text-hueso'}`}
+            >
+              {cambio(progresion)}
+            </button>
+          ))}
+        </div>
         <Selector
           etiqueta={t.acordes.nota}
           opciones={RAICES.map((nota, valor) => ({ clave: nota, valor, contenido: <span className="font-partitura text-lg font-bold">{corto(nota)}</span> }))}
@@ -56,9 +76,10 @@ export function Elegir({ con = 'C', completo, alPracticar, alBloqueo }: {
           alCambiar={(nuevo) => poner(raiz, nuevo)}
           className="grid-cols-3"
         />
-        <div className="mt-auto pt-2">
-          {iguales ? (
-            <p role="status" className="flex min-h-14 items-center justify-center text-center text-polvo">{t.entrenador.iguales}</p>
+        {/* Siempre al alcance del pulgar, aunque no quepa todo. */}
+        <div className="sticky bottom-0 mt-auto -mb-[max(1.25rem,env(safe-area-inset-bottom))] bg-estuche pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] apaisado:-mb-3 apaisado:pt-2 apaisado:pb-3">
+          {seRepite(cifras) ? (
+            <p role="status" className="flex min-h-14 items-center justify-center text-center text-balance text-polvo">{cifras.length > 2 ? t.entrenador.seguidos : t.entrenador.iguales}</p>
           ) : (
             <Boton
               variante="principal"
