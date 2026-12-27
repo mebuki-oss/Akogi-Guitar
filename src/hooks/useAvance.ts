@@ -1,16 +1,15 @@
 import { useEffect, useState, type RefObject } from 'react'
 
-/** Píxeles por segundo de cada punto de velocidad. */
-const PASO = 2
 /** Lo que espera tras soltar el dedo antes de seguir. */
 const ESPERA = 500
 
-/** Desplaza la pantalla poco a poco. Si se mueve con el dedo, espera y sigue desde ahí; al llegar al final se para. */
-export function useAvance(caja: RefObject<HTMLElement | null>, velocidad: number) {
+/** Desplaza la pantalla los píxeles por segundo que diga `medir`. Si se mueve con el dedo, espera y sigue desde ahí; al llegar al final se para. */
+export function useAvance(caja: RefObject<HTMLElement | null>, medir: () => number) {
   const [activo, setActivo] = useState(false)
   useEffect(() => {
     if (!activo) return
     const c = caja.current!
+    const porSegundo = medir()
     let y = c.scrollTop
     let antes = performance.now()
     let tocando = false
@@ -20,7 +19,7 @@ export function useAvance(caja: RefObject<HTMLElement | null>, velocidad: number
       antes = ahora
       if (tocando || ahora < sigue || Math.abs(c.scrollTop - y) > 1.5) y = c.scrollTop
       else {
-        y += velocidad * PASO * segundos
+        y += porSegundo * segundos
         c.scrollTop = y
       }
       if (!tocando && c.scrollTop + c.clientHeight >= c.scrollHeight - 1) setActivo(false)
@@ -40,6 +39,6 @@ export function useAvance(caja: RefObject<HTMLElement | null>, velocidad: number
       c.removeEventListener('touchend', soltar)
       c.removeEventListener('touchcancel', soltar)
     }
-  }, [activo, caja, velocidad])
+  }, [activo, caja, medir])
   return [activo, setActivo] as const
 }
