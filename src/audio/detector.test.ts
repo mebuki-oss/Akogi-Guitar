@@ -84,3 +84,15 @@ test('las notas de cada afinación son las que dicen sus nombres', () => {
   for (const { nota, midi } of Object.values(AFINACIONES).flat())
     expect(SEMITONOS[nota[0]] - (nota.includes('♭') ? 1 : 0) + 12 * (Number(nota.at(-1)) + 1)).toBe(midi)
 })
+
+test('con silencio, ruido o muestras imposibles no inventa ninguna nota, y después sigue midiendo', () => {
+  const imposibles: Record<string, (t: number) => number> = {
+    ceros: () => 0, 'todo NaN': () => NaN, 'algún NaN': (t) => (Math.round(t * 48_000) % 100 ? cuerda(110)(t) : NaN),
+    infinito: () => Infinity, 'corriente continua': () => 0.5, ruido: ruido(0.3),
+  }
+  for (const [nombre, onda] of Object.entries(imposibles)) {
+    const detector = crearDetector(48_000)
+    expect(escuchar(detector, onda, 48_000, 500), nombre).toEqual(Array(10).fill(null))
+    expect(cuerdaMasCercana(escuchar(detector, cuerda(110), 48_000, 500, 500).at(-1)!), nombre).toMatchObject({ indice: 1 })
+  }
+})
