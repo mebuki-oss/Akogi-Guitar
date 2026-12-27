@@ -6,6 +6,8 @@ import { useBotonAtras } from './hooks/useBotonAtras'
 import { quitarCarga } from './lib/carga'
 import { useCompra } from './lib/compras'
 import { pasoDeGesto } from './lib/gesto'
+import { VistaCanciones } from './componentes/canciones/Canciones'
+import { VistaEntrenador } from './componentes/entrenador/Entrenador'
 import { Logo } from './componentes/practica/Mascota'
 import { Onboarding } from './componentes/Onboarding'
 import { Pestanas } from './componentes/Pestanas'
@@ -17,33 +19,42 @@ import { Metronomo } from './pestanas/Metronomo'
 import { Perfil } from './pestanas/Perfil'
 import { VistaRutina } from './pestanas/Rutina'
 
-const PESTANAS = [
+const BASICAS = [
   { id: 'metronomo', Vista: Metronomo },
   { id: 'afinador', Vista: Afinador },
   { id: 'acordes', Vista: Acordes },
   { id: 'rutina', Vista: VistaRutina },
 ] as const
+/** Con Akogi PRO, lo que no está en ningún otro apartado tiene su pestaña, y el botón PRO sobra. */
+const CON_PRO = [...BASICAS, { id: 'entrenador', Vista: VistaEntrenador }, { id: 'canciones', Vista: VistaCanciones }] as const
 /** Perfil se abre con su icono, no con una pestaña; va detrás de la última. */
-const VISTAS = [...PESTANAS, { id: 'perfil', Vista: Perfil }] as const
-const PERFIL = PESTANAS.length
+const PERFIL = { id: 'perfil', Vista: Perfil } as const
+type IdVista = (typeof CON_PRO)[number]['id'] | 'perfil'
+/** Las que tienen una lista empiezan arriba; las demás van centradas. */
+const DESDE_ARRIBA: IdVista[] = ['rutina', 'entrenador', 'canciones']
 
 export function App() {
   const { t } = useTranslation()
-  const [{ indice, direccion }, setNavegacion] = useState({ indice: 0, direccion: 0 })
-  const { id, Vista } = VISTAS[indice]
-  const [pro, setPro] = useState(false)
   const { completo } = useCompra()
+  const pestanas = completo ? CON_PRO : BASICAS
+  const vistas = [...pestanas, PERFIL]
+  const [{ abierta, direccion }, setNavegacion] = useState<{ abierta: IdVista; direccion: number }>({ abierta: 'metronomo', direccion: 0 })
+  // Si se devuelve la compra, sus pestañas desaparecen: se vuelve a la primera.
+  const indice = Math.max(0, vistas.findIndex((v) => v.id === abierta))
+  const { id, Vista } = vistas[indice]
+  const enPerfil = id === 'perfil'
+  const [pro, setPro] = useState(false)
   const abrirPro = () => setPro(true)
   const ir = (i: number) => {
     if (i === indice) return
-    setNavegacion({ indice: i, direccion: i > indice ? 1 : -1 })
+    setNavegacion({ abierta: vistas[i].id, direccion: i > indice ? 1 : -1 })
     window.scrollTo(0, 0)
   }
   // Con el dedo se pasa de una pestaña a otra; Perfil queda fuera.
   const arrastre = useDragControls()
-  const hay = (paso: number) => indice < PERFIL && PESTANAS[indice + paso] !== undefined
+  const hay = (paso: number) => !enPerfil && pestanas[indice + paso] !== undefined
   const tocar = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' || indice === PERFIL) return
+    if (e.pointerType === 'mouse' || enPerfil) return
     if ((e.target as Element).closest('input, textarea, select, dialog, [data-sin-deslizar]')) return
     arrastre.start(e)
   }
@@ -59,14 +70,16 @@ export function App() {
             <Logo className="h-9 w-auto shrink-0 apaisado:h-7" />
             Akogi
           </h1>
-          <button type="button" aria-label={t.pro.titulo} aria-haspopup="dialog" onClick={abrirPro} className="group -my-1.5 flex min-h-11 shrink-0 items-center md:order-last apaisado:order-last">
-            <span className={`rounded-full border border-laton px-2.5 py-0.5 text-sm font-bold tracking-wide transition-[filter] group-hover:brightness-110 ${completo ? 'bg-laton text-palisandro' : 'text-laton'}`}>PRO</span>
-          </button>
-          {/* En vertical van debajo del nombre y de PRO; si hay ancho, en medio. */}
-          <div className="flex w-full items-center gap-1 md:w-auto md:gap-3 apaisado:w-auto apaisado:gap-2">
+          {!completo && (
+            <button type="button" aria-label={t.pro.titulo} aria-haspopup="dialog" onClick={abrirPro} className="group -my-1.5 flex min-h-11 shrink-0 items-center md:order-last apaisado:order-last">
+              <span className="rounded-full border border-laton px-2.5 py-0.5 text-sm font-bold tracking-wide text-laton transition-[filter] group-hover:brightness-110">PRO</span>
+            </button>
+          )}
+          {/* En vertical van debajo del nombre y de PRO; si hay ancho, en medio. Perfil no se desplaza con las pestañas. */}
+          <div className="flex w-full min-w-0 items-center gap-1 md:w-auto md:gap-3 apaisado:w-auto apaisado:gap-2">
             <Pestanas
               etiqueta={t.herramientas}
-              pestanas={PESTANAS.map((p) => ({ id: p.id, etiqueta: t.pestanas[p.id] }))}
+              pestanas={pestanas.map((p) => ({ id: p.id, etiqueta: t.pestanas[p.id] }))}
               actual={indice}
               alCambiar={ir}
             />
@@ -74,9 +87,9 @@ export function App() {
               type="button"
               id="pestana-perfil"
               aria-label={t.pestanas.perfil}
-              aria-current={indice === PERFIL ? 'page' : undefined}
-              onClick={() => ir(PERFIL)}
-              className={`-my-1.5 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-felpa ${indice === PERFIL ? 'bg-felpa text-laton' : 'text-polvo hover:text-hueso'}`}
+              aria-current={enPerfil ? 'page' : undefined}
+              onClick={() => ir(pestanas.length)}
+              className={`-my-1.5 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-felpa ${enPerfil ? 'bg-felpa text-laton' : 'text-polvo hover:text-hueso'}`}
             >
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
                 <circle cx={12} cy={8.5} r={4} />
@@ -89,10 +102,10 @@ export function App() {
           <motion.section
             key={id}
             id={`panel-${id}`}
-            role={indice === PERFIL ? undefined : 'tabpanel'}
+            role={enPerfil ? undefined : 'tabpanel'}
             aria-labelledby={`pestana-${id}`}
-            className={`w-full ${id === 'rutina' ? 'self-start' : ''}`}
-            drag={indice === PERFIL ? false : 'x'}
+            className={`w-full ${DESDE_ARRIBA.includes(id) ? 'self-start' : ''}`}
+            drag={enPerfil ? false : 'x'}
             dragListener={false}
             dragControls={arrastre}
             dragDirectionLock
