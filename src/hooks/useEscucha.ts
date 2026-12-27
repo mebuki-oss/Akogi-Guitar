@@ -11,6 +11,7 @@ const ESPERA = 520
 export interface Turno {
   n: number
   esperado: string
+  /** El anterior: el que sigue sonando si no se cambió. */
   otro: string
 }
 
