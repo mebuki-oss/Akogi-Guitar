@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { simularCompra } from './lib/compras'
 
+/** Aquí no hay Web Audio: sin esto, Tone.js se cargaría solo a los 400 ms y no tendría con qué sonar. */
+vi.mock('./audio/carga', () => ({ adelantarSonido: () => () => {}, sonido: () => undefined, cargarSonido: async () => { throw new Error('sin sonido') } }))
 vi.hoisted(() => {
   localStorage.setItem('akogi_onboarding_done', 'true') // la bienvenida se decide al cargar su módulo
   Reflect.deleteProperty(Element.prototype, 'animate') // al cancelarlas, happy-dom lanza un error que nadie recoge
@@ -68,4 +70,89 @@ test('si se pierde la compra con su pestaña abierta, se vuelve a la primera', (
   comprar(false)
   expect(ids()).toEqual(BASICAS)
   expect(elegida()).toBe('metronomo')
+})
+
+/* ---------- Diálogos ---------- */
+
+const dialogos = () => [...caja.querySelectorAll<HTMLDialogElement>('dialog[open]')]
+const pulsar = (e: HTMLElement) => act(async () => e.click())
+/** Lo que hacen Escape y el botón Atrás de Android. */
+const atras = () => act(async () => { dialogos().at(-1)!.dispatchEvent(new Event('cancel', { cancelable: true, bubbles: true })) })
+const conTexto = (texto: RegExp) => [...caja.querySelectorAll<HTMLElement>('button')].filter((b) => texto.test(b.getAttribute('aria-label') ?? b.textContent!)).at(-1)!
+const fondoFijo = () => document.documentElement.style.overflow === 'hidden'
+
+test('Ajustes se abre desde el perfil y se cierra con el botón o con Atrás, sin salir del perfil', async () => {
+  tocar('perfil')
+  for (const cerrar of [atras, () => pulsar(conTexto(/^Close$/))]) {
+    await pulsar(conTexto(/^Settings$/))
+    expect(dialogos()).toHaveLength(1)
+    expect(fondoFijo()).toBe(true)
+    await cerrar()
+    expect(dialogos()).toHaveLength(0)
+    expect(fondoFijo()).toBe(false)
+    expect(caja.querySelector('#panel-perfil')).not.toBeNull()
+  }
+})
+
+test('desde PRO se abre lo gratuito encima, y Atrás va cerrando de uno en uno', async () => {
+  await pulsar(botonPro() as HTMLElement)
+  expect(dialogos()).toHaveLength(1)
+  for (const abrir of [/C – G/, /3/]) {
+    await pulsar(conTexto(abrir))
+    expect(dialogos()).toHaveLength(2)
+    await atras()
+    expect(dialogos()).toHaveLength(1)
+    expect(fondoFijo()).toBe(true)
+  }
+  await atras()
+  expect(dialogos()).toHaveLength(0)
+  expect(fondoFijo()).toBe(false)
+})
+
+test('la bienvenida se repite desde Ajustes y al terminarla se vuelve donde se estaba', async () => {
+  tocar('perfil')
+  await pulsar(conTexto(/^Settings$/))
+  await pulsar(conTexto(/welcome/i))
+  expect(dialogos()).toHaveLength(2)
+  for (let paso = 0; paso < 5; paso++) await pulsar(conTexto(/^Next$/))
+  await pulsar(conTexto(/without an account|start playing/i))
+  expect(dialogos()).toHaveLength(1)
+  await atras()
+  expect(fondoFijo()).toBe(false)
+})
+
+/* ---------- Fugas ---------- */
+
+test('cambiar de pestaña muchas veces no deja avisos ni relojes encendidos', async () => {
+  const vivos = new Set<string>()
+  const nombres = new Map<unknown, number>()
+  const nombre = (f: unknown) => nombres.get(f) ?? (nombres.set(f, nombres.size), nombres.get(f)!)
+  for (const [sitio, donde] of [['window', window], ['document', document]] as const) {
+    const poner = donde.addEventListener.bind(donde)
+    const quitar = donde.removeEventListener.bind(donde)
+    const clave = (tipo: string, f: unknown, o: unknown) => `${sitio} ${tipo} ${nombre(f)} ${typeof o === 'object' && o ? !!(o as AddEventListenerOptions).capture : !!o}`
+    vi.spyOn(donde, 'addEventListener').mockImplementation((tipo: string, f: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) => { vivos.add(clave(tipo, f, o)); poner(tipo, f, o) })
+    vi.spyOn(donde, 'removeEventListener').mockImplementation((tipo: string, f: EventListenerOrEventListenerObject, o?: boolean | EventListenerOptions) => { vivos.delete(clave(tipo, f, o)); quitar(tipo, f, o) })
+  }
+  const relojes = new Set<unknown>()
+  const crear = globalThis.setInterval
+  const borrar = globalThis.clearInterval
+  vi.stubGlobal('setInterval', (...a: Parameters<typeof setInterval>) => { const id = crear(...a); relojes.add(id); return id })
+  vi.stubGlobal('clearInterval', (id: never) => { relojes.delete(id); borrar(id) })
+
+  comprar(true)
+  const vuelta = async () => {
+    for (const id of [...ids(), 'perfil']) await act(async () => caja.querySelector<HTMLElement>(`#pestana-${id}`)!.click())
+    await pulsar(conTexto(/^Settings$/))
+    await atras()
+    tocar('metronomo')
+  }
+  await vuelta()
+  const [avisos, encendidos] = [vivos.size, relojes.size]
+  expect(avisos).toBeGreaterThan(0) // que de verdad los cuenta
+  for (let i = 0; i < 10; i++) await vuelta()
+  expect(vivos.size).toBe(avisos)
+  expect(relojes.size).toBe(encendidos)
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
