@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { useModal } from '../../hooks/useModal'
 import { useTranslation } from '../../i18n'
 import { BotonBorrar } from './BotonBorrar'
 import { TITULO } from './estilos'
@@ -16,12 +17,7 @@ function Panel({ titulo, alCerrar, children }: Props) {
   const arrastre = useDragControls()
   const id = useId()
 
-  // showModal atrapa el foco, y close lo devuelve al botón de origen.
-  useLayoutEffect(() => {
-    const d = dialogo.current!
-    d.showModal()
-    return () => d.close()
-  }, [])
+  useModal(dialogo)
 
   return (
     <motion.dialog
@@ -43,7 +39,7 @@ function Panel({ titulo, alCerrar, children }: Props) {
         transition={{ duration: 0.15 }}
       />
       <motion.div
-        className="relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-felpa px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl apaisado:max-h-[calc(100dvh-0.75rem)] apaisado:max-w-[640px] apaisado:overscroll-contain apaisado:rounded-b-none apaisado:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="relative max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-felpa px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl apaisado:max-h-[calc(100vh-0.75rem)] apaisado:max-w-[640px] apaisado:overscroll-contain apaisado:rounded-b-none apaisado:pb-[max(1rem,env(safe-area-inset-bottom))]"
         initial={{ y: '110%' }}
         animate={{ y: 0 }}
         exit={{ y: '110%', transition: { duration: 0.16, ease: 'easeIn' } }}
