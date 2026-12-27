@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { CUERDAS, cuerdaMasCercana, desviacion, midiAFrecuencia } from '../datos/afinacion'
+import { AFINACIONES, IDS_AFINACION } from '../datos/afinaciones'
 import { cambiarAjuste } from '../lib/ajustesLocales'
 import { crearDetector } from './detector'
 
@@ -60,4 +61,26 @@ test('la calibración mueve la referencia', () => {
   expect(midiAFrecuencia(69)).toBe(432)
   expect(cuerdaMasCercana(108)).toEqual({ indice: 1, cents: expect.closeTo(0) })
   cambiarAjuste({ a4: 440 })
+})
+
+test.each(IDS_AFINACION.flatMap((id) => [-40, 0, 40].map((cents) => ({ id, cents }))))('$id a $cents cents: reconoce las seis cuerdas', ({ id, cents }) => {
+  cambiarAjuste({ selectedTuning: id })
+  AFINACIONES[id].forEach(({ midi }, indice) => {
+    const lectura = escuchar(crearDetector(48_000), cuerda(midiAFrecuencia(midi + cents / 100)), 48_000, 500).at(-1)!
+    const medida = cuerdaMasCercana(lectura)
+    expect(medida.indice).toBe(indice)
+    expect(Math.abs(medida.cents - cents)).toBeLessThan(1)
+    expect(Math.abs(desviacion(lectura, indice) - cents)).toBeLessThan(1)
+  })
+  cambiarAjuste({ selectedTuning: 'standard' })
+})
+
+test('las notas de cada afinación son las que dicen sus nombres', () => {
+  const nombres = (id: keyof typeof AFINACIONES) => AFINACIONES[id].map((c) => c.nota).join(' ')
+  expect(nombres('standard')).toBe('E2 A2 D3 G3 B3 E4')
+  expect(nombres('dropD')).toBe('D2 A2 D3 G3 B3 E4')
+  expect(nombres('ebStandard')).toBe('E♭2 A♭2 D♭3 G♭3 B♭3 E♭4')
+  const SEMITONOS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+  for (const { nota, midi } of Object.values(AFINACIONES).flat())
+    expect(SEMITONOS[nota[0]] - (nota.includes('♭') ? 1 : 0) + 12 * (Number(nota.at(-1)) + 1)).toBe(midi)
 })
