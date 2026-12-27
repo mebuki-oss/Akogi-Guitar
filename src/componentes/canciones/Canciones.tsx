@@ -8,8 +8,8 @@ import { nombreTono } from '../../lib/acordeTexto'
 import { partesDe, todosLosAcordes } from '../../lib/cancion'
 import { ajustarCancion, montar, useCanciones, type Guardada } from '../../lib/cancionero'
 import { retenerPantalla } from '../../lib/pantalla'
-import { Flecha } from '../entrenador/piezas'
 import { PantallaCompleta } from '../PantallaCompleta'
+import { TITULO } from '../practica/estilos'
 import { Hoja } from '../practica/Hoja'
 import { Oferta } from '../pro/Oferta'
 import { Acordes } from './Acordes'
@@ -28,7 +28,7 @@ import { Ritmo } from './Ritmo'
 const PASO = 2
 
 /** Una canción lista para tocar. */
-function Cancion({ guardada, alVolver, alEditar, alPracticar }: { guardada: Guardada; alVolver: () => void; alEditar: () => void; alPracticar: (parte: number) => void }) {
+function Cancion({ guardada, seguida, alVolver, alEditar, alPracticar }: { guardada: Guardada; seguida: boolean; alVolver: () => void; alEditar: () => void; alPracticar: (parte: number) => void }) {
   const { t } = useTranslation()
   const nombre = useAcordes()
   const { id, titulo, artista, velocidad } = guardada
@@ -54,8 +54,8 @@ function Cancion({ guardada, alVolver, alEditar, alPracticar }: { guardada: Guar
   return (
     <PantallaCompleta
       dialogo={dialogo}
-      cierra={false}
-      seguida
+      cierra={!seguida}
+      seguida={seguida}
       alVolver={alVolver}
       titulo={(
         <>
@@ -117,27 +117,32 @@ function Cancion({ guardada, alVolver, alEditar, alPracticar }: { guardada: Guar
 }
 
 type Paso = { vista: 'lista'; primera?: boolean } | { vista: 'cancion'; id: string } | { vista: 'parte'; id: string; parte: number } | { vista: 'editor'; id?: string }
+const PRIMERA: Paso = { vista: 'lista', primera: true }
 const LISTA: Paso = { vista: 'lista' }
 
-export function PantallaCanciones({ alCerrar }: { alCerrar: () => void }) {
+/** `inicio` es donde se abre. Si no es la lista, es que está en la pestaña de detrás: volver a ella es cerrar. */
+export function PantallaCanciones({ inicio = PRIMERA, alCerrar }: { inicio?: Paso; alCerrar: () => void }) {
   const { t } = useTranslation()
   const lista = useCanciones()
-  const [paso, setPaso] = useState<Paso>({ vista: 'lista', primera: true })
+  const [paso, setPaso] = useState(inicio)
   const [bloqueo, setBloqueo] = useState(false)
   const dialogo = useRef<HTMLDialogElement>(null)
   const frenar = useRef<(() => void) | null>(null)
   const guardada = 'id' in paso ? lista.find((c) => c.id === paso.id) : undefined
   const abrir = (id: string) => setPaso({ vista: 'cancion', id })
+  const aLaLista = () => (inicio === PRIMERA ? setPaso(LISTA) : alCerrar())
 
   if (paso.vista === 'cancion' && guardada)
-    return <Cancion key={guardada.id} guardada={guardada} alVolver={() => setPaso(LISTA)} alEditar={() => setPaso({ vista: 'editor', id: guardada.id })} alPracticar={(parte) => setPaso({ vista: 'parte', id: guardada.id, parte })} />
+    return <Cancion key={guardada.id} guardada={guardada} seguida={paso !== inicio} alVolver={aLaLista} alEditar={() => setPaso({ vista: 'editor', id: guardada.id })} alPracticar={(parte) => setPaso({ vista: 'parte', id: guardada.id, parte })} />
   if (paso.vista === 'parte' && guardada) return <PracticaParte guardada={guardada} parte={paso.parte} alVolver={() => abrir(guardada.id)} />
 
+  if (inicio !== PRIMERA && paso.vista !== 'editor') return null // se acaba de borrar
+
   const editando = paso.vista === 'editor'
-  const salir = () => (guardada ? abrir(guardada.id) : setPaso(LISTA))
+  const salir = () => (guardada ? abrir(guardada.id) : aLaLista())
   const atras = () => (!editando ? alCerrar() : frenar.current ? frenar.current() : salir())
   return (
-    <PantallaCompleta key={paso.vista} dialogo={dialogo} cierra={!editando} seguida={!('primera' in paso)} alVolver={atras} titulo={!editando ? t.canciones.titulo : guardada ? t.canciones.editar : t.canciones.nueva}>
+    <PantallaCompleta key={paso.vista} dialogo={dialogo} cierra={!editando} seguida={paso !== inicio} alVolver={atras} titulo={!editando ? t.canciones.titulo : guardada ? t.canciones.editar : t.canciones.nueva}>
       <div className="entrar flex grow flex-col" style={{ '--desde': `${editando ? 16 : -16}px` } as CSSProperties}>
         {editando
           ? <Editor guardada={guardada} frenar={frenar} alGuardar={abrir} alSalir={salir} />
@@ -148,26 +153,16 @@ export function PantallaCanciones({ alCerrar }: { alCerrar: () => void }) {
   )
 }
 
-/** Entrada en Akogi PRO, debajo del entrenador. */
-export function Canciones() {
+/** La pestaña de Akogi PRO: la lista. Una canción y el editor ocupan toda la pantalla. */
+export function VistaCanciones({ alPro }: { alPro: () => void }) {
   const { t } = useTranslation()
-  const cuantas = useCanciones().length
-  const [abierta, setAbierta] = useState(false)
+  const [abierto, setAbierto] = useState<{ paso: Paso; vez: number } | null>(null)
+  const abrir = (paso: Paso) => setAbierto({ paso, vez: Date.now() })
   return (
-    <section>
-      <button type="button" aria-haspopup="dialog" onClick={() => setAbierta(true)} className="flex min-h-16 w-full items-center gap-4 rounded-3xl bg-felpa px-4 py-3 text-left transition-colors active:bg-felpa-2">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-felpa-2 text-laton">
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 18V6L19 4V16" /><circle cx={6.500} cy={18} r={2.500} /><circle cx={16.500} cy={16} r={2.500} />
-          </svg>
-        </span>
-        <span className="min-w-0 grow">
-          <span className="block text-lg leading-snug">{t.canciones.titulo}</span>
-          <span className="block text-sm text-polvo">{cuantas ? t.canciones.cuantas(cuantas) : t.canciones.entrada}</span>
-        </span>
-        <Flecha />
-      </button>
-      <AnimatePresence>{abierta && <PantallaCanciones alCerrar={() => setAbierta(false)} />}</AnimatePresence>
-    </section>
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-6 apaisado:max-w-[860px] apaisado:gap-2 apaisado:pt-2 apaisado:pb-3">
+      <h2 className={TITULO}>{t.canciones.titulo}</h2>
+      <Lista alAbrir={(id) => abrir({ vista: 'cancion', id })} alEscribir={() => abrir({ vista: 'editor' })} alBloqueo={alPro} />
+      <AnimatePresence>{abierto && <PantallaCanciones key={abierto.vez} inicio={abierto.paso} alCerrar={() => setAbierto(null)} />}</AnimatePresence>
+    </div>
   )
 }
