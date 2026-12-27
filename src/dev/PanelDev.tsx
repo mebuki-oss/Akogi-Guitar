@@ -100,7 +100,7 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
       </div>
 
       <Interruptor
-        etiqueta="Entrenador completo"
+        etiqueta="Akogi completo"
         detalle="Lo desbloquea sin pagar, para probarlo. Apagado, se ve como sin comprar."
         activo={esDePrueba()}
         alCambiar={simularCompra}
