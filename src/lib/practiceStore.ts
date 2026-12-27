@@ -1,4 +1,4 @@
-import { esPar } from '../datos/cambios'
+import { esCambio } from '../datos/cambios'
 import type { Textos } from '../i18n'
 import { avisarProgreso, marcarCambio } from './marca'
 import { DE_PRUEBA, RUTINA_INICIAL, type Progreso } from './progreso'
@@ -28,12 +28,14 @@ export interface Sesion {
 }
 /** Cómo salió un ejercicio del entrenador. «fuera» marca el momento en que se quitó ese cambio. */
 export type Nota = 'bien' | 'regular' | 'mal' | 'fuera'
-/** Un minuto con el entrenador de cambios. El momento lo identifica; `par` es de datos/cambios.ts. */
+/** Un minuto con el entrenador de cambios. El momento lo identifica; `par` es un cambio o una progresión de datos/cambios.ts. */
 export interface Intento {
   momento: number
   par: string
   bpm: number
   nota: Nota
+  /** Lo que sube el tempo si salió bien, cuando se eligió que suba solo. */
+  salto?: number
 }
 export interface DatosPractica {
   version: number
@@ -117,7 +119,8 @@ const esSesion = (v: unknown): v is Sesion =>
 
 const NOTAS: unknown[] = ['bien', 'regular', 'mal', 'fuera'] satisfies Nota[]
 const esIntento = (v: unknown): v is Intento =>
-  esObjeto(v) && typeof v.momento === 'number' && minutosValidos(v.bpm) && NOTAS.includes(v.nota) && esPar(v.par)
+  esObjeto(v) && typeof v.momento === 'number' && minutosValidos(v.bpm) && NOTAS.includes(v.nota) && esCambio(v.par) &&
+  (v.salto === undefined || minutosValidos(v.salto))
 
 const extras = (d: Record<string, unknown>) => ({
   rutinaActualizada: minutosValidos(d.rutinaActualizada) ? d.rutinaActualizada : 0,
@@ -305,8 +308,8 @@ export function marcarTarea(id: string, minutos: number) {
 }
 
 /** Con «fuera», el entrenador deja de proponer ese cambio. */
-export const anotarIntento = (par: string, bpm: number, nota: Nota) =>
-  practicar((d) => ({ intentos: [...d.intentos, { momento: Date.now(), par, bpm, nota }] }))
+export const anotarIntento = (par: string, bpm: number, nota: Nota, salto?: number) =>
+  practicar((d) => ({ intentos: [...d.intentos, { momento: Date.now(), par, bpm, nota, ...(salto && { salto }) }] }))
 
 /** Prepara un respaldo para que la nube no lo deshaga: lo que trae cuenta como lo más reciente. */
 export function prepararRespaldo(practica: { sesiones: unknown[] }) {
