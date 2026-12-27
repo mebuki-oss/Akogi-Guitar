@@ -422,6 +422,8 @@ export const es = {
     practica: 'Práctica',
     audio: 'Afinador y audio',
     datos: 'Datos',
+    ayuda: 'Ayuda y privacidad',
+    privacidad: 'Akogi no usa analítica ni rastreo, y no envía informes de errores por su cuenta. Tus datos se quedan en este dispositivo, salvo la copia en la nube si conectas Google, que puedes borrar cuando quieras.',
     recordatorio: 'Recordatorio diario',
     recordatorioDetalle: 'Solo los días en que aún no has practicado.',
     avisosWeb: 'Se guarda aquí; los avisos llegan en la aplicación de Android.',
@@ -467,6 +469,26 @@ export const es = {
       ume: 'Ume — Ciruela suave',
       washi: 'Washi — Día / papel crema',
     },
+  },
+
+  /** Nada se envía solo: se escribe, se revisa y se manda desde el correo. */
+  reporte: {
+    titulo: 'Reportar un problema',
+    intro: 'Akogi no envía nada por su cuenta: tú decides qué contar y si mandarlo.',
+    descripcion: '¿Qué pasó? (opcional)',
+    ejemplo: 'Por ejemplo: el afinador se detiene al girar el teléfono.',
+    tecnicos: 'Incluir datos técnicos del error (sin datos personales)',
+    tecnicosDetalle: 'Versión, sistema, pantalla, idioma, tema, los últimos errores y las últimas secciones que usaste.',
+    ver: 'Ver qué se enviará',
+    vacio: 'Todavía nada. Escribe qué pasó o incluye los datos técnicos.',
+    correo: 'Abrir mi correo',
+    copiar: 'Copiar',
+    noEnviar: 'No enviar',
+    nota: (correo: string) => `Se abrirá tu app de correo con el mensaje ya escrito para ${correo}. Nada sale hasta que lo envíes allí. Al enviarlo, veremos tu dirección de correo.`,
+    copiado: 'Copiado. No se ha enviado nada.',
+    errorCopiar: 'No se pudo copiar. Abre «Ver qué se enviará» y mantén pulsado el texto.',
+    /** La pantalla que sale si la interfaz se rompe. */
+    fallo: { titulo: 'Algo salió mal', texto: 'Akogi tuvo un error y no puede seguir. Lo que ya estaba guardado sigue en tu dispositivo.', reabrir: 'Volver a abrir Akogi' },
   },
 
   avisos: {
@@ -560,9 +582,9 @@ export const es = {
     privacidad: {
       titulo: 'Tu privacidad, primero',
       puntos: [
-        { titulo: 'En tu dispositivo', texto: 'Tu práctica y tus ajustes se guardan aquí. Puedes borrarlos cuando quieras.' },
+        { titulo: 'En tu dispositivo', texto: 'Tu práctica y tus ajustes se guardan aquí. Sin rastreo; los informes de errores solo los envías tú.' },
         { titulo: 'Micrófono', texto: 'Solo escucha en el afinador y el entrenador, mientras los usas. No graba ni envía el sonido.' },
-        { titulo: 'Google, solo si quieres', texto: 'Guarda en la nube tu práctica, rutina y preferencias, con el nombre, correo y foto de tu cuenta.' },
+        { titulo: 'Google, solo si quieres', texto: 'Guarda en la nube tu práctica, rutina y preferencias, con tu nombre, correo y foto. Bórralo todo cuando quieras.' },
       ],
     },
   },
@@ -595,7 +617,7 @@ export const es = {
     salir: 'Cerrar sesión',
     estados: { local: 'Solo local', sincronizando: 'Sincronizando...', sincronizado: 'Sincronizado' },
     fallo: 'No se pudo completar. Inténtalo de nuevo.',
-    detalle: 'Opcional: guarda en tu cuenta tus sesiones, racha y rutina, además de tu nombre, meta, tema y registro automático.',
+    detalle: 'Opcional: guarda en la nube tus sesiones, racha, rutina, resultados del entrenador y preferencias, con el nombre, correo y foto de tu cuenta de Google. Puedes borrarlo todo cuando quieras en Ajustes → Datos.',
   },
 }
 
