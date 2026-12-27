@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
-import { CUERDAS, estaAfinada, MARGEN_AFINADO } from '../datos/afinacion'
+import { estaAfinada, MARGEN_AFINADO } from '../datos/afinacion'
+import { useCuerdas } from '../hooks/useCuerdas'
 import { useNotas } from '../hooks/useNotas'
 import { useTranslation } from '../i18n'
 
@@ -20,6 +21,7 @@ interface Props {
 export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
   const { t, idioma } = useTranslation()
   const { principal } = useNotas()
+  const cuerdas = useCuerdas()
   const afinada = cents !== null && estaAfinada(cents)
   const redondeo = Math.round(cents ?? 0)
   const posicion = 50 + Math.max(-50, Math.min(50, cents ?? 0))
@@ -28,7 +30,7 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
 
   return (
     // En horizontal ocupa el alto libre, en su propio panel y con la nota más grande.
-    <div className="apaisado:row-start-3 apaisado:flex apaisado:flex-col apaisado:justify-center apaisado:rounded-3xl apaisado:bg-felpa apaisado:px-5 apaisado:py-2">
+    <div className="apaisado:row-start-4 apaisado:flex apaisado:flex-col apaisado:justify-center apaisado:rounded-3xl apaisado:bg-felpa apaisado:px-5 apaisado:py-2">
       <div className="flex items-center gap-4 text-sm text-polvo">
         <span>{t.afinador.grave}</span>
         <div className="relative h-10 grow" aria-hidden="true">
@@ -66,7 +68,7 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
             <span className="text-right">
               {cents !== null && `${redondeo > 0 ? '+' : redondeo < 0 ? '−' : ''}${Math.abs(redondeo)} ${t.afinador.cents}`}
             </span>
-            <span className="font-partitura text-4xl leading-none font-bold text-hueso apaisado:text-5xl">{principal(CUERDAS[indice].nota)}</span>
+            <span className="font-partitura text-4xl leading-none font-bold text-hueso apaisado:text-5xl">{principal(cuerdas[indice].nota)}</span>
             <span className="text-left">{frecuencia !== null && `${frecuencia.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hz`}</span>
           </div>
         )}
