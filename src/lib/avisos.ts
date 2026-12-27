@@ -40,7 +40,10 @@ const RACHA = 20
 const RESUMEN = 30
 /** Más el día de la semana: los mensajes de los próximos siete días. */
 const ANIMO = 40
-const IDS = [...DIAS, RACHA, RESUMEN, ...DIAS.map((_, n) => ANIMO + n)]
+/** Las semanas siguientes del recordatorio callado hoy: Android no repite un aviso con fecha. */
+const SEMANAS = [1, 2, 3, 4, 5, 6, 7, 8]
+const CALLADO = 50
+const IDS = [...DIAS, RACHA, RESUMEN, ...DIAS.map((_, n) => ANIMO + n), ...SEMANAS.map((n) => CALLADO + n)]
 const RACHA_MINIMA = 2
 const HORA_RESUMEN = '18:00'
 
@@ -145,16 +148,14 @@ function pendientes(exacta: boolean): LocalNotificationSchema[] {
 
   if (recordatorio) {
     const [hour, minute] = horaRecordatorio.split(':').map(Number)
-    for (const weekday of diasRecordatorio)
-      lista.push({
-        ...contenido('recordatorio'),
-        id: weekday,
-        isExactNotification: exacta,
-        schedule:
-          practicado && weekday === aFecha(hoy).getDay() + 1
-            ? { at: aLas(sumarDias(hoy, 7), horaRecordatorio), allowWhileIdle: true } // hoy ya practicó: el de este día vuelve la semana que viene
-            : { on: { weekday, hour, minute, second: 0 }, allowWhileIdle: true },
-      })
+    // Hoy ya practicó y aún no ha sonado: el de este día se salta hoy y vuelve la semana que viene.
+    const callar = practicado && aLas(hoy, horaRecordatorio).getTime() > Date.now()
+    for (const weekday of diasRecordatorio) {
+      const aviso = { ...contenido('recordatorio'), isExactNotification: exacta }
+      if (callar && weekday === aFecha(hoy).getDay() + 1)
+        for (const n of SEMANAS) lista.push({ ...aviso, id: CALLADO + n, schedule: { at: aLas(sumarDias(hoy, 7 * n), horaRecordatorio), allowWhileIdle: true } })
+      else lista.push({ ...aviso, id: weekday, schedule: { on: { weekday, hour, minute, second: 0 }, allowWhileIdle: true } })
+    }
   }
   // Una fecha pasada sonaría al instante: esos avisos no se programan.
   const programarUna = (aviso: Contenido, id: number, at: Date, isExactNotification: boolean) => {
