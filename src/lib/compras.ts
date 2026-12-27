@@ -1,5 +1,5 @@
 /**
- * Compra única de Akogi completo: el entrenador entero y canciones sin límite.
+ * Compra única de Akogi PRO: el entrenador entero y canciones sin límite.
  * La cobra y la recuerda Google Play (ComprasPlugin.kt); aquí solo queda una copia, para que quien pagó lo tenga también sin conexión.
  */
 import { Capacitor, registerPlugin } from '@capacitor/core'
@@ -66,7 +66,7 @@ export async function revisarCompra() {
   if (!tienda) return
   try {
     aplicar(await Compras.consultar())
-  } catch { /* se reintenta al abrir el entrenador o al volver a la aplicación */ }
+  } catch { /* se reintenta al abrir Akogi PRO o al volver a la aplicación */ }
 }
 
 /** Abre la ventana de pago de Google Play. Lanza un error si no se pudo; cancelar no lo es. */
