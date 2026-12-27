@@ -16,9 +16,9 @@ export function Avance({ minutos, meta }: { minutos: number; meta: number }) {
         className="h-2.5 grow overflow-hidden rounded-full bg-felpa-2"
       >
         <motion.div
-          className={`h-full rounded-full transition-colors duration-300 ${minutos >= meta ? 'bg-afinado' : 'bg-laton'}`}
+          className={`size-full rounded-full transition-colors duration-300 ${minutos >= meta ? 'bg-afinado' : 'bg-laton'}`}
           initial={false}
-          animate={{ width: `${Math.min(1, minutos / meta) * 100}%` }}
+          animate={{ x: `${(Math.min(1, minutos / meta) - 1) * 100}%` }} // no `width`, que recolocaría la página
           transition={{ type: 'spring', stiffness: 320, damping: 36 }}
         />
       </div>
