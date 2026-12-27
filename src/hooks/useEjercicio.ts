@@ -7,16 +7,16 @@ import { vibrar } from '../lib/vibracion'
 /** `cuenta` son los cuatro pulsos de entrada. `paso` se cuenta desde el primer acorde: en la entrada es negativo. */
 export type Ejercicio =
   | { fase: 'quieto' | 'arrancando' }
-  | { fase: 'cuenta' | 'tocando'; pulso: number; compas: number; acorde: 0 | 1 }
+  | { fase: 'cuenta' | 'tocando'; pulso: number; compas: number; acorde: number }
 
 const QUIETO: Ejercicio = { fase: 'quieto' }
-const enPaso = (paso: number): Ejercicio => {
+const enPaso = (paso: number, cuantos: number): Ejercicio => {
   const compas = Math.floor(paso / PULSOS)
-  return { fase: paso < 0 ? 'cuenta' : 'tocando', pulso: paso - compas * PULSOS, compas: Math.max(0, compas), acorde: compas > 0 && compas % 2 ? 1 : 0 }
+  return { fase: paso < 0 ? 'cuenta' : 'tocando', pulso: paso - compas * PULSOS, compas: Math.max(0, compas), acorde: Math.max(0, compas) % cuantos }
 }
 
-/** Un minuto cambiando entre dos acordes, con un cambio cada cuatro pulsos. `alAcabar` solo se llama si se completa. */
-export function useEjercicio({ bpm, alAcabar, alFallar }: { bpm: number; alAcabar: () => void; alFallar: () => void }) {
+/** Un minuto cambiando entre `cuantos` acordes, con un cambio cada cuatro pulsos. `alAcabar` solo se llama si se completa. */
+export function useEjercicio({ bpm, cuantos = 2, alAcabar, alFallar }: { bpm: number; cuantos?: number; alAcabar: () => void; alFallar: () => void }) {
   const [estado, setEstado] = useState(QUIETO)
   const encendido = useRef(false)
   const soltarPantalla = useRef(() => {})
@@ -31,7 +31,8 @@ export function useEjercicio({ bpm, alAcabar, alFallar }: { bpm: number; alAcaba
     setEstado(QUIETO)
   }, [])
 
-  const empezar = async () => {
+  /** `tempo` es para empezar ya con uno nuevo, sin esperar a que `bpm` lo recoja. */
+  const empezar = async (tempo = bpm) => {
     if (encendido.current) return
     encendido.current = true
     soltarPantalla.current = retenerPantalla() // un minuto sin tocar el teléfono: se apagaría a mitad
@@ -40,9 +41,9 @@ export function useEjercicio({ bpm, alAcabar, alFallar }: { bpm: number; alAcaba
       const { fijarBpm, iniciarAudio, iniciarPulso, sonarClic } = await cargarSonido()
       await iniciarAudio()
       if (!encendido.current) return // se detuvo mientras arrancaba el audio
-      const fin = compasesDe(bpm) * PULSOS
+      const fin = compasesDe(tempo, cuantos) * PULSOS
       let siguiente = -PULSOS
-      fijarBpm(bpm)
+      fijarBpm(tempo)
       iniciarPulso((momento) => {
         const paso = siguiente++
         const acento = paso < 0 ? 'medio' : paso % PULSOS ? 'debil' : 'fuerte'
@@ -53,7 +54,7 @@ export function useEjercicio({ bpm, alAcabar, alFallar }: { bpm: number; alAcaba
             terminado.current = true
             return parar()
           }
-          setEstado(enPaso(paso))
+          setEstado(enPaso(paso, cuantos))
           vibrar(acento)
         }
       })
