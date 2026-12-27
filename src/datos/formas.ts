@@ -30,7 +30,7 @@ export function formaDe(acorde: string): Posicion | null {
 
 const alAire = (acorde: string) => {
   const f = formaDe(acorde)
-  return !!f && !f.cejillas.length && f.trasteBase === 1
+  return !!f && !f.cejillas.length && f.trasteBase === 1 && f.trastes.includes(0)
 }
 const TRASTES = 7
 
