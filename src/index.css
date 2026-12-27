@@ -29,6 +29,7 @@
   :root[data-teclado] { --foco: var(--laton); }
   * { outline-color: var(--foco); }
   html { background: var(--estuche); }
+  html:has(dialog[open]) { overflow: hidden; } /* con un diálogo encima, lo de detrás no se desplaza */
   body { color: var(--hueso); overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; touch-action: manipulation; }
   :focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
