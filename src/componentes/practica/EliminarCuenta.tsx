@@ -1,5 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from '../../i18n'
+import { anotarFallo } from '../../lib/diagnostics'
 import { borrarTodoRastro } from '../../lib/respaldo'
 import { eliminarCuenta, estadoNube, suscribirNube } from '../../lib/sync'
 import { Boton } from '../Boton'
@@ -20,7 +21,8 @@ export function EliminarCuenta() {
     try {
       await eliminarCuenta()
       borrarTodoRastro() // recarga la aplicación, que empieza de cero
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'cloud')
       setFallo(true)
       setOcupado(false)
     }
