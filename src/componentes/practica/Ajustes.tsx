@@ -58,7 +58,7 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             ]}
             valor={preferencia}
             alCambiar={cambiarIdioma}
-            className="grid-cols-2 [&>button]:bg-estuche/50 [&>button:first-child]:col-span-2"
+            className="grid-cols-2 [&>button]:bg-medio [&>button:first-child]:col-span-2"
           />
         </div>
         <button
@@ -78,7 +78,7 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             opciones={OPCIONES}
             valor={datos.meta}
             alCambiar={cambiarMeta}
-            className="grid-cols-5 [&>button]:bg-estuche/50"
+            className="grid-cols-5 [&>button]:bg-medio"
           />
         </div>
         <Interruptor
@@ -112,7 +112,7 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             ]}
             valor={notacion}
             alCambiar={(v) => cambiarAjuste({ notacion: v })}
-            className="grid-cols-2 [&>button]:bg-estuche/50"
+            className="grid-cols-2 [&>button]:bg-medio"
           />
         </div>
         <label>
