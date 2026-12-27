@@ -4,6 +4,7 @@
  */
 import { Capacitor } from '@capacitor/core'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { anotarFallo } from './diagnostics'
 import { alCambiar, guardarCuenta, guardarMarca, leerCuenta, leerMarca } from './marca'
 import { aplicarPreferencias, aplicarProgreso, leerProgreso, obtenerEstado } from './practiceStore'
 import { DE_PRUEBA, fusionar, mismoProgreso, posteriorA, type Progreso } from './progreso'
@@ -111,7 +112,8 @@ function sincronizar() {
     try {
       await conciliar(usuario)
       ultima = Date.now()
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'cloud')
       etiqueta = 'local' // se reintenta con el próximo cambio, al recuperar la conexión o al volver
     }
     if (mio === turno) publicar(etiqueta)
@@ -123,7 +125,7 @@ export async function entrarConGoogle() {
   const { auth } = await conectar()
   if (nativa && googleNativo) {
     const { pedirCuentaGoogle } = await import('./googleNativo')
-    const acceso = await pedirCuentaGoogle().catch(() => null)
+    const acceso = await pedirCuentaGoogle().catch((e) => anotarFallo(e, 'cloud'))
     if (acceso === 'cancelado') return false
     if (acceso && !(await auth.signInWithIdToken({ provider: 'google', ...acceso })).error) return true
   }
