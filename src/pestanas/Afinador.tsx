@@ -4,6 +4,7 @@ import { BotonMicrofono } from '../componentes/BotonMicrofono'
 import { Clavijero } from '../componentes/Clavijero'
 import { MedidorTono } from '../componentes/MedidorTono'
 import { ModoAfinador, type Modo } from '../componentes/ModoAfinador'
+import { AvisoAfinada } from '../componentes/pro/AvisoAfinada'
 import { CUERDAS, desviacion, estaAfinada } from '../datos/afinacion'
 import { useTranslation } from '../i18n'
 import { useAfinador } from '../hooks/useAfinador'
@@ -13,7 +14,7 @@ import { usePulsaciones } from '../hooks/usePulsaciones'
 /** Mientras suena la referencia no se mide: el micrófono oiría al altavoz. */
 const PAUSA_REFERENCIA = 2500
 
-export function Afinador() {
+export function Afinador({ tapada, alPro }: { tapada: boolean; alPro: () => void }) {
   const { t } = useTranslation()
   const { pulsaciones, alPulsar } = usePulsaciones()
   const { estado, lectura, nivel, error, encender, apagar } = useAfinador()
@@ -23,6 +24,7 @@ export function Afinador() {
   const [referencia, setReferencia] = useState(false)
   const pausa = useRef(0)
   useEffect(() => () => clearTimeout(pausa.current), [])
+  useEffect(() => { if (tapada) apagar() }, [tapada, apagar]) // el entrenador necesita el micrófono
 
   const manual = modo === 'manual'
   const medida = referencia ? null : lectura
@@ -66,6 +68,7 @@ export function Afinador() {
         alTocar={tocarClavija}
         alMover={mover}
       />
+      <AvisoAfinada lectura={medida} alVer={alPro} />
     </div>
   )
 }
