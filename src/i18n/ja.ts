@@ -101,6 +101,8 @@ export const ja: Textos = {
       detalle: '弾けたコードを数えます。音は録音されず、端末の外にも送信されません。',
       permiso: 'Akogi が音を聴けるように、マイクを許可してください',
       activa: '聴き取り中',
+      oye: '音が聞こえています',
+      suena: (acorde) => `${acorde} が鳴っています`,
       oidos: (bien, total) => `${total}回中${bien}回、正しく聴き取れました`,
       decide: '聴き間違えることもあります。最後は自分で選んでください。',
       sinOir: 'うまく聴き取れませんでした。次はスマートフォンをギターに近づけてください。',
