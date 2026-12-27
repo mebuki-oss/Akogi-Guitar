@@ -5,6 +5,7 @@ import { useTranslation } from './i18n'
 import { useBotonAtras } from './hooks/useBotonAtras'
 import { quitarCarga } from './lib/carga'
 import { useCompra } from './lib/compras'
+import { anotarSuceso } from './lib/diagnostics'
 import { pasoDeGesto } from './lib/gesto'
 import { VistaCanciones } from './componentes/canciones/Canciones'
 import { VistaEntrenador } from './componentes/entrenador/Entrenador'
@@ -47,6 +48,7 @@ export function App() {
   const abrirPro = () => setPro(true)
   const ir = (i: number) => {
     if (i === indice) return
+    anotarSuceso(`tab_${vistas[i].id}`)
     setNavegacion({ abierta: vistas[i].id, direccion: i > indice ? 1 : -1 })
     window.scrollTo(0, 0)
   }
