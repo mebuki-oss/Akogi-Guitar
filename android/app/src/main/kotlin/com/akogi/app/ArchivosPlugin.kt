@@ -10,16 +10,28 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 
 /**
  * Guarda un respaldo o una canción donde elija el usuario: la vista web de Android no descarga archivos (src/lib/archivos.ts).
- * Va en dos pasos porque Capacitor conserva los datos de la llamada mientras se elige, y un respaldo grande cerraría la aplicación.
+ * El contenido espera en la caché: Android puede cerrar Akogi mientras se elige, y al volver ya no está la página que lo tenía.
+ * No viaja con `elegir`, porque Capacitor conserva los datos de esa llamada y un respaldo grande cerraría la aplicación.
  */
 @CapacitorPlugin(name = "Archivos")
 class ArchivosPlugin : Plugin() {
-    private var destino: Uri? = null
+    private val preparado get() = File(context.cacheDir, "por-guardar")
+
+    @PluginMethod
+    fun preparar(call: PluginCall) {
+        try {
+            preparado.writeText(call.getString("contenido")!!)
+            call.resolve()
+        } catch (e: IOException) {
+            call.reject(e.message)
+        }
+    }
 
     @PluginMethod
     fun elegir(call: PluginCall) {
@@ -30,25 +42,25 @@ class ArchivosPlugin : Plugin() {
         try {
             startActivityForResult(call, selector, "alElegir")
         } catch (_: ActivityNotFoundException) {
+            preparado.delete()
             call.reject("Este teléfono no tiene selector de archivos")
         }
     }
 
     @ActivityCallback
     private fun alElegir(call: PluginCall?, resultado: ActivityResult) {
-        destino = resultado.data?.data
-        call?.resolve(JSObject().put("elegido", destino != null))
-    }
-
-    @PluginMethod
-    fun escribir(call: PluginCall) {
-        try {
-            abrirVacio(destino!!)!!.use { it.write(call.getString("contenido")!!.toByteArray()) }
-            call.resolve()
-        } catch (e: IOException) {
-            call.reject(e.message)
-        } catch (e: RuntimeException) { // sin permiso, sin destino o carpeta que ya no existe
-            call.reject(e.message)
+        val destino = resultado.data?.data
+        bridge.execute { // fuera del hilo principal: el destino puede ser una nube
+            try {
+                if (destino != null) abrirVacio(destino)!!.use { salida -> preparado.inputStream().use { it.copyTo(salida) } }
+                call?.resolve(JSObject().put("elegido", destino != null))
+            } catch (e: IOException) {
+                call?.reject(e.message)
+            } catch (e: RuntimeException) { // sin permiso o carpeta que ya no existe
+                call?.reject(e.message)
+            } finally {
+                preparado.delete()
+            }
         }
     }
 
