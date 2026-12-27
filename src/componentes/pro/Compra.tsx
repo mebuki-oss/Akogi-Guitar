@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import { comprar, estadoCompra, revisarCompra, useCompra } from '../../lib/compras'
+import { anotarFallo } from '../../lib/diagnostics'
 import { Boton } from '../Boton'
 import { Enlace } from '../entrenador/piezas'
 
@@ -20,7 +21,8 @@ export function Compra() {
     try {
       await accion()
       if (!estadoCompra().completo) setAviso(siNo)
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'purchase')
       setAviso('fallo')
     }
     setOcupado(false)
