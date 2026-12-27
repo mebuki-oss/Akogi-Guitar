@@ -35,11 +35,13 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react(), tailwindcss(), politica(nube && URL.canParse(nube) ? new URL(nube).origin : '')],
     // Panel de desarrollo: solo en `npm run dev` y `npm run build:dev`.
     define: { __PANEL__: JSON.stringify(command === 'serve' || mode === 'panel') },
-    build: { chunkSizeWarningLimit: 800 },
+    // Hay teléfonos con un WebView de hace años. Lo que esto no puede traducir lo vigila src/compatibilidad.test.ts.
+    build: { target: 'chrome99', chunkSizeWarningLimit: 800 },
     test: {
       environment: 'happy-dom',
       include: ['src/**/*.test.{ts,tsx}'],
       unstubGlobals: true,
+      css: true, // sin esto llegan vacíos a compatibilidad.test.ts
       // Una nube inventada: las pruebas nunca hablan con la de verdad, aunque haya un .env.
       env: { VITE_SUPABASE_URL: 'https://pruebas.invalid', VITE_SUPABASE_ANON_KEY: 'clave-de-prueba', VITE_GOOGLE_WEB_CLIENT_ID: '' },
     },
