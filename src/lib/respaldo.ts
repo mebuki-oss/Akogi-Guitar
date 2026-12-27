@@ -1,7 +1,8 @@
 /** Copia de los datos locales en un archivo JSON. Nunca incluye la sesión de Google. */
-import { Capacitor, registerPlugin } from '@capacitor/core'
 import { preferenciaIdioma } from '../i18n'
 import { ajustesLocales } from './ajustesLocales'
+import { guardarArchivo } from './archivos'
+import { canciones } from './cancionero'
 import { marcarCambio } from './marca'
 import { claveFecha, obtenerEstado, prepararRespaldo } from './practiceStore'
 import { CLAVE_SESION } from './supabase'
@@ -16,16 +17,10 @@ export interface Respaldo {
   tema?: unknown
   idioma?: unknown
   ajustes?: unknown
+  canciones?: unknown
 }
 
-const Archivos = registerPlugin<{
-  elegir(o: { nombre: string }): Promise<{ elegido: boolean }>
-  escribir(o: { contenido: string }): Promise<void>
-}>('Archivos')
-
-/** En Android se elige dónde guardarlo y devuelve si se guardó; en la web lo descarga el navegador, que ya avisa. */
-export async function exportarRespaldo(): Promise<boolean> {
-  const nombre = `akogi-${claveFecha()}.json`
+export function exportarRespaldo() {
   const contenido = JSON.stringify({
     app: 'akogi',
     formato: FORMATO,
@@ -34,20 +29,9 @@ export async function exportarRespaldo(): Promise<boolean> {
     tema: temaActual(),
     idioma: preferenciaIdioma(),
     ajustes: ajustesLocales(),
+    canciones: canciones(),
   }, null, 2)
-
-  if (Capacitor.getPlatform() === 'android') {
-    if (!(await Archivos.elegir({ nombre })).elegido) return false
-    await Archivos.escribir({ contenido })
-    return true
-  }
-  const url = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }))
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = nombre
-  enlace.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  return false
+  return guardarArchivo(`akogi-${claveFecha()}.json`, contenido, 'application/json')
 }
 
 /** Lanza un error si el archivo no es un respaldo de Akogi; no cambia nada. */
@@ -60,10 +44,18 @@ export async function leerRespaldo(archivo: File): Promise<Respaldo> {
 }
 
 /** Reemplaza los datos locales. Cada almacén vuelve a validar lo suyo al leerlo. */
-export function restaurarRespaldo({ practica, tema, idioma, ajustes }: Respaldo) {
+export function restaurarRespaldo({ practica, tema, idioma, ajustes, canciones: lista }: Respaldo) {
   const nombre = typeof practica.nombre === 'string' ? practica.nombre.slice(0, 24) : undefined
   // Lo más grande va primero: si no cabe, falla antes de tocar lo demás.
-  localStorage.setItem(`${PREFIJO}practica`, JSON.stringify({ ...prepararRespaldo(practica), nombre }))
+  const antes = canciones()
+  const ponerCanciones = (c: unknown[]) => localStorage.setItem(`${PREFIJO}canciones`, JSON.stringify(c))
+  if (Array.isArray(lista)) ponerCanciones(lista) // los respaldos antiguos no las traen: se quedan las que hay
+  try {
+    localStorage.setItem(`${PREFIJO}practica`, JSON.stringify({ ...prepararRespaldo(practica), nombre }))
+  } catch (e) {
+    ponerCanciones(antes)
+    throw e
+  }
   localStorage.setItem(`${PREFIJO}ajustes`, JSON.stringify(ajustes ?? {}))
   if (buscarTema(tema)) localStorage.setItem(`${PREFIJO}tema`, buscarTema(tema)!)
   if (typeof idioma === 'string') localStorage.setItem(`${PREFIJO}idioma`, idioma)
