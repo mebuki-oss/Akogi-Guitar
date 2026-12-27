@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { crearOido, TRAMO, type Veredicto } from '../audio/escucha'
 import { abrirMicrofono, tipoError, type ErrorMicro, type EstadoMicro } from '../audio/microfono'
 import { ajustesLocales } from '../lib/ajustesLocales'
+import { anotarFallo } from '../lib/diagnostics'
 
 const INTERVALO = 100
 /** Al empezar un compás, el análisis aún contiene el acorde anterior y el golpe de la púa. */
@@ -83,6 +84,7 @@ export function useEscucha(turno: Turno | null) {
       return 'lista'
     } catch (e) {
       if (!sigue()) return 'cancelada'
+      anotarFallo(e, 'microphone')
       setEstado('apagado')
       setError(tipoError(e))
       return 'fallo'
