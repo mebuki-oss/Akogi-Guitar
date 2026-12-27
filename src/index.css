@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import './temas.css';
-@source not './**/*.test.ts';
+@source not './**/*.test.{ts,tsx}';
 
 /* Teléfono girado: horizontal y con poca altura. No afecta a vertical, tabletas ni escritorio. */
 @custom-variant apaisado (@media (orientation: landscape) and (max-height: 520px));
