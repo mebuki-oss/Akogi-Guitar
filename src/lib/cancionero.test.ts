@@ -111,7 +111,7 @@ test('exporta lo que se ve: con el transporte y la cejilla puestos', async () =>
 
 test('lo que se toca y lo que suena, con transporte y cejilla', async () => {
   const { montar } = await abrir()
-  const base = { id: 'a', momento: 0, titulo: 'T', artista: '', velocidad: 6, texto: 'Key: G\nCapo: 2\nG  C  D  G' }
+  const base = { id: 'a', momento: 0, titulo: 'T', artista: '', velocidad: 6, bpm: null, compas: null, rasgueo: null, duracion: 1, alRitmo: false, texto: 'Key: G\nCapo: 2\nG  C  D  G' }
   expect(montar({ ...base, transporte: 0, cejilla: null })).toMatchObject({ cejilla: 2, tono: { raiz: 9 }, acordes: ['G', 'C', 'D'] })
   expect(montar({ ...base, transporte: 0, cejilla: 0 })).toMatchObject({ cejilla: 0, tono: { raiz: 9 }, acordes: ['A', 'D', 'E'] })
   expect(montar({ ...base, transporte: -2, cejilla: 0 })).toMatchObject({ cejilla: 0, tono: { raiz: 7 }, acordes: ['G', 'C', 'D'] })
@@ -132,4 +132,31 @@ test('el respaldo lleva las canciones, y uno antiguo sin ellas no borra las que 
 
   otro.restaurarRespaldo({ practica: { rutina: [], sesiones: [] } })
   expect(otro.canciones()).toHaveLength(2)
+})
+
+test('el ritmo sale de la canción hasta que se cambia, y se exporta', async () => {
+  const app = await abrir()
+  const [c] = app.anadirCanciones([{ titulo: 'T', artista: '', texto: '{tempo: 80}\n{time: 3/4}\n{strum: D DU}\n[G]Hola' }])
+  const ahora = () => app.montar(app.canciones()[0])
+  expect(ahora()).toMatchObject({ bpm: 80, compas: { nombre: '3/4' }, pulsos: 3, cancion: { rasgueo: 'D DU' } })
+  app.ajustarCancion(c.id, { duracion: 0.5 })
+  expect(ahora().pulsos).toBe(3) // tres pulsos no tienen mitad
+  app.ajustarCancion(c.id, { bpm: 100, compas: '4/4', rasgueo: '' })
+  expect(ahora()).toMatchObject({ bpm: 100, compas: { nombre: '4/4' }, pulsos: 2 })
+  const crear = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:akogi')
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  await app.exportarCancion(app.canciones()[0], 'cho')
+  expect(await (crear.mock.calls[0][0] as Blob).text()).toBe('{title: T}\n{tempo: 100}\n{time: 4/4}\n\n[G]Hola\n')
+})
+
+test('sin tempo el metrónomo tiene uno, pero no se exporta; y las canciones de antes siguen valiendo', async () => {
+  localStorage.setItem('seis-cuerdas:canciones', JSON.stringify([
+    { id: 'a', titulo: 'T', texto: '[G]Hola', transporte: 2, velocidad: 9 },
+    { id: 'b', titulo: 'U', texto: '[G]Hola', bpm: 9999, compas: '9/7', rasgueo: '<b>', duracion: 7, alRitmo: 'si' },
+  ]))
+  const app = await abrir()
+  const [a, b] = app.canciones()
+  expect(a).toMatchObject({ transporte: 2, velocidad: 9, bpm: null, compas: null, rasgueo: null, duracion: 1, alRitmo: false })
+  expect(b).toMatchObject({ bpm: 240, compas: null, rasgueo: null, duracion: 1, alRitmo: false })
+  expect(app.montar(a)).toMatchObject({ bpm: 96, compas: { nombre: '4/4' }, cancion: { bpm: 0 } })
 })
