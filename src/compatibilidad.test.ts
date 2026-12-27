@@ -11,7 +11,7 @@ const FALTAN = {
   '@container (Chrome 105)': /@container/,
 }
 
-const archivos = import.meta.glob<string>(['./**/*.{ts,tsx,css}', '!./**/*.test.ts'], { query: '?raw', import: 'default', eager: true })
+const archivos = import.meta.glob<string>(['./**/*.{ts,tsx,css}', '!./**/*.test.{ts,tsx}'], { query: '?raw', import: 'default', eager: true })
 const sinComentarios = (texto: string) => texto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '')
 
 describe('compatibilidad con WebView antiguos', () => {
