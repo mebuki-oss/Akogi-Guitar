@@ -3,7 +3,7 @@ import type { Textos } from './es'
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th']
 
 export const en: Textos = {
-  pestanas: { metronomo: 'Metronome', afinador: 'Tuner', acordes: 'Chords', rutina: 'Routine', perfil: 'Profile' },
+  pestanas: { metronomo: 'Metronome', afinador: 'Tuner', acordes: 'Chords', rutina: 'Routine', entrenador: 'Trainer', canciones: 'Songs', perfil: 'Profile' },
   herramientas: 'Tools',
   cerrar: 'Close',
   minutos: (n) => `${n} min`,
@@ -83,9 +83,7 @@ export const en: Textos = {
 
   entrenador: {
     titulo: 'Chord change trainer',
-    entrada: 'Akogi listens and adjusts the tempo',
     llevas: (hechos, total) => `${hechos} of ${total} today`,
-    planHecho: 'Done for today',
     hoy: 'For today',
     siguientes: 'You’re also practicing',
     hecho: 'Done',
@@ -98,8 +96,6 @@ export const en: Textos = {
     bpm: (n) => `${n} BPM`,
     y: (a, b) => `${a} and ${b}`,
     elegir: 'Choose other chords',
-    practicarMinuto: 'Practice for one minute',
-    conPro: 'With Akogi PRO',
     bloqueado: 'Locked',
     escucha: {
       opcion: 'Listen to my guitar',
@@ -115,7 +111,6 @@ export const en: Textos = {
       cuesta: (acorde, bien, total) => `Work on ${acorde}: you got it ${bien} of ${total} times.`,
     },
     terminado: 'That’s all for today. A little more tomorrow.',
-    terminadoLibre: 'Done for today. Repeat it whenever you like.',
 
     escuchar: (acorde) => `Hear ${acorde}`,
     consejos: {
@@ -206,6 +201,7 @@ export const en: Textos = {
     reintentar: 'Try again',
     fallo: 'The purchase couldn’t be completed. Please try again.',
     gracias: 'Thank you! Akogi PRO is yours.',
+    donde: 'The trainer and your songs are at the top, next to the other tabs.',
     seguir: 'Continue',
     invitacion: {
       afinada: 'Your guitar is in tune!',
@@ -218,8 +214,6 @@ export const en: Textos = {
 
   canciones: {
     titulo: 'My songs',
-    entrada: 'Import your songs and practice them',
-    cuantas: (n) => `${n} ${n === 1 ? 'song' : 'songs'}`,
     gratis: (n, total) => `${n} of ${total} free songs`,
     importar: 'Import files',
     escribir: 'Paste or type',
