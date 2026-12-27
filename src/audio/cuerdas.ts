@@ -1,5 +1,5 @@
 import * as Tone from 'tone'
-import { CUERDAS, midiAFrecuencia } from '../datos/afinacion'
+import { CUERDAS, cuerdasElegidas, midiAFrecuencia } from '../datos/afinacion'
 import type { Posicion } from '../datos/acordes'
 import { ajustesLocales } from '../lib/ajustesLocales'
 import { sintetizarCuerda } from './karplus'
@@ -43,10 +43,12 @@ function pulsar(cuerda: number, midi: number, momento: number, volumen: number, 
   Tone.getDraw().schedule(() => alPulsar(cuerda), momento)
 }
 
+/** La nota de referencia de una cuerda, en la afinación elegida. */
 export async function tocarCuerda(cuerda: number, alPulsar: AlPulsar) {
   await iniciarAudio()
-  muestra(CUERDAS[cuerda].midi)
-  pulsar(cuerda, CUERDAS[cuerda].midi, Tone.now(), 0.7, alPulsar)
+  const { midi } = cuerdasElegidas()[cuerda]
+  muestra(midi)
+  pulsar(cuerda, midi, Tone.now(), 0.7, alPulsar)
 }
 
 export async function rasguear({ trastes, trasteBase }: Posicion, alPulsar: AlPulsar) {
