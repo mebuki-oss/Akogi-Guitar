@@ -64,12 +64,13 @@ test('con la hora del teléfono adelantada al invitar, no se queda callada para 
 })
 
 test('si no puede recordarlo, no invita', async () => {
-  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('bloqueado') })
-  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('bloqueado') })
+  const no = () => { throw new Error('bloqueado') }
+  vi.stubGlobal('localStorage', { getItem: no, setItem: no })
   const { anotarInvitacion, puedeInvitar } = await abrir()
+  expect(puedeInvitar('afinado')).toBe(false)
   anotarInvitacion()
   expect(puedeInvitar('afinado')).toBe(false)
-  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 test('un dato estropeado cuenta como primer día', async () => {
