@@ -33,8 +33,14 @@ export interface Cambio {
 
 export const limitarBpm = (bpm: number) => Math.min(BPM_MAXIMO, Math.max(BPM_MINIMO, Math.round(bpm)))
 export const porMinuto = (bpm: number) => Math.round(bpm / PULSOS)
-/** Compases de un ejercicio con `cuantos` acordes: alrededor de un minuto, y los mismos para cada uno. */
-export const compasesDe = (bpm: number, cuantos = 2) => cuantos * Math.round(bpm / PULSOS / cuantos)
+/**
+ * Compases de un ejercicio con `cuantos` acordes: alrededor de un minuto, y los mismos para cada uno.
+ * Con el compás de entrada pasa siempre del minuto, que es lo que hace falta para que el día cuente en la racha.
+ */
+export function compasesDe(bpm: number, cuantos = 2) {
+  const compases = cuantos * Math.round(bpm / PULSOS / cuantos)
+  return ((compases + 1) * PULSOS * 60) / bpm > 60 ? compases : compases + cuantos
+}
 const fechaDe = (i: Intento) => claveFecha(new Date(i.momento))
 
 function seguir(previo: (Cambio & { repasos: number }) | undefined, intento: Intento) {
