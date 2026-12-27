@@ -14,7 +14,7 @@ import java.io.IOException
 import java.io.OutputStream
 
 /**
- * Guarda el respaldo donde elija el usuario: la vista web de Android no descarga archivos (src/lib/respaldo.ts).
+ * Guarda un respaldo o una canción donde elija el usuario: la vista web de Android no descarga archivos (src/lib/archivos.ts).
  * Va en dos pasos porque Capacitor conserva los datos de la llamada mientras se elige, y un respaldo grande cerraría la aplicación.
  */
 @CapacitorPlugin(name = "Archivos")
@@ -25,7 +25,7 @@ class ArchivosPlugin : Plugin() {
     fun elegir(call: PluginCall) {
         val selector = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("application/json")
+            .setType(call.getString("tipo"))
             .putExtra(Intent.EXTRA_TITLE, call.getString("nombre"))
         try {
             startActivityForResult(call, selector, "alElegir")
