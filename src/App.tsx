@@ -53,34 +53,37 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8 apaisado:pr-[max(1.25rem,env(safe-area-inset-right))] apaisado:pb-[env(safe-area-inset-bottom)] apaisado:pl-[max(1.25rem,env(safe-area-inset-left))]">
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-5 sm:px-8 apaisado:pr-[max(1.25rem,env(safe-area-inset-right))] apaisado:pb-[env(safe-area-inset-bottom)] apaisado:pl-[max(1.25rem,env(safe-area-inset-left))]">
         <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 pt-6 md:flex-nowrap apaisado:flex-nowrap apaisado:gap-x-2 apaisado:pt-2">
           <h1 className="flex grow items-center gap-2.5 font-partitura text-2xl font-semibold apaisado:text-xl">
             <Logo className="h-9 w-auto shrink-0 apaisado:h-7" />
             Akogi
           </h1>
-          <Pestanas
-            etiqueta={t.herramientas}
-            pestanas={PESTANAS.map((p) => ({ id: p.id, etiqueta: t.pestanas[p.id] }))}
-            actual={indice}
-            alCambiar={ir}
-          />
-          <button type="button" aria-label={t.pro.titulo} aria-haspopup="dialog" onClick={abrirPro} className="group -my-1.5 flex min-h-11 shrink-0 items-center">
+          <button type="button" aria-label={t.pro.titulo} aria-haspopup="dialog" onClick={abrirPro} className="group -my-1.5 flex min-h-11 shrink-0 items-center md:order-last apaisado:order-last">
             <span className={`rounded-full border border-laton px-2.5 py-0.5 text-sm font-bold tracking-wide transition-[filter] group-hover:brightness-110 ${completo ? 'bg-laton text-palisandro' : 'text-laton'}`}>PRO</span>
           </button>
-          <button
-            type="button"
-            id="pestana-perfil"
-            aria-label={t.pestanas.perfil}
-            aria-current={indice === PERFIL ? 'page' : undefined}
-            onClick={() => ir(PERFIL)}
-            className={`-my-1.5 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-felpa ${indice === PERFIL ? 'bg-felpa text-laton' : 'text-polvo hover:text-hueso'}`}
-          >
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-              <circle cx={12} cy={8.5} r={4} />
-              <path d="M4.5 20C5.5 16.5 8.500 15 12 15S18.500 16.500 19.500 20" />
-            </svg>
-          </button>
+          {/* En vertical van debajo del nombre y de PRO; si hay ancho, en medio. */}
+          <div className="flex w-full items-center gap-1 md:w-auto md:gap-3 apaisado:w-auto apaisado:gap-2">
+            <Pestanas
+              etiqueta={t.herramientas}
+              pestanas={PESTANAS.map((p) => ({ id: p.id, etiqueta: t.pestanas[p.id] }))}
+              actual={indice}
+              alCambiar={ir}
+            />
+            <button
+              type="button"
+              id="pestana-perfil"
+              aria-label={t.pestanas.perfil}
+              aria-current={indice === PERFIL ? 'page' : undefined}
+              onClick={() => ir(PERFIL)}
+              className={`-my-1.5 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-felpa ${indice === PERFIL ? 'bg-felpa text-laton' : 'text-polvo hover:text-hueso'}`}
+            >
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+                <circle cx={12} cy={8.5} r={4} />
+                <path d="M4.5 20C5.5 16.5 8.500 15 12 15S18.500 16.500 19.500 20" />
+              </svg>
+            </button>
+          </div>
         </header>
         <main className="flex grow touch-pan-y items-center py-8 apaisado:py-2" onPointerDown={tocar}>
           <motion.section
