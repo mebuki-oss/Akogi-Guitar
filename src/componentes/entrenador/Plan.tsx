@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { PAR_GRATIS } from '../../datos/cambios'
+import { PAR_GRATIS, PROGRESIONES } from '../../datos/cambios'
 import { useTranslation } from '../../i18n'
 import { BPM_INICIAL, planDe, type Cambio } from '../../lib/entrenador'
 import { aFecha } from '../../lib/practiceStore'
@@ -89,6 +89,7 @@ export function Plan({ plan, hechos, cambios, completo, hoy, alPracticar, alEleg
           <h3 className="mb-3 text-polvo">{t.entrenador.conPro}</h3>
           <ul className={LISTA}>
             {cerrados.map((par) => conCandado(par, cambio(par), hablado(par)))}
+            {conCandado('progresion', cambio(PROGRESIONES[0]), hablado(PROGRESIONES[0]))}
             {conCandado('elegir', t.entrenador.elegir)}
           </ul>
           <Boton className="mt-3 w-full !rounded-2xl" aria-haspopup="dialog" onClick={alBloqueo}>{t.pro.ver}</Boton>
