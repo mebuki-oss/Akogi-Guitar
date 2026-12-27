@@ -35,7 +35,7 @@ function Dias({ valor }: { valor: number[] }) {
           aria-pressed={valor.includes(dia)}
           aria-label={nombre(fecha, 'long')}
           onClick={() => alternar(dia)}
-          className={`min-h-11 rounded-lg font-medium uppercase transition-colors ${valor.includes(dia) ? 'bg-hueso text-palisandro' : 'bg-estuche/50 text-polvo hover:bg-felpa hover:text-hueso'}`}
+          className={`min-h-11 rounded-lg font-medium uppercase transition-colors ${valor.includes(dia) ? 'bg-hueso text-palisandro' : 'bg-medio text-polvo hover:bg-felpa hover:text-hueso'}`}
         >
           {nombre(fecha, 'narrow')}
         </button>
