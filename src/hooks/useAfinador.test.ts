@@ -146,3 +146,45 @@ test('si llega mudo, prueba con el procesado del dispositivo y después avisa', 
   await pasar(100)
   expect(actual().error).toBeNull()
 })
+
+test('al apagarlo desaparece el aviso de que no llega sonido', async () => {
+  volumen = 0
+  const { actual } = await escuchando()
+  await pasar(3500)
+  expect(actual().error).toBe('mudo')
+  act(() => actual().apagar())
+  expect(actual()).toMatchObject({ estado: 'apagado', error: null })
+})
+
+test('si Android pausa el audio, no deja en pantalla la última nota', async () => {
+  const { actual } = await escuchando()
+  expect(actual().lectura).not.toBeNull()
+  contextos[0].state = 'suspended' // una llamada, o el asistente
+  await pasar(100)
+  expect(actual()).toMatchObject({ estado: 'escuchando', lectura: null, nivel: 0 })
+  contextos[0].state = 'running'
+  await pasar(500)
+  expect(actual().lectura).toMatchObject({ indice: 1 })
+})
+
+test('con muestras rotas del micrófono no enseña ninguna nota', async () => {
+  volumen = NaN
+  const { actual } = await escuchando()
+  expect(actual()).toMatchObject({ estado: 'escuchando', lectura: null, nivel: 0 })
+  volumen = 0.1
+  await pasar(500)
+  expect(actual().lectura).toMatchObject({ indice: 1, cents: expect.closeTo(0, 0) })
+})
+
+test('al encender y apagar veinte veces no queda ningún reloj, micrófono ni audio abierto', async () => {
+  const { actual } = montarHook(useAfinador)
+  for (let n = 0; n < 20; n++) {
+    await act(() => actual().encender())
+    await pasar(200)
+    act(() => actual().apagar())
+  }
+  expect(vi.getTimerCount()).toBe(0)
+  expect(pistas).toHaveLength(20)
+  expect(abiertas()).toEqual([])
+  expect(contextos.every((c) => c.state === 'closed')).toBe(true)
+})
