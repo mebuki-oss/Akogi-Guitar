@@ -1,6 +1,6 @@
 /**
- * Compra única del entrenador completo. La cobra y la recuerda Google Play (ComprasPlugin.kt);
- * aquí solo queda una copia, para que quien pagó lo tenga también sin conexión.
+ * Compra única de Akogi completo: el entrenador entero y canciones sin límite.
+ * La cobra y la recuerda Google Play (ComprasPlugin.kt); aquí solo queda una copia, para que quien pagó lo tenga también sin conexión.
  */
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { useSyncExternalStore } from 'react'
