@@ -103,6 +103,8 @@ export const en: Textos = {
       detalle: 'Counts the chords you get right. The sound isn’t recorded and never leaves your phone.',
       permiso: 'Allow the microphone so Akogi can hear you',
       activa: 'Listening',
+      oye: 'I can hear you',
+      suena: (acorde) => `That’s ${acorde}`,
       oidos: (bien, total) => `I heard ${bien} of ${total} chords right`,
       decide: 'I get it wrong sometimes: you choose.',
       sinOir: 'I couldn’t hear you well. Put your phone closer to the guitar next time.',
