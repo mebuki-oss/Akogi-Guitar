@@ -1,4 +1,4 @@
-import { CUERDAS } from '../datos/afinacion'
+import { useCuerdas } from '../hooks/useCuerdas'
 import { useTranslation } from '../i18n'
 import { Clavija } from './Clavija'
 import { CuerdaVibrante } from './CuerdaVibrante'
@@ -24,18 +24,19 @@ interface Props {
 /** Pala de guitarra 3+3 con clavijas pulsables y cuerdas que vibran. */
 export function Clavijero({ pulsaciones, activa, midiendo, afinada, fijada, alTocar, alMover }: Props) {
   const { t } = useTranslation()
+  const cuerdas = useCuerdas()
   const color = afinada ? 'var(--afinado)' : 'var(--por-afinar)'
   const resalte = (i: number) => (i === activa ? color : null)
 
   return (
     // El ancho depende de la altura libre para que todo quepa sin desplazarse.
     <div
-      className="relative mx-auto aspect-[380/350] w-[max(240px,min(100%,440px,(100vh-356px)*1.086))] apaisado:col-start-2 apaisado:row-span-3 apaisado:row-start-1 apaisado:w-[min(100%,(100vh-5rem)*1.086)]"
+      className="relative mx-auto aspect-[380/350] w-[max(240px,min(100%,440px,(100vh-412px)*1.086))] apaisado:col-start-2 apaisado:row-span-4 apaisado:row-start-1 apaisado:w-[min(100%,(100vh-5rem)*1.086)]"
     >
       <svg viewBox="0 0 380 350" role="group" aria-label={t.afinador.clavijero} className="block size-full">
-        {CUERDAS.map((c, i) => (
+        {cuerdas.map((c, i) => (
           <Clavija
-            key={c.nota}
+            key={c.numero}
             indice={i}
             lado={i < 3 ? 'izquierda' : 'derecha'}
             y={ALTURAS[i]}
@@ -57,7 +58,7 @@ export function Clavijero({ pulsaciones, activa, midiendo, afinada, fijada, alTo
           <line x1={148} x2={232} y1={334} y2={334} stroke="var(--costura)" strokeWidth={3} />
           <rect x={144} y={CEJUELA_Y - 4} width={92} height={9} rx={2} fill="var(--hueso)" />
 
-          {CUERDAS.map((c, i) => {
+          {cuerdas.map((c, i) => {
             const comun = {
               grosor: c.grosor * 0.75,
               color: resalte(i) ?? 'var(--polvo)',
@@ -67,7 +68,7 @@ export function Clavijero({ pulsaciones, activa, midiendo, afinada, fijada, alTo
             }
             const nudo: [number, number] = [ranuraX(i), CEJUELA_Y]
             return (
-              <g key={c.nota}>
+              <g key={c.numero}>
                 <CuerdaVibrante {...comun} desde={[posteX(i), ALTURAS[i]]} hasta={nudo} />
                 <CuerdaVibrante {...comun} desde={nudo} hasta={[ranuraX(i), FIN_MASTIL]} />
                 <circle
