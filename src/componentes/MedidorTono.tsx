@@ -32,18 +32,20 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
       <div className="flex items-center gap-4 text-sm text-polvo">
         <span>{t.afinador.grave}</span>
         <div className="relative h-10 grow" aria-hidden="true">
+          {/* La zona de «afinada»: hay que llevar el punto hasta ella. */}
           <div
-            className="absolute inset-y-1.5 -translate-x-1/2 rounded-full bg-afinado/25 transition-shadow duration-200"
+            className="absolute inset-y-1.5 transform-[translateX(-50%)] rounded-full bg-afinado transition-[opacity,box-shadow] duration-200"
             style={{
               left: '50%',
               width: `${MARGEN_AFINADO * 2 + 2}%`,
-              boxShadow: `0 0 ${afinada ? 22 : 10}px ${afinada ? VERDE : 'color-mix(in srgb, var(--afinado) 40%, transparent)'}`,
+              opacity: afinada ? 0.5 : 0.25,
+              boxShadow: `0 0 ${afinada ? 22 : 10}px ${VERDE}`,
             }}
           />
           {MARCAS.map((m) => (
             <span
               key={m}
-              className={`absolute top-1/2 w-0.5 -translate-1/2 rounded-full ${m === 0 ? 'h-7 bg-afinado' : m % 25 === 0 ? 'h-4 bg-polvo' : 'h-2 bg-costura'}`}
+              className={`absolute top-1/2 w-0.5 transform-[translate(-50%,-50%)] rounded-full ${m === 0 ? 'h-7 bg-afinado' : m % 25 === 0 ? 'h-4 bg-polvo' : 'h-2 bg-costura'}`}
               style={{ left: `${50 + m}%` }}
             />
           ))}
