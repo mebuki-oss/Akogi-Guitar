@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest'
 import type { Veredicto } from '../audio/escucha'
-import { CAMINO, CIFRAS, companeroDe, consejoDe, esPar, PAR_GRATIS, parDe } from '../datos/cambios'
-import { BPM_META, cambiosDe, hechosHoy, masDificil, notaSegun, planDe, porMinuto, POR_DIA, resumirEscucha } from './entrenador'
+import { ajustarA, cambioDe, CAMINO, CIFRAS, companeroDe, consejoDe, esCambio, esPar, PAR_GRATIS, parDe, PROGRESIONES } from '../datos/cambios'
+import {
+  BPM_MAXIMO, BPM_META, BPM_MINIMO, cambiosDe, compasesDe, hechosHoy, masDificil, notaSegun, planDe, porMinuto, POR_DIA, PULSOS, resumirEscucha,
+} from './entrenador'
 import { sumarDias, type Intento, type Nota } from './practiceStore'
 
 const HOY = '2026-03-10'
@@ -151,4 +153,49 @@ test('señala el acorde que más cuesta solo si hay diferencia', () => {
 test('cada acorde tiene con quién practicarse', () => {
   expect(companeroDe('Em')).toBe('Am')
   for (const cifra of CIFRAS) expect(esPar(parDe(cifra, companeroDe(cifra)))).toBe(true)
+})
+
+test('una progresión guarda su orden, y no puede repetir el mismo acorde dos veces seguidas', () => {
+  expect(cambioDe(['G', 'C'])).toBe('C-G')
+  expect(cambioDe(['G', 'D', 'Em', 'C'])).toBe('G-D-Em-C')
+  for (const valida of [...PROGRESIONES, 'C-G', 'G-C-D', 'C-G-C-F']) expect(esCambio(valida)).toBe(true)
+  // Tras el último vuelve el primero: «C-F-C» tendría dos Do seguidos.
+  for (const falsa of ['G-C', 'C-F-C', 'C-C-G', 'C-G-H', 'C-G-D-A-E', 'C', '', null]) expect(esCambio(falsa)).toBe(false)
+})
+
+test('al pedir más o menos acordes se conservan los que ya estaban', () => {
+  expect(ajustarA(['C', 'G'], 4)).toEqual(['C', 'G', 'Am', 'F'])
+  expect(ajustarA(['G', 'D', 'Em', 'C'], 2)).toEqual(['G', 'D'])
+  for (const cifra of CIFRAS) for (const n of [3, 4]) expect(esCambio(cambioDe(ajustarA([cifra, companeroDe(cifra)], n)))).toBe(true)
+})
+
+test('en una progresión todos los acordes suenan las mismas veces, en alrededor de un minuto', () => {
+  for (const cuantos of [2, 3, 4]) for (let bpm = BPM_MINIMO; bpm <= BPM_MAXIMO; bpm++) {
+    const compases = compasesDe(bpm, cuantos)
+    expect(compases % cuantos).toBe(0)
+    expect(Math.abs((compases * PULSOS * 60) / bpm - 60)).toBeLessThanOrEqual(15)
+  }
+})
+
+test('una progresión se practica, se repasa y se quita como cualquier cambio', () => {
+  const [progresion] = PROGRESIONES
+  const lista = [intento(-1, progresion, 60, 'bien')]
+  expect(uno(...lista)).toMatchObject({ par: progresion, bpm: 64 })
+  expect(planDe(lista, HOY)[0]).toBe(progresion)
+  expect(cambiosDe([...lista, intento(0, progresion, 64, 'fuera')])).toEqual([])
+  expect(consejoDe(progresion)).toEqual({ tipo: 'progresion' })
+})
+
+test('con la subida automática el tempo sube lo elegido, y solo si salió', () => {
+  const con = (salto: number, ...notas: Nota[]) => uno(...notas.map((nota) => ({ ...intento(0, 'C-G', 60, nota), salto }))).bpm
+  expect(con(2, 'bien')).toBe(62)
+  expect(con(5, 'bien', 'bien')).toBe(65) // sin el doble de dos seguidos
+  expect(con(5, 'regular')).toBe(60)
+  expect(con(5, 'mal')).toBe(54)
+})
+
+test('en una progresión también cuenta cada acorde y señala el que más cuesta', () => {
+  const oido = resumirEscucha(minuto([2, 6, 10]), 16, 4)!
+  expect(oido).toEqual({ bien: 13, total: 16, porAcorde: [4, 4, 1, 4] })
+  expect(masDificil(oido)).toBe(2)
 })
