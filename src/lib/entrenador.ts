@@ -33,8 +33,8 @@ export interface Cambio {
 
 export const limitarBpm = (bpm: number) => Math.min(BPM_MAXIMO, Math.max(BPM_MINIMO, Math.round(bpm)))
 export const porMinuto = (bpm: number) => Math.round(bpm / PULSOS)
-/** Compases de un ejercicio: alrededor de un minuto, y los mismos para cada acorde. */
-export const compasesDe = (bpm: number) => 2 * Math.round(bpm / PULSOS / 2)
+/** Compases de un ejercicio con `cuantos` acordes: alrededor de un minuto, y los mismos para cada uno. */
+export const compasesDe = (bpm: number, cuantos = 2) => cuantos * Math.round(bpm / PULSOS / cuantos)
 const fechaDe = (i: Intento) => claveFecha(new Date(i.momento))
 
 function seguir(previo: (Cambio & { repasos: number }) | undefined, intento: Intento) {
@@ -48,7 +48,7 @@ function seguir(previo: (Cambio & { repasos: number }) | undefined, intento: Int
     const yaHoy = previo?.intentos.some((i) => i.nota === 'bien' && i.bpm >= BPM_META && fechaDe(i) === fecha)
     if (!yaHoy || !repasos) repasos++
   }
-  const salto = nota === 'bien' ? SUBIR * (anterior?.nota === 'bien' ? 2 : 1) : nota === 'mal' ? -BAJAR : 0
+  const salto = nota === 'bien' ? (intento.salto ?? SUBIR * (anterior?.nota === 'bien' ? 2 : 1)) : nota === 'mal' ? -BAJAR : 0
   return {
     par,
     bpm: limitarBpm(bpm + salto),
@@ -100,24 +100,26 @@ export function planDe(intentos: Intento[], hoy: string): string[] {
 export const hechosHoy = (intentos: Intento[], hoy: string) =>
   new Set(intentos.filter((i) => i.nota !== 'fuera' && fechaDe(i) === hoy).map((i) => i.par))
 
-/** Lo que se oyó en un minuto: cuántos acordes salieron, en total y de cada uno de los dos. */
+/** Lo que se oyó en un minuto: cuántos acordes salieron, en total y de cada uno. */
 export interface Oido {
   bien: number
   total: number
-  porAcorde: [number, number]
+  porAcorde: number[]
 }
 
 /** Null si no se oyó lo suficiente como para opinar. `compases` puede tener huecos. */
-export function resumirEscucha(compases: Veredicto[], total: number): Oido | null {
+export function resumirEscucha(compases: Veredicto[], total: number, cuantos = 2): Oido | null {
   const juzgados = compases.filter(Boolean)
   if (juzgados.length < total - 2 || juzgados.filter((v) => v === 'nada').length > total * 0.6) return null
-  const de = (acorde: number) => compases.filter((v, n) => v === 'bien' && n % 2 === acorde).length
-  const porAcorde: Oido['porAcorde'] = [de(0), de(1)]
-  return { bien: porAcorde[0] + porAcorde[1], total, porAcorde }
+  const porAcorde = Array.from({ length: cuantos }, (_, acorde) => compases.filter((v, n) => v === 'bien' && n % cuantos === acorde).length)
+  return { bien: porAcorde.reduce((a, b) => a + b), total, porAcorde }
 }
 
 /** Una propuesta: el micrófono se equivoca a veces, así que decide quien toca. */
 export const notaSegun = ({ bien, total }: Oido): Exclude<Nota, 'fuera'> => (bien >= total * 0.8 ? 'bien' : bien >= total * 0.5 ? 'regular' : 'mal')
 
-/** Cuál de los dos sale menos, si la diferencia no puede ser casualidad. */
-export const masDificil = ({ porAcorde: [a, b] }: Oido) => (Math.abs(a - b) < 2 ? null : a < b ? 0 : 1)
+/** Cuál sale menos, si la diferencia no puede ser casualidad. */
+export function masDificil({ porAcorde }: Oido) {
+  const menos = Math.min(...porAcorde)
+  return Math.max(...porAcorde) - menos < 2 ? null : porAcorde.indexOf(menos)
+}
