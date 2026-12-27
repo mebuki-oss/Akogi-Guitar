@@ -4,6 +4,7 @@ import { Boton } from '../componentes/Boton'
 import { Interruptor } from '../componentes/practica/Interruptor'
 import { esDePrueba, esPrecioDePrueba, simularCompra, simularPrecio, useCompra } from '../lib/compras'
 import { avisosDisponibles, canalDe, cargarAvisos, contenido, crearCanales, estadoAndroid, mensajesAnimo, TIPOS, type Tipo } from '../lib/avisos'
+import { permitirInvitacion } from '../lib/invitacion'
 import { calcularRacha, claveFecha, minutosDelDia, type DatosPractica } from '../lib/practiceStore'
 import { contarPruebas, llenarMapa, practicarHoy, quitarPruebas, restarRacha, sumarRacha, ultimaDeRacha } from './pruebas'
 
@@ -57,6 +58,7 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
   const [aviso, setAviso] = useState('')
   const [informe, setInforme] = useState('')
   const [n, setN] = useState(0)
+  const [permitida, setPermitida] = useState(false)
   useCompra()
   const mensajes = mensajesAnimo()
   const mensaje = mensajes[n]
@@ -100,7 +102,7 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
       </div>
 
       <Interruptor
-        etiqueta="Akogi completo"
+        etiqueta="Akogi PRO"
         detalle="Lo desbloquea sin pagar, para probarlo. Apagado, se ve como sin comprar."
         activo={esDePrueba()}
         alCambiar={simularCompra}
@@ -111,6 +113,12 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
         activo={esPrecioDePrueba()}
         alCambiar={simularPrecio}
       />
+      <div className="flex flex-col gap-2">
+        <Boton className={CORTO} onClick={() => { permitirInvitacion(); setPermitida(true) }}>Permitir ya una invitación a PRO</Boton>
+        <p role="status" className="text-sm text-polvo">
+          {permitida ? 'Hecho. Afina las seis cuerdas, o cierra Akogi del todo y vuelve a abrirlo.' : 'Solo salen si hay precio y no está comprado: enciende el de ejemplo y apaga Akogi PRO.'}
+        </p>
+      </div>
 
       <div className="flex flex-col gap-2">
         <p>Mensajes de ánimo · <span className="tabular-nums">{n + 1} de {mensajes.length}</span></p>
