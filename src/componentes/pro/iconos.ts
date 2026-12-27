@@ -1,0 +1,6 @@
+/** Trazos de 24 × 24 de lo que trae Akogi PRO. */
+export const ICONOS_PRO = {
+  entrenador: 'M4 8H19M15 4L19 8L15 12M20 16H5M9 12L5 16L9 20',
+  canciones: 'M9 18V6L19 4V16M9 18a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M19 16a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0',
+  futuro: 'M12 3Q12.800 11.200 21 12Q12.800 12.800 12 21Q11.200 12.800 3 12Q11.200 11.200 12 3Z',
+}
