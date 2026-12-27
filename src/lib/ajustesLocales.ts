@@ -1,5 +1,9 @@
 /** Ajustes propios de este dispositivo: viven en localStorage y no se copian a la nube. */
 import { useSyncExternalStore } from 'react'
+import { esAfinacion, type IdAfinacion } from '../datos/afinaciones'
+
+/** Lo que sube solo el tempo tras un minuto limpio, en BPM; 0 si no sube. */
+export const SUBIDAS = [0, 2, 5] as const
 
 export interface AjustesLocales {
   /** Nombre principal de las notas: C D E o Do Re Mi. */
@@ -10,6 +14,11 @@ export interface AjustesLocales {
   vibracion: boolean
   /** El entrenador de cambios oye la guitarra con el micrófono. */
   escuchar: boolean
+  /** Los diagramas se dibujan para zurdos. */
+  leftHanded: boolean
+  /** Afinación del afinador; los acordes son siempre de la estándar. */
+  selectedTuning: IdAfinacion
+  speedTrainerStep: (typeof SUBIDAS)[number]
   /** Interruptor general: apagado, no llega ninguna notificación. */
   avisos: boolean
   recordatorio: boolean
@@ -34,6 +43,9 @@ const INICIAL: AjustesLocales = {
   pantallaEncendida: false,
   vibracion: false,
   escuchar: true,
+  leftHanded: false,
+  selectedTuning: 'standard',
+  speedTrainerStep: 0,
   avisos: false,
   recordatorio: true,
   horaRecordatorio: '19:00',
@@ -57,6 +69,9 @@ function leer(): AjustesLocales {
       pantallaEncendida: d.pantallaEncendida === true,
       vibracion: d.vibracion === true,
       escuchar: d.escuchar !== false,
+      leftHanded: d.leftHanded === true,
+      selectedTuning: esAfinacion(d.selectedTuning) ? d.selectedTuning : INICIAL.selectedTuning,
+      speedTrainerStep: SUBIDAS.find((n) => n === d.speedTrainerStep) ?? INICIAL.speedTrainerStep,
       // Antes solo había recordatorio: quien lo tenía encendido conserva los avisos.
       avisos: (d.avisos ?? d.recordatorio) === true,
       recordatorio: d.avisos === undefined || d.recordatorio === true,
