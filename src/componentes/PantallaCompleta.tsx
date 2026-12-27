@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
-import { useId, useLayoutEffect, type ReactNode, type RefObject } from 'react'
+import { useId, type ReactNode, type RefObject } from 'react'
+import { useModal } from '../hooks/useModal'
 import { useTranslation } from '../i18n'
 
 interface Props {
@@ -22,12 +23,7 @@ export function PantallaCompleta({ dialogo, titulo, cierra, alVolver, seguida = 
   const { t } = useTranslation()
   const id = useId()
 
-  // showModal atrapa el foco, y close lo devuelve al botón de origen.
-  useLayoutEffect(() => {
-    const d = dialogo.current!
-    d.showModal()
-    return () => d.close()
-  }, [dialogo])
+  useModal(dialogo)
 
   return (
     <motion.dialog
