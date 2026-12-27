@@ -17,7 +17,7 @@ export function Interruptor({ etiqueta, detalle, activo, alCambiar }: Props) {
         aria-hidden="true"
         className={`flex h-7 w-12 shrink-0 rounded-full p-1 outline-offset-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-foco ${activo ? 'bg-laton' : 'bg-costura'}`}
       >
-        <span className={`size-5 rounded-full bg-hueso transition-transform ${activo ? 'translate-x-5' : ''}`} />
+        <span className={`size-5 rounded-full bg-hueso transition-transform ${activo ? 'transform-[translateX(1.25rem)]' : ''}`} />
       </span>
     </label>
   )
