@@ -24,7 +24,7 @@ export function Compases({ cifras, compases, total, actual }: {
                   key={n}
                   className={`grow rounded-full transition-[height,background-color] duration-150 ${
                     veredicto === 'bien' ? 'h-4 bg-afinado'
-                    : veredicto ? 'h-4 border-2 border-polvo/60'
+                    : veredicto ? 'h-4 border-2 border-polvo opacity-60'
                     : n === actual ? 'h-4 bg-laton'
                     : 'h-1 bg-costura'}`}
                 />
