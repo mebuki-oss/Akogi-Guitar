@@ -2,16 +2,16 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 const Archivos = registerPlugin<{
+  preparar(o: { contenido: string }): Promise<void>
   elegir(o: { nombre: string; tipo: string }): Promise<{ elegido: boolean }>
-  escribir(o: { contenido: string }): Promise<void>
 }>('Archivos')
 
 /** Devuelve si se guardó. En la web siempre false: del aviso se encarga el navegador. */
 export async function guardarArchivo(nombre: string, contenido: string, tipo: string): Promise<boolean> {
   if (Capacitor.getPlatform() === 'android') {
-    if (!(await Archivos.elegir({ nombre, tipo })).elegido) return false
-    await Archivos.escribir({ contenido })
-    return true
+    // El contenido va antes: mientras se elige, Android puede cerrar esta página, y quedaría un archivo vacío.
+    await Archivos.preparar({ contenido })
+    return (await Archivos.elegir({ nombre, tipo })).elegido
   }
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }))
   const enlace = document.createElement('a')
