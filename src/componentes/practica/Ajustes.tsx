@@ -28,7 +28,7 @@ const Seccion = ({ titulo, children }: { titulo: string; children: ReactNode }) 
 
 export function Ajustes({ datos }: { datos: DatosPractica }) {
   const { t, idioma, preferencia } = useTranslation()
-  const { notacion, a4, pantallaEncendida, vibracion } = useAjustesLocales()
+  const { notacion, a4, pantallaEncendida, vibracion, leftHanded } = useAjustesLocales()
   const [borrador, setBorrador] = useState<string | null>(null) // null: no se está escribiendo
   const relleno = { '--relleno': `${((a4 - A4_MIN) / (A4_MAX - A4_MIN)) * 100}%` } as CSSProperties
 
@@ -86,6 +86,12 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
           detalle={t.ajustes.registroDetalle}
           activo={datos.registroAutomatico}
           alCambiar={cambiarRegistroAutomatico}
+        />
+        <Interruptor
+          etiqueta={t.ajustes.zurdo}
+          detalle={t.ajustes.zurdoDetalle}
+          activo={leftHanded}
+          alCambiar={(v) => cambiarAjuste({ leftHanded: v })}
         />
         {pantallaDisponible && (
           <Interruptor
