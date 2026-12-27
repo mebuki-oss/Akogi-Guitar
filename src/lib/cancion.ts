@@ -1,4 +1,5 @@
 /** Lee canciones en ChordPro, con los acordes sobre la letra o copiadas de Ultimate Guitar, y las vuelve a escribir. */
+import { BPM_MAX, BPM_MIN } from '../datos/compases'
 import { leerTono, mover, moverTono, nombreTono, partir, tonoDe, type Partes, type Tono } from './acordeTexto'
 
 /** Un trozo de letra y lo que lleva encima: un acorde o una anotación como «x2». */
@@ -16,10 +17,17 @@ export interface Cancion {
   /** Como venía escrito; vacío si no lo decía. */
   tono: string
   cejilla: number
+  /** 0 si no lo dice. */
+  bpm: number
+  /** «3/4», o vacío si no lo dice. */
+  compas: string
+  /** D abajo, U arriba, x apagado, - silencio. Los espacios separan los grupos. */
+  rasgueo: string
   lineas: Linea[]
 }
 
 export const CEJILLA_MAX = 11
+export const RASGUEO_MAX = 32
 const LARGA = /[^\n]{600}/g
 
 /* ---------- Columnas: un carácter japonés ocupa dos ---------- */
@@ -85,6 +93,7 @@ const claseDe = (texto: string) =>
 const CORTAS: Record<string, string> = {
   t: 'title', st: 'subtitle', c: 'comment', ci: 'comment', cb: 'comment', comment_italic: 'comment', comment_box: 'comment', highlight: 'comment',
   soc: 'start_of_chorus', eoc: 'end_of_chorus', sov: 'start_of_verse', eov: 'end_of_verse', sob: 'start_of_bridge', eob: 'end_of_bridge',
+  bpm: 'tempo', strumming: 'strum',
   sot: 'start_of_tab', eot: 'end_of_tab', sog: 'start_of_grid', eog: 'end_of_grid',
 }
 /** Se copian tal cual, sin buscar acordes. */
@@ -93,12 +102,28 @@ const CRUDAS = /^(?:tab|grid|abc|ly|svg|textblock)$/
 const DATOS: Record<string, string> = {
   title: 'title', song: 'title', titulo: 'title', cancion: 'title', artist: 'artist', artista: 'artist', band: 'artist',
   key: 'key', tono: 'key', tom: 'key', tonalidad: 'key', capo: 'capo', cejilla: 'capo', cejuela: 'capo',
+  tempo: 'tempo', bpm: 'tempo', time: 'time', 'time signature': 'time', compas: 'time', compasso: 'time',
+  strum: 'strum', strumming: 'strum', 'strumming pattern': 'strum', rhythm: 'strum', rasgueo: 'strum', ritmo: 'strum', batida: 'strum',
 }
 const sinAcentos = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const leerCejilla = (valor: string) => {
   const n = Number(/\d+/.exec(valor)?.[0] ?? 0)
   return n <= CEJILLA_MAX ? n : 0
 }
+
+/** «120», «120 bpm» o «♩ = 120». Cero si no es un tempo que el metrónomo pueda dar. */
+function leerTempo(valor: string) {
+  const n = Math.round(Number(/=\s*(\d+(?:\.\d+)?)/.exec(valor)?.[1] ?? /\d+(?:\.\d+)?/.exec(valor)?.[0] ?? 0))
+  return n >= BPM_MIN && n <= BPM_MAX ? n : 0
+}
+const leerCompas = (valor: string) => /^\s*(\d{1,2}\s*\/\s*\d{1,2})\s*$/.exec(valor)?.[1].replace(/\s/g, '') ?? ''
+/** Vacío si no es un patrón. */
+function leerRasgueo(valor: string) {
+  const patron = valor.replace(/↓/g, 'D').replace(/↑/g, 'U').toUpperCase().replace(/X/g, 'x').replace(/\s+/g, ' ').trim()
+  return patron.length <= RASGUEO_MAX && /^[DUx -]*[DU][DUx -]*$/.test(patron) ? patron : ''
+}
+/** «D DU UDU» en un comentario. Sin una U podrían ser acordes. */
+const pareceRasgueo = (texto: string) => /^[DUxX↓↑\s-]*[U↑][DUxX↓↑\s-]*$/.test(texto) && (texto.match(/[DUxX↓↑]/g) ?? []).length > 2
 
 /** Une una línea de acordes con la letra de debajo, por columnas. */
 function unir(acordes: string, letra: string): Trozo[] {
@@ -119,7 +144,7 @@ function deCorchetes(linea: string): Trozo[] {
 }
 
 export function leerCancion(texto: string): Cancion {
-  const cancion: Cancion = { titulo: '', artista: '', tono: '', cejilla: 0, lineas: [] }
+  const cancion: Cancion = { titulo: '', artista: '', tono: '', cejilla: 0, bpm: 0, compas: '', rasgueo: '', lineas: [] }
   // Ultimate Guitar marca con [ch] y [tab] los acordes y los bloques al copiar. Una línea desmesurada se corta, para no tardar en leerla.
   const lineas = texto.replace(/\r\n?/g, '\n').replace(/\[\/?(?:ch|tab)\]/gi, '').replace(LARGA, '$&\n').split('\n').map((l) => sinTabuladores(l).trimEnd())
   const conDirectivas = lineas.some((l) => DIRECTIVA.test(l))
@@ -127,11 +152,17 @@ export function leerCancion(texto: string): Cancion {
   const poner = (l: Linea) => void cancion.lineas.push(l)
   let cruda = false
   let subtitulo = ''
+  /** Devuelve si se entendió. */
   const anotar = (dato: string, valor: string) => {
     if (dato === 'title') cancion.titulo ||= valor
     else if (dato === 'artist') cancion.artista ||= valor
-    else if (dato === 'key') cancion.tono = leerTono(valor) ? limpiar(valor.trim()) : cancion.tono
+    else if (dato === 'key' && leerTono(valor)) cancion.tono = limpiar(valor.trim())
     else if (dato === 'capo') cancion.cejilla = leerCejilla(valor)
+    else if (/^(?:time|tempo|strum)$/.test(dato) && leerCompas(valor)) cancion.compas ||= leerCompas(valor) // en portugués, «Tempo: 4/4»
+    else if (dato === 'tempo' && leerTempo(valor)) cancion.bpm ||= leerTempo(valor)
+    else if (dato === 'strum' && leerRasgueo(valor)) cancion.rasgueo ||= leerRasgueo(valor)
+    else return false
+    return true
   }
 
   for (let i = 0; i < lineas.length; i++) {
@@ -151,7 +182,8 @@ export function leerCancion(texto: string): Cancion {
         cruda = CRUDAS.test(bloque[2])
         if (!cruda || etiqueta) poner({ tipo: 'seccion', clase: cruda ? 'part' : bloque[2], texto: etiqueta })
       } else if (nombre === 'chorus') poner({ tipo: 'seccion', clase: 'chorus', texto: valor })
-      else if (nombre === 'comment') valor && poner({ tipo: 'comentario', texto: valor })
+      else if (!cancion.rasgueo && (nombre === 'strum' || (nombre === 'comment' && pareceRasgueo(valor))) && anotar('strum', valor)) continue
+      else if (nombre === 'comment' || nombre === 'strum') valor && poner({ tipo: 'comentario', texto: valor })
       else if (nombre === 'subtitle') subtitulo ||= valor
       else anotar(nombre, valor)
       continue
@@ -200,15 +232,12 @@ export function leerCancion(texto: string): Cancion {
 
     // Antes de la música suelen venir los datos: «Key: Am», «Capo 2» o «Canción Chords by Grupo».
     if (!cancion.lineas.some((l) => l.tipo === 'letra' || l.tipo === 'seccion')) {
-      const [, clave, valor] = /^\s*([\p{L} ]{2,16}?)\s*:\s*(\S.*)$/u.exec(linea) ?? []
+      const [, clave, valor] = /^\s*([\p{L} ]{2,20}?)\s*:\s*(\S.*)$/u.exec(linea) ?? []
       const dato = clave && DATOS[sinAcentos(clave)]
       const suelta = /^\s*(?:capo|cejilla|cejuela)\D{0,16}(\d+)/i.exec(linea)
       const autor = /^(.+?)\s+(?:(?:guitar|ukulele|bass)\s+)?(?:chords|tabs?|acordes|cifra)\s+(?:by|de|por)\s+(.+)$/i.exec(linea.trim())
-      if (dato || suelta) {
-        if (dato) anotar(dato, valor)
-        else anotar('capo', suelta![1])
-        continue
-      }
+      if (dato ? anotar(dato, valor) : suelta && anotar('capo', suelta[1])) continue
+      if (/^\s*(?:tempo\s+)?\d{2,3}\s*bpm\s*$/i.test(linea) && anotar('tempo', linea)) continue
       if (autor) {
         cancion.titulo ||= autor[1]
         cancion.artista ||= autor[2].trim()
@@ -230,10 +259,39 @@ export function leerCancion(texto: string): Cancion {
 
 /* ---------- Acordes y tono ---------- */
 
-const todosLosAcordes = ({ lineas }: Cancion) =>
+/** Todos, con sus repeticiones. */
+export const todosLosAcordes = ({ lineas }: Cancion) =>
   lineas.flatMap((l) => (l.tipo === 'letra' ? l.trozos.map((t) => t.acorde).filter((a) => partir(a)) : []))
 /** Los distintos, en el orden en que aparecen. */
 export const acordesDe = (c: Cancion) => [...new Set(todosLosAcordes(c))]
+
+export interface Parte {
+  /** Vacía si los acordes no están en ninguna sección. */
+  clase: string
+  texto: string
+  acordes: string[]
+}
+/** «C G Am F C G Am F» es dos veces lo mismo. */
+function vuelta(acordes: string[]) {
+  for (let n = 1; n <= acordes.length / 2; n++) if (acordes.every((a, i) => a === acordes[i % n])) return acordes.slice(0, n)
+  return acordes
+}
+/** La progresión de cada sección, sin repetir las que se tocan igual. */
+export function partesDe({ lineas }: Cancion): Parte[] {
+  const partes: Parte[] = [{ clase: '', texto: '', acordes: [] }]
+  for (const l of lineas) {
+    if (l.tipo === 'seccion') partes.push({ clase: l.clase, texto: l.texto, acordes: [] })
+    else if (l.tipo === 'letra') partes.at(-1)!.acordes.push(...l.trozos.map((t) => t.acorde).filter((a) => partir(a)))
+  }
+  const vistas = new Set<string>()
+  return partes.flatMap((p) => {
+    const acordes = vuelta(p.acordes)
+    const clave = `${p.clase === 'part' ? p.texto.toLowerCase() : p.clase}|${acordes.join(' ')}`
+    if (!acordes.length || vistas.has(clave)) return []
+    vistas.add(clave)
+    return { ...p, acordes }
+  })
+}
 
 /** Tono de los acordes escritos: el que se toca, sin contar la cejilla. */
 export function tonoEscrito(c: Cancion): Tono | null {
@@ -265,8 +323,11 @@ export function transportarCancion(c: Cancion, semitonos: number): Cancion {
 
 /* ---------- Escribir ---------- */
 
-export function aChordPro({ titulo, artista, tono, cejilla, lineas }: Cancion) {
-  const salida = [titulo && `{title: ${titulo}}`, artista && `{artist: ${artista}}`, tono && `{key: ${tono}}`, cejilla && `{capo: ${cejilla}}`].filter(Boolean)
+export function aChordPro({ titulo, artista, tono, cejilla, bpm, compas, rasgueo, lineas }: Cancion) {
+  const salida = [
+    titulo && `{title: ${titulo}}`, artista && `{artist: ${artista}}`, tono && `{key: ${tono}}`, cejilla && `{capo: ${cejilla}}`,
+    bpm && `{tempo: ${bpm}}`, compas && `{time: ${compas}}`, rasgueo && `{strum: ${rasgueo}}`,
+  ].filter(Boolean)
   if (salida.length) salida.push('')
   let abierta = ''
   const cerrar = () => {
@@ -294,8 +355,11 @@ export function aChordPro({ titulo, artista, tono, cejilla, lineas }: Cancion) {
 }
 
 /** Texto normal, con los acordes encima de la letra. */
-export function aTexto({ titulo, artista, tono, cejilla, lineas }: Cancion) {
-  const salida = [titulo && `Title: ${titulo}`, artista && `Artist: ${artista}`, tono && `Key: ${tono}`, cejilla && `Capo: ${cejilla}`].filter(Boolean)
+export function aTexto({ titulo, artista, tono, cejilla, bpm, compas, rasgueo, lineas }: Cancion) {
+  const salida = [
+    titulo && `Title: ${titulo}`, artista && `Artist: ${artista}`, tono && `Key: ${tono}`, cejilla && `Capo: ${cejilla}`,
+    bpm && `Tempo: ${bpm} BPM`, compas && `Time: ${compas}`, rasgueo && `Strumming: ${rasgueo}`,
+  ].filter(Boolean)
   if (salida.length) salida.push('')
   for (const l of lineas) {
     if (l.tipo === 'vacia') salida.push('')
