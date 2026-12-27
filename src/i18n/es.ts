@@ -520,20 +520,51 @@ export const es = {
     paso: (n: number, total: number) => `Paso ${n} de ${total}: `,
     repetir: 'Ver tutorial de bienvenida',
     sinCuenta: 'Continuar sin cuenta (solo local)',
-    googleDetalle: 'Google es opcional: guarda en tu cuenta tus sesiones, racha y rutina, además de tu nombre, meta, tema y registro automático.',
-    pasos: [
-      { titulo: 'Te damos la bienvenida a Akogi', texto: 'Tu compañero para tocar la guitarra: metrónomo, afinador, acordes y práctica diaria en un solo lugar.' },
-      { titulo: 'Ritmo y afinación', texto: 'Elige los BPM y sigue el pulso con la vista. Afina cuerda por cuerda: en Auto, Akogi reconoce la que tocas; en Manual, fijas tú la nota.' },
-      { titulo: 'Acordes a todo color', texto: 'Busca un acorde y mira dónde va cada dedo. Cada color es un dedo, y puedes escuchar cómo suena.' },
-      { titulo: 'Tu rutina diaria', texto: 'Crea tareas con «+ Añadir» y márcalas al terminar. También puedes registrar cualquier sesión de práctica.' },
-      { titulo: 'Tu privacidad, primero', texto: 'Puedes usar Akogi sin cuenta. Tu práctica se queda en este dispositivo, salvo que la guardes con Google.' },
-      { titulo: 'Tu progreso es tuyo', texto: 'En Perfil verás tu racha y tu mapa de práctica. Todo se guarda en este dispositivo. En Ajustes puedes elegir entre 5 temas y 4 idiomas.' },
-    ],
-    privacidad: [
-      { titulo: 'En tu dispositivo', texto: 'Tus sesiones, tu rutina y tus ajustes se guardan aquí. Puedes borrarlos cuando quieras.' },
-      { titulo: 'Micrófono', texto: 'Akogi solo escucha en el afinador y en el entrenador, mientras los usas. No graba ni envía el sonido.' },
-      { titulo: 'Google, solo si quieres', texto: 'Si inicias sesión, guardamos los datos básicos de tu cuenta, como tu correo, tus preferencias, tus sesiones y tu rutina.' },
-    ],
+    empezar: 'Empezar a tocar',
+    inicio: { titulo: 'Te damos la bienvenida a Akogi', texto: 'Todo para practicar guitarra, en un solo lugar.' },
+    afinar: {
+      titulo: 'Afina y sigue el ritmo',
+      puntos: [
+        { titulo: 'Afinador que te escucha', texto: 'En Auto reconoce la cuerda que tocas. En Manual, tú fijas la nota.' },
+        { titulo: 'Tres afinaciones', texto: 'Estándar, Drop D y E♭ estándar.' },
+        { titulo: 'Metrónomo', texto: 'Elige los BPM y sigue el pulso con la vista.' },
+      ],
+    },
+    /** El tercer punto lleva el interruptor del modo zurdo. */
+    acordes: {
+      titulo: 'Acordes a todo color',
+      puntos: [
+        { titulo: 'Cada color es un dedo', texto: 'Busca un acorde y mira dónde va cada uno.' },
+        { titulo: 'Escucha cómo suena', texto: 'Rasguéalo en la pantalla y compáralo con tu guitarra.' },
+        { titulo: 'Modo zurdo', texto: 'Actívalo y mira cómo el diagrama cambia de lado.' },
+      ],
+    },
+    rutina: {
+      titulo: 'Un poco cada día',
+      puntos: [
+        { titulo: 'Tu rutina', texto: 'Crea tareas y márcalas al terminar.' },
+        { titulo: 'Racha y mapa de práctica', texto: 'En Perfil ves qué días has tocado.' },
+        { titulo: 'A tu gusto', texto: 'Elige entre 5 temas de color y 4 idiomas en Ajustes.' },
+      ],
+    },
+    /** El título y el lema son los de t.pro. */
+    pro: {
+      puntos: [
+        { titulo: 'Entrenador completo', texto: '36 acordes y progresiones de 3 o 4.' },
+        { titulo: 'Tempo que sube solo', texto: '+2 o +5 BPM tras cada minuto limpio.' },
+        { titulo: 'Canciones sin límite', texto: 'Con cambio de tono, cejilla y letra que avanza sola.' },
+      ],
+      gratis: (cambio: string, canciones: number) => `Prueba gratis el cambio ${cambio} y ${canciones} canciones desde el botón PRO.`,
+      tuyo: 'Ya lo tienes',
+    },
+    privacidad: {
+      titulo: 'Tu privacidad, primero',
+      puntos: [
+        { titulo: 'En tu dispositivo', texto: 'Tu práctica y tus ajustes se guardan aquí. Puedes borrarlos cuando quieras.' },
+        { titulo: 'Micrófono', texto: 'Solo escucha en el afinador y el entrenador, mientras los usas. No graba ni envía el sonido.' },
+        { titulo: 'Google, solo si quieres', texto: 'Guarda en la nube tu práctica, rutina y preferencias, con el nombre, correo y foto de tu cuenta.' },
+      ],
+    },
   },
 
   respaldo: {
