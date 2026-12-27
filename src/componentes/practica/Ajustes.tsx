@@ -13,6 +13,7 @@ import { EliminarCuenta } from './EliminarCuenta'
 import { CAMPO } from './estilos'
 import { Interruptor } from './Interruptor'
 import { Notificaciones } from './Notificaciones'
+import { Reportar } from './Reporte'
 
 const PanelDev = __PANEL__ ? lazy(() => import('../../dev/PanelDev')) : null
 
@@ -150,6 +151,11 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
       <Seccion titulo={t.ajustes.datos}>
         <DatosLocales />
         <EliminarCuenta />
+      </Seccion>
+
+      <Seccion titulo={t.ajustes.ayuda}>
+        <p className="text-pretty text-polvo">{t.ajustes.privacidad}</p>
+        <Reportar />
       </Seccion>
 
       {PanelDev && (
