@@ -514,20 +514,49 @@ export const pt: Textos = {
     paso: (n, total) => `Passo ${n} de ${total}: `,
     repetir: 'Ver tutorial de boas-vindas',
     sinCuenta: 'Continuar sem conta (somente local)',
-    googleDetalle: 'O Google é opcional: salva na sua conta suas sessões, sequência e rotina, além do seu nome, meta, tema e registro automático.',
-    pasos: [
-      { titulo: 'Boas-vindas ao Akogi', texto: 'Seu companheiro para tocar violão e guitarra: metrônomo, afinador, acordes e prática diária em um só lugar.' },
-      { titulo: 'Ritmo e afinação', texto: 'Escolha o BPM e acompanhe o pulso na tela. Afine corda por corda: no Auto, o Akogi reconhece a que você toca; no Manual, você fixa a nota.' },
-      { titulo: 'Acordes em cores', texto: 'Escolha um acorde e veja onde vai cada dedo. Cada cor é um dedo, e você pode ouvir como soa.' },
-      { titulo: 'Sua rotina diária', texto: 'Crie tarefas com “+ Adicionar” e marque-as ao terminar. Você também pode registrar qualquer sessão de prática.' },
-      { titulo: 'Sua privacidade em primeiro lugar', texto: 'Você pode usar o Akogi sem conta. Sua prática fica neste dispositivo, a menos que você a salve com o Google.' },
-      { titulo: 'Seu progresso é seu', texto: 'No Perfil você vê sua sequência e seu mapa de prática. Tudo fica salvo neste dispositivo. Nas Configurações, escolha entre 5 temas e 4 idiomas.' },
-    ],
-    privacidad: [
-      { titulo: 'No seu dispositivo', texto: 'Suas sessões, sua rotina e suas configurações ficam salvas aqui. Você pode apagá-las quando quiser.' },
-      { titulo: 'Microfone', texto: 'O Akogi só escuta no afinador e no treino, enquanto você os usa. Não grava nem envia o som.' },
-      { titulo: 'Google, só se você quiser', texto: 'Se você entrar, guardamos os dados básicos da sua conta, como seu e-mail, suas preferências, suas sessões e sua rotina.' },
-    ],
+    empezar: 'Começar a tocar',
+    inicio: { titulo: 'Boas-vindas ao Akogi', texto: 'Tudo para praticar violão e guitarra, em um só lugar.' },
+    afinar: {
+      titulo: 'Afine e siga o ritmo',
+      puntos: [
+        { titulo: 'Um afinador que escuta', texto: 'No Auto, ele reconhece a corda que você toca. No Manual, você fixa a nota.' },
+        { titulo: 'Três afinações', texto: 'Padrão, Drop D e E♭ padrão.' },
+        { titulo: 'Metrônomo', texto: 'Escolha o BPM e acompanhe o pulso na tela.' },
+      ],
+    },
+    acordes: {
+      titulo: 'Acordes em cores',
+      puntos: [
+        { titulo: 'Cada cor é um dedo', texto: 'Escolha um acorde e veja onde vai cada um.' },
+        { titulo: 'Ouça como soa', texto: 'Toque o acorde na tela e compare com o seu instrumento.' },
+        { titulo: 'Modo canhoto', texto: 'Ative e veja o diagrama trocar de lado.' },
+      ],
+    },
+    rutina: {
+      titulo: 'Um pouco todo dia',
+      puntos: [
+        { titulo: 'Sua rotina', texto: 'Crie tarefas e marque-as ao terminar.' },
+        { titulo: 'Sequência e mapa de prática', texto: 'No Perfil você vê os dias em que tocou.' },
+        { titulo: 'Do seu jeito', texto: 'Escolha entre 5 temas de cor e 4 idiomas nas Configurações.' },
+      ],
+    },
+    pro: {
+      puntos: [
+        { titulo: 'Treino completo', texto: '36 acordes e progressões de 3 ou 4.' },
+        { titulo: 'Andamento que sobe sozinho', texto: '+2 ou +5 BPM depois de cada minuto limpo.' },
+        { titulo: 'Músicas sem limite', texto: 'Com mudança de tom, capotraste e letra que avança sozinha.' },
+      ],
+      gratis: (cambio, canciones) => `Experimente grátis a troca ${cambio} e ${canciones} músicas pelo botão PRO.`,
+      tuyo: 'Você já tem',
+    },
+    privacidad: {
+      titulo: 'Sua privacidade em primeiro lugar',
+      puntos: [
+        { titulo: 'No seu dispositivo', texto: 'Sua prática e suas configurações ficam salvas aqui. Apague quando quiser.' },
+        { titulo: 'Microfone', texto: 'Só escuta no afinador e no treino, enquanto você os usa. Não grava nem envia o som.' },
+        { titulo: 'Google, só se você quiser', texto: 'Salva na nuvem sua prática, rotina e preferências, com o nome, e-mail e foto da sua conta.' },
+      ],
+    },
   },
 
   respaldo: {
