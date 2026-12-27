@@ -113,3 +113,25 @@ test('al salir de la pantalla deja de sonar', async () => {
   expect(sonido.pararPulso).toHaveBeenCalled()
   expect(soltar).toHaveBeenCalledOnce()
 })
+
+test('una progresión pasa por sus cuatro acordes y vuelve al primero', async () => {
+  const { actual } = montarHook(() => useEjercicio({ bpm: 60, cuantos: 4, alAcabar, alFallar }))
+  await act(() => actual().empezar())
+  pulsar(4)
+  const vistos: unknown[] = []
+  for (let i = 0; i < 6; i++) {
+    pulsar(4)
+    vistos.push((actual().estado as { acorde: number }).acorde)
+  }
+  expect(vistos).toEqual([0, 1, 2, 3, 0, 1])
+})
+
+test('puede empezar ya con un tempo nuevo', async () => {
+  const { actual } = montar(60)
+  await act(() => actual().empezar(120))
+  expect(sonido.fijarBpm).toHaveBeenCalledWith(120)
+  pulsar(4 + 30 * 4)
+  expect(alAcabar).not.toHaveBeenCalled()
+  pulsar(1)
+  expect(alAcabar).toHaveBeenCalledOnce()
+})
