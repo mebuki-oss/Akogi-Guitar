@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { aChordPro, acordesDe, aTexto, leerCancion, palabras, tonoReal, transportarCancion, type Linea } from './cancion'
+import { aChordPro, acordesDe, aTexto, leerCancion, palabras, partesDe, tonoReal, transportarCancion, type Linea } from './cancion'
 
 const letra = (...trozos: [string, string][]): Linea => ({ tipo: 'letra', trozos: trozos.map(([acorde, letra]) => ({ acorde, letra })) })
 
@@ -161,4 +161,53 @@ test('las palabras no se parten aunque lleven un acorde dentro, y entre caracter
   expect(partir('[G]Hola can[C]tar [D]')).toEqual([['G|Hola '], ['|can', 'C|tar '], ['D|']])
   expect(partir('[G]さくら')).toEqual([['G|さ', '|く'], ['|ら']])
   expect(partir('[Fmaj7]a la vida va')).toEqual([['Fmaj7|a ', '|la ', '|vida '], ['|va']]) // el acorde no se queda solo al final de la línea
+})
+
+describe('ritmo', () => {
+  const ritmo = (texto: string) => {
+    const { bpm, compas, rasgueo } = leerCancion(texto)
+    return [bpm, compas, rasgueo]
+  }
+  test('lee el tempo, el compás y el rasgueo de ChordPro', () => {
+    expect(ritmo('{tempo: 120}\n{time: 3/4}\n{strum: D DU UDU}\n[C]a')).toEqual([120, '3/4', 'D DU UDU'])
+    expect(ritmo('{bpm: 92.6}\n{meta: time 6/8}\n{comment: ↓ ↓↑ x-}\n[C]a')).toEqual([93, '6/8', 'D DU x-'])
+  })
+  test('los lee de un texto pegado', () => {
+    expect(ritmo('BPM: 120\nTime signature: 2/4\nStrumming pattern: d du xdu\n\n[Verse]\nC G')).toEqual([120, '2/4', 'D DU xDU'])
+    expect(ritmo('Tempo: 88 bpm\nCompás: 3/4\nRasgueo: D-DU\n\nC G')).toEqual([88, '3/4', 'D-DU'])
+    expect(ritmo('Tempo: 4/4\n104 BPM\n\nC G')).toEqual([104, '4/4', ''])
+  })
+  test('lo que no se entiende no se inventa: queda a la vista o sin poner', () => {
+    expect(ritmo('{tempo: Allegro}\n{time: libre}\n[C]a')).toEqual([0, '', ''])
+    expect(ritmo('{tempo: 900}\n[C]a')).toEqual([0, '', ''])
+    expect(leerCancion('Ritmo: Balada\n\nC G').lineas[0]).toEqual({ tipo: 'comentario', texto: 'Ritmo: Balada' })
+  })
+  test('un comentario normal, unos acordes o un segundo patrón siguen siendo comentarios', () => {
+    const c = leerCancion('{c: D D G D}\n{c: Suave}\n{c: D DU UDU}\n[C]a\n{c: DU DU}\n{strum: DDD}')
+    expect(c.rasgueo).toBe('D DU UDU')
+    expect(c.lineas.flatMap((l) => (l.tipo === 'comentario' ? l.texto : []))).toEqual(['D D G D', 'Suave', 'DU DU', 'DDD'])
+  })
+  test('al exportar y volver a leer no se pierde nada, en los dos formatos', () => {
+    const c = leerCancion('{title: T}\n{artist: A}\n{key: G}\n{capo: 2}\n{tempo: 76}\n{time: 12/8}\n{strum: D DU x-U}\n[G]Hola [D]a')
+    expect(aChordPro(c)).toBe('{title: T}\n{artist: A}\n{key: G}\n{capo: 2}\n{tempo: 76}\n{time: 12/8}\n{strum: D DU x-U}\n\n[G]Hola [D]a\n')
+    const datos = { titulo: 'T', artista: 'A', tono: 'G', cejilla: 2, bpm: 76, compas: '12/8', rasgueo: 'D DU x-U' }
+    expect(leerCancion(aChordPro(c))).toMatchObject(datos)
+    expect(leerCancion(aTexto(c))).toMatchObject(datos)
+  })
+})
+
+describe('partes', () => {
+  const partes = (texto: string) => partesDe(leerCancion(texto)).map((p) => `${p.texto || p.clase}: ${p.acordes.join(' ')}`)
+  test('da la progresión de cada sección una sola vez', () => {
+    expect(partes('[Intro]\nC G x2\n\n[Verse 1]\nC G Am F\nuno\nC G Am F\ndos\n\n[Chorus]\nF G\n\n[Verse 2]\nC G Am F\ntres\n\n[Chorus]\nF G\n\n[Outro]\nC G')).toEqual([
+      'Intro: C G', 'Verse 1: C G Am F', 'Chorus: F G', 'Outro: C G',
+    ])
+  })
+  test('una estrofa distinta se queda, y una sección sin acordes no aparece', () => {
+    expect(partes('{sov}\n[C]a [G]b\n{eov}\n{sov}\n[Am]a [G]b\n{eov}\n{chorus}\n{soc}\nsin acordes\n{eoc}')).toEqual(['verse: C G', 'verse: Am G'])
+  })
+  test('una canción sin secciones es una sola parte', () => {
+    expect(partesDe(leerCancion('C G Am\nHola'))).toEqual([{ clase: '', texto: '', acordes: ['C', 'G', 'Am'] }])
+    expect(partesDe(leerCancion('solo letra'))).toEqual([])
+  })
 })
