@@ -42,7 +42,7 @@ export function Plan({ plan, hechos, cambios, completo, hoy, alPracticar, alEleg
 
   const fila = (par: string, detalle: string, hecho?: boolean) => (
     <li key={par}>
-      <button type="button" onClick={() => alPracticar(par)} className={`${FILA} ${hecho ? 'bg-felpa/50' : 'bg-felpa'}`}>
+      <button type="button" onClick={() => alPracticar(par)} className={`${FILA} ${hecho ? 'bg-medio' : 'bg-felpa'}`}>
         {hecho !== undefined && <><Aro parte={hecho ? 1 : 0} />{hecho && <span className="sr-only">{t.entrenador.hecho}.</span>}</>}
         <span className="min-w-0 grow">
           <span className={`block text-xl leading-tight font-semibold ${hecho ? 'text-polvo' : ''}`} aria-hidden="true">{cambio(par)}</span>
