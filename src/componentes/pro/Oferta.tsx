@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { PAR_GRATIS } from '../../datos/cambios'
 import { useTranslation } from '../../i18n'
 import { CREDITO } from '../../lib/app'
@@ -72,13 +72,12 @@ function Ventajas({ probar }: { probar?: Probar }) {
 }
 
 /**
- * Pantalla de Akogi PRO. Sin comprar, enseña qué incluye y cuánto cuesta; comprado, sus herramientas (`children`).
- * Desde un candado no lleva ni `probar` ni `children`: al comprar, se vuelve a donde se estaba.
+ * Pantalla de Akogi PRO: qué incluye y cuánto cuesta. Al comprar, dice dónde está y vuelve a donde se estaba.
+ * Desde un candado no lleva `probar`.
  */
-export function Oferta({ alCerrar, probar, children }: { alCerrar: () => void; probar?: Probar; children?: ReactNode }) {
+export function Oferta({ alCerrar, probar }: { alCerrar: () => void; probar?: Probar }) {
   const { t } = useTranslation()
   const { completo } = useCompra()
-  const [yaEra] = useState(completo)
   const dialogo = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (!estadoCompra().completo) anotarInvitacion()
@@ -87,9 +86,14 @@ export function Oferta({ alCerrar, probar, children }: { alCerrar: () => void; p
   return (
     <PantallaCompleta dialogo={dialogo} titulo={t.pro.titulo} cierra alVolver={alCerrar} pie={!completo && <Compra />}>
       {completo ? (
-        <div className="flex flex-col gap-4">
-          {!yaEra && <p role="status" className="py-4 text-center font-partitura text-2xl font-semibold text-balance">{t.pro.gracias}</p>}
-          {children ?? <Boton variante="principal" className="min-h-14 !rounded-2xl" onClick={alCerrar}>{t.pro.seguir}</Boton>}
+        <div className="flex grow flex-col gap-4">
+          <div role="status" className="my-auto flex flex-col items-center gap-3 py-4 text-center text-balance">
+            <Logo className="h-20 w-auto apaisado:h-12" />
+            <p className="font-partitura text-2xl font-semibold">{t.pro.gracias}</p>
+            <p>{t.pro.donde}</p>
+            <p className="text-sm text-polvo">{t.pro.enCamino}</p>
+          </div>
+          <Boton variante="principal" className="min-h-14 !rounded-2xl" onClick={alCerrar}>{t.pro.seguir}</Boton>
         </div>
       ) : <Ventajas probar={probar} />}
     </PantallaCompleta>
