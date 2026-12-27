@@ -1,13 +1,16 @@
-import { MotionConfig, motion, useDragControls } from 'motion/react'
+import { AnimatePresence, MotionConfig, motion, useDragControls } from 'motion/react'
 import { useEffect, useState, type CSSProperties, type PointerEvent } from 'react'
 import { adelantarSonido } from './audio/carga'
 import { useTranslation } from './i18n'
 import { useBotonAtras } from './hooks/useBotonAtras'
 import { quitarCarga } from './lib/carga'
+import { useCompra } from './lib/compras'
 import { pasoDeGesto } from './lib/gesto'
 import { Logo } from './componentes/practica/Mascota'
 import { Onboarding } from './componentes/Onboarding'
 import { Pestanas } from './componentes/Pestanas'
+import { AvisoAlAbrir } from './componentes/pro/AvisoAlAbrir'
+import { Pro } from './componentes/pro/Pro'
 import { Acordes } from './pestanas/Acordes'
 import { Afinador } from './pestanas/Afinador'
 import { Metronomo } from './pestanas/Metronomo'
@@ -28,6 +31,9 @@ export function App() {
   const { t } = useTranslation()
   const [{ indice, direccion }, setNavegacion] = useState({ indice: 0, direccion: 0 })
   const { id, Vista } = VISTAS[indice]
+  const [pro, setPro] = useState(false)
+  const { completo } = useCompra()
+  const abrirPro = () => setPro(true)
   const ir = (i: number) => {
     if (i === indice) return
     setNavegacion({ indice: i, direccion: i > indice ? 1 : -1 })
@@ -48,7 +54,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8 apaisado:pr-[max(1.25rem,env(safe-area-inset-right))] apaisado:pb-[env(safe-area-inset-bottom)] apaisado:pl-[max(1.25rem,env(safe-area-inset-left))]">
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 pt-6 sm:flex-nowrap apaisado:flex-nowrap apaisado:pt-2">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 pt-6 md:flex-nowrap apaisado:flex-nowrap apaisado:gap-x-2 apaisado:pt-2">
           <h1 className="flex grow items-center gap-2.5 font-partitura text-2xl font-semibold apaisado:text-xl">
             <Logo className="h-9 w-auto shrink-0 apaisado:h-7" />
             Akogi
@@ -59,6 +65,9 @@ export function App() {
             actual={indice}
             alCambiar={ir}
           />
+          <button type="button" aria-label={t.pro.titulo} aria-haspopup="dialog" onClick={abrirPro} className="group -my-1.5 flex min-h-11 shrink-0 items-center">
+            <span className={`rounded-full border border-laton px-2.5 py-0.5 text-sm font-bold tracking-wide transition-[filter] group-hover:brightness-110 ${completo ? 'bg-laton text-palisandro' : 'text-laton'}`}>PRO</span>
+          </button>
           <button
             type="button"
             id="pestana-perfil"
@@ -93,11 +102,13 @@ export function App() {
           >
             {/* La vista nueva sale en el acto; la animación es de CSS y no espera a que termine de montarse. */}
             <div className={direccion ? 'entrar' : undefined} style={{ '--desde': `${direccion * 20}px` } as CSSProperties}>
-              <Vista />
+              <Vista tapada={pro} alPro={abrirPro} />
             </div>
           </motion.section>
         </main>
       </div>
+      <AnimatePresence>{pro && <Pro alCerrar={() => setPro(false)} />}</AnimatePresence>
+      <AvisoAlAbrir alVer={abrirPro} />
       <Onboarding />
     </MotionConfig>
   )
