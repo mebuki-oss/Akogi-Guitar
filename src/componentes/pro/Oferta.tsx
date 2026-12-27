@@ -10,12 +10,7 @@ import { useNombres } from '../entrenador/piezas'
 import { PantallaCompleta } from '../PantallaCompleta'
 import { Logo } from '../practica/Mascota'
 import { Compra } from './Compra'
-
-const ICONOS = {
-  entrenador: 'M4 8H19M15 4L19 8L15 12M20 16H5M9 12L5 16L9 20',
-  canciones: 'M9 18V6L19 4V16M9 18a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M19 16a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0',
-  futuro: 'M12 3Q12.800 11.200 21 12Q12.800 12.800 12 21Q11.200 12.800 3 12Q11.200 11.200 12 3Z',
-}
+import { ICONOS_PRO } from './iconos'
 
 /** Cómo abrir lo que es gratis de cada herramienta. */
 export type Probar = Record<'entrenador' | 'canciones', () => void>
@@ -51,7 +46,7 @@ function Ventajas({ probar }: { probar?: Probar }) {
           <li key={cual} className="flex flex-col gap-3 rounded-3xl bg-felpa p-4">
             <div className="flex grow gap-3 apaisado:flex-col apaisado:gap-2">
               <svg viewBox="0 0 24 24" className="mt-0.5 size-6 shrink-0 text-laton" fill="none" stroke="currentColor" strokeWidth={1.900} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={ICONOS[cual]} />
+                <path d={ICONOS_PRO[cual]} />
               </svg>
               <div>
                 <h3 className="text-lg leading-snug font-semibold">{t.pro[cual].titulo}</h3>
