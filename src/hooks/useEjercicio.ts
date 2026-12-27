@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cargarSonido, sonido } from '../audio/carga'
+import { anotarFallo, anotarSuceso } from '../lib/diagnostics'
 import { compasesDe, PULSOS } from '../lib/entrenador'
 import { retenerPantalla } from '../lib/pantalla'
 import { vibrar } from '../lib/vibracion'
@@ -37,6 +38,7 @@ export function useEjercicio({ bpm, cuantos = 2, alAcabar, alFallar }: { bpm: nu
     encendido.current = true
     soltarPantalla.current = retenerPantalla() // un minuto sin tocar el teléfono: se apagaría a mitad
     setEstado({ fase: 'arrancando' })
+    anotarSuceso('trainer_start')
     try {
       const { fijarBpm, iniciarAudio, iniciarPulso, sonarClic } = await cargarSonido()
       await iniciarAudio()
@@ -58,7 +60,8 @@ export function useEjercicio({ bpm, cuantos = 2, alAcabar, alFallar }: { bpm: nu
           vibrar(acento)
         }
       })
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'sound')
       parar()
       alFallar()
     }
