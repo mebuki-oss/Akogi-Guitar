@@ -77,3 +77,72 @@ test('al salir de la pantalla deja de sonar', async () => {
   desmontar()
   expect(sonido.pararPulso).toHaveBeenCalled()
 })
+
+const F = 'fuerte', M = 'medio', D = 'debil'
+test.each([
+  ['2/4', [F, D]],
+  ['3/4', [F, D, D]],
+  ['4/4', [F, D, D, D]],
+  ['6/8', [F, D, D, M, D, D]],
+])('%s: el acento vuelve al primer pulso en cada uno de cuatro compases', async (nombre, acentos) => {
+  const { actual } = montarHook(useMetronomo)
+  act(() => actual().cambiarCompas(COMPASES.find((c) => c.nombre === nombre)!))
+  await act(() => actual().alternar())
+  const alSonar = sonido.iniciarPulso.mock.calls[0][0]
+  const vistos = Array.from({ length: acentos.length * 4 }, (_, i) => {
+    act(alSonar(i))
+    return actual().pulso
+  })
+  expect(sonido.sonarClic.mock.calls.map(([a]) => a)).toEqual([...acentos, ...acentos, ...acentos, ...acentos])
+  expect(vistos).toEqual([0, 1, 2, 3].flatMap(() => acentos.map((_, i) => i)))
+})
+
+test('al cambiar de compás mientras suena, el siguiente pulso es el primero del nuevo', async () => {
+  const { actual } = montarHook(useMetronomo)
+  await act(() => actual().alternar())
+  const alSonar = sonido.iniciarPulso.mock.calls[0][0]
+  for (let i = 0; i < 2; i++) act(alSonar(i))
+  act(() => actual().cambiarCompas(COMPASES.find((c) => c.nombre === '3/4')!))
+  sonido.sonarClic.mockClear()
+  for (let i = 0; i < 4; i++) act(alSonar(i))
+  expect(sonido.sonarClic.mock.calls.map(([a]) => a)).toEqual([F, D, D, F])
+  expect(sonido.iniciarPulso).toHaveBeenCalledTimes(1) // no se corta ni se reinicia el sonido
+})
+
+test('el tempo elegido antes de empezar es el que suena, y cambiarlo sonando no lo reinicia', async () => {
+  const { actual } = montarHook(useMetronomo)
+  act(() => actual().cambiarBpm(73))
+  await act(() => actual().alternar())
+  expect(sonido.fijarBpm).toHaveBeenLastCalledWith(73)
+  act(() => actual().cambiarBpm(150))
+  expect(sonido.fijarBpm).toHaveBeenLastCalledWith(150)
+  expect(sonido.iniciarPulso).toHaveBeenCalledTimes(1)
+})
+
+test('los toques desiguales se promedian, y solo cuentan los seis últimos', () => {
+  vi.useFakeTimers()
+  const { actual } = montarHook(useMetronomo)
+  const tocar = (...esperas: number[]) => esperas.forEach((ms) => {
+    vi.advanceTimersByTime(ms)
+    act(() => actual().marcarToque())
+  })
+  tocar(0, 480, 520, 490, 510)
+  expect(actual().bpm).toBe(120)
+  tocar(750, 750, 750, 750, 750) // los cinco últimos intervalos son ya todos de 750 ms
+  expect(actual().bpm).toBe(80)
+})
+
+test('un solo toque no cambia el tempo, y los toques muy rápidos o lentos no se salen de los límites', () => {
+  vi.useFakeTimers()
+  const { actual } = montarHook(useMetronomo)
+  act(() => actual().marcarToque())
+  expect(actual().bpm).toBe(96)
+  act(() => actual().marcarToque()) // dos dedos a la vez: cero milisegundos
+  expect(actual().bpm).toBe(240)
+  vi.advanceTimersByTime(3000)
+  act(() => actual().marcarToque())
+  expect(actual().bpm).toBe(240)
+  vi.advanceTimersByTime(2150)
+  act(() => actual().marcarToque())
+  expect(actual().bpm).toBe(30)
+})
