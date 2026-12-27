@@ -20,3 +20,24 @@ test.each(acordes)('$nombre: todas las posiciones suenan a ese acorde y se puede
     trastes.forEach((t, i) => expect(t > 0, `cuerda ${6 - i}`).toBe(dedos[i] > 0))
   }
 })
+
+test('son 36, sin repetir', () => {
+  expect(acordes).toHaveLength(36)
+  expect(new Set(acordes.map((a) => a.nombre)).size).toBe(36)
+})
+
+test.each(acordes)('$nombre: los dedos se pueden poner', ({ raiz, tipo }) => {
+  for (const { trastes, dedos, cejillas, trasteBase } of posicionesDe(raiz, tipo)) {
+    expect(Number.isInteger(trasteBase) && trasteBase >= 1 && trasteBase <= 15).toBe(true)
+    for (const t of trastes) expect(Number.isInteger(t) && t >= -1 && t <= 5).toBe(true)
+    for (const d of dedos) expect([0, 1, 2, 3, 4]).toContain(d)
+    for (const dedo of [1, 2, 3, 4]) {
+      const suyos = trastes.filter((_, i) => dedos[i] === dedo)
+      expect(new Set(suyos).size, `dedo ${dedo} en dos trastes`).toBeLessThanOrEqual(1)
+      if (suyos.length > 1) expect(cejillas, `dedo ${dedo} en varias cuerdas sin cejilla`).toContain(suyos[0])
+    }
+    // Un dedo de número mayor nunca va en un traste más bajo que otro de número menor.
+    const porDedo = [1, 2, 3, 4].map((d) => trastes[dedos.indexOf(d)]).filter((t) => t !== undefined)
+    expect(porDedo).toEqual([...porDedo].sort((a, b) => a - b))
+  }
+})
