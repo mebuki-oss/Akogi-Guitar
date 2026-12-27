@@ -56,6 +56,7 @@ function Ventajas({ probar }: { probar?: Probar }) {
               <div>
                 <h3 className="text-lg leading-snug font-semibold">{t.pro[cual].titulo}</h3>
                 <p className="mt-1 text-sm text-pretty text-polvo">{t.pro[cual].texto}</p>
+                {cual === 'canciones' && <p className="mt-2 text-sm text-pretty text-polvo">{t.pro.canciones.copia}</p>}
               </div>
             </div>
             {probar && cual !== 'futuro' && <Boton className="!rounded-xl !px-3" aria-haspopup="dialog" onClick={probar[cual]}>{gratis[cual]}</Boton>}
