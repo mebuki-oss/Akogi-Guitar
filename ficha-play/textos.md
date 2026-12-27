@@ -26,16 +26,16 @@ Tuner, metronome, chords and a daily practice routine for your guitar.
 Akogi brings your guitar practice together in one app: a tuner, a metronome, chords and a daily routine that helps you keep the habit.
 
 Tuner
-Play a string and Akogi recognizes which one it is and tells you whether to tighten or loosen it. In Manual mode you pick the string yourself. Tap any string to hear its reference note. Made for standard tuning (E A D G B E), with a reference A you can set between 432 and 444 Hz.
+Play a string and Akogi recognizes which one it is and tells you whether to tighten or loosen it. In Manual mode you pick the string yourself. Tap any string to hear its reference note. Choose standard tuning (E A D G B E), Drop D or E♭ standard, with a reference A you can set between 432 and 444 Hz.
 
 Metronome
 From 30 to 240 BPM, in 2/4, 3/4, 4/4 and 6/8. Follow the beat by ear and by eye, or tap along to find the tempo of a song.
 
 Chords
-Major, minor and seventh chords for all 12 notes, with different positions on the neck. Each finger has its own color, so you can see at a glance where it goes, and you can hear how the chord sounds.
+Major, minor and seventh chords for all 12 notes, with different positions on the neck. Each finger has its own color, so you can see at a glance where it goes, and you can hear how the chord sounds. Left-handed? Turn on left-handed mode and every diagram is mirrored.
 
 Chord change trainer
-Practice moving between two chords for one minute at a time. Akogi sets the beat, tells you when to change, and can listen to your guitar to count the chords you get right. You decide how it went, and the tempo goes up or down to match. The change between C and G is free. Akogi PRO, a one-time purchase with no subscription, unlocks any change between all 36 chords, a daily plan of about five minutes, reviews of what you’ve mastered and unlimited songs.
+Practice moving between two chords for one minute at a time. Akogi sets the beat, tells you when to change, and can listen to your guitar to count the chords you get right. You decide how it went, and the tempo goes up or down to match. The change between C and G is free. Akogi PRO, a one-time purchase with no subscription, unlocks any change between all 36 chords, progressions of 3 and 4 chords, a tempo that goes up on its own after each clean minute, a daily plan of about five minutes, reviews of what you’ve mastered and unlimited songs.
 
 Your songs
 Import your songs from .cho, .chordpro or .txt files, or paste the lyrics with their chords. Akogi shows the chords above the words and a diagram of each one you can tap to hear. Change the key, find the capo position that gives you the easiest chords, and let the lyrics scroll on their own while you play. Each song has its own metronome with its tempo, time signature and strumming pattern, and you can practice the chords of any section in a loop. Save up to 3 songs for free, and export them whenever you like.
@@ -85,16 +85,16 @@ Afinador, metrónomo, acordes y una rutina diaria para practicar guitarra.
 Akogi reúne tu práctica de guitarra en una sola app: afinador, metrónomo, acordes y una rutina diaria que te ayuda a mantener el hábito.
 
 Afinador
-Toca una cuerda y Akogi reconoce cuál es y te dice si debes apretarla o aflojarla. En modo Manual eliges tú la cuerda. Toca cualquiera de ellas en la pantalla para escuchar su nota de referencia. Está hecho para la afinación estándar (Mi La Re Sol Si Mi), con un La de referencia que puedes ajustar entre 432 y 444 Hz.
+Toca una cuerda y Akogi reconoce cuál es y te dice si debes apretarla o aflojarla. En modo Manual eliges tú la cuerda. Toca cualquiera de ellas en la pantalla para escuchar su nota de referencia. Elige entre la afinación estándar (Mi La Re Sol Si Mi), Drop D o Mi♭ estándar, con un La de referencia que puedes ajustar entre 432 y 444 Hz.
 
 Metrónomo
 De 30 a 240 BPM, en 2/4, 3/4, 4/4 y 6/8. Sigue el pulso con el oído y con la vista, o márcalo con el dedo para encontrar el tempo de una canción.
 
 Acordes
-Acordes mayores, menores y de séptima en las 12 notas, con distintas posiciones en el mástil. Cada dedo tiene su color, así que ves al momento dónde va, y puedes escuchar cómo suena el acorde.
+Acordes mayores, menores y de séptima en las 12 notas, con distintas posiciones en el mástil. Cada dedo tiene su color, así que ves al momento dónde va, y puedes escuchar cómo suena el acorde. Si eres zurdo, activa el modo zurdo y verás todos los diagramas en espejo.
 
 Entrenador de cambios
-Practica el paso de un acorde a otro, minuto a minuto. Akogi marca el pulso, te avisa cuándo cambiar y puede escuchar tu guitarra para contar los acordes que te salen. Tú decides cómo te salió, y el ritmo sube o baja según lo que digas. El cambio entre Do y Sol es gratis. Con Akogi PRO, un solo pago sin suscripción, tienes cualquier cambio entre los 36 acordes, un plan diario de unos cinco minutos, repasos de lo que ya dominas y canciones sin límite.
+Practica el paso de un acorde a otro, minuto a minuto. Akogi marca el pulso, te avisa cuándo cambiar y puede escuchar tu guitarra para contar los acordes que te salen. Tú decides cómo te salió, y el ritmo sube o baja según lo que digas. El cambio entre Do y Sol es gratis. Con Akogi PRO, un solo pago sin suscripción, tienes cualquier cambio entre los 36 acordes, progresiones de 3 y 4 acordes, un tempo que sube solo tras cada minuto limpio, un plan diario de unos cinco minutos, repasos de lo que ya dominas y canciones sin límite.
 
 Tus canciones
 Importa tus canciones desde archivos .cho, .chordpro o .txt, o pega la letra con sus acordes. Akogi pone los acordes encima de las palabras y un diagrama de cada uno, que suena al tocarlo. Cambia el tono, encuentra la cejilla que te deja los acordes más fáciles y deja que la letra avance sola mientras tocas. Cada canción tiene su metrónomo, con su tempo, su compás y su rasgueo, y puedes practicar en bucle los acordes de cualquier parte. Guarda hasta 3 canciones gratis y expórtalas cuando quieras.
@@ -144,16 +144,16 @@ Afinador, metrônomo, acordes e uma rotina diária para praticar violão.
 O Akogi reúne sua prática de violão e guitarra em um só app: afinador, metrônomo, acordes e uma rotina diária que ajuda você a manter o hábito.
 
 Afinador
-Toque uma corda e o Akogi reconhece qual é e diz se você deve apertar ou afrouxar. No modo Manual, você escolhe a corda. Toque em qualquer uma na tela para ouvir a nota de referência. Feito para a afinação padrão (Mi Lá Ré Sol Si Mi), com um Lá de referência que você ajusta entre 432 e 444 Hz.
+Toque uma corda e o Akogi reconhece qual é e diz se você deve apertar ou afrouxar. No modo Manual, você escolhe a corda. Toque em qualquer uma na tela para ouvir a nota de referência. Escolha entre a afinação padrão (Mi Lá Ré Sol Si Mi), Drop D ou Mi♭ padrão, com um Lá de referência que você ajusta entre 432 e 444 Hz.
 
 Metrônomo
 De 30 a 240 BPM, em 2/4, 3/4, 4/4 e 6/8. Acompanhe o pulso com o ouvido e com os olhos, ou marque com o dedo para encontrar o andamento de uma música.
 
 Acordes
-Acordes maiores, menores e com sétima nas 12 notas, com diferentes posições no braço. Cada dedo tem sua cor, para você ver na hora onde ele vai, e dá para ouvir como o acorde soa.
+Acordes maiores, menores e com sétima nas 12 notas, com diferentes posições no braço. Cada dedo tem sua cor, para você ver na hora onde ele vai, e dá para ouvir como o acorde soa. Se você é canhoto, ative o modo canhoto e veja todos os diagramas espelhados.
 
 Treino de trocas de acorde
-Pratique a passagem de um acorde a outro, um minuto por vez. O Akogi marca o pulso, avisa a hora de trocar e pode ouvir seu violão para contar os acordes que você acerta. Você decide como foi, e o ritmo aumenta ou diminui conforme a resposta. A troca entre Dó e Sol é grátis. Com o Akogi PRO, um único pagamento sem assinatura, você libera qualquer troca entre os 36 acordes, um plano diário de uns cinco minutos, revisões do que já domina e músicas sem limite.
+Pratique a passagem de um acorde a outro, um minuto por vez. O Akogi marca o pulso, avisa a hora de trocar e pode ouvir seu violão para contar os acordes que você acerta. Você decide como foi, e o ritmo aumenta ou diminui conforme a resposta. A troca entre Dó e Sol é grátis. Com o Akogi PRO, um único pagamento sem assinatura, você libera qualquer troca entre os 36 acordes, progressões de 3 e 4 acordes, um andamento que sobe sozinho após cada minuto limpo, um plano diário de uns cinco minutos, revisões do que já domina e músicas sem limite.
 
 Suas músicas
 Importe suas músicas de arquivos .cho, .chordpro ou .txt, ou cole a letra com os acordes. O Akogi mostra os acordes acima das palavras e um diagrama de cada um, que soa quando você toca nele. Mude o tom, encontre a posição do capotraste com os acordes mais fáceis e deixe a letra rolar sozinha enquanto você toca. Cada música tem seu metrônomo, com andamento, compasso e batida próprios, e você pode praticar em loop os acordes de qualquer parte. Salve até 3 músicas grátis e exporte quando quiser.
@@ -203,16 +203,16 @@ Akogi: ギターチューナー＆コード
 Akogiは、チューナー、メトロノーム、コード、毎日のルーティンをひとつにまとめた、ギターの練習を続けるためのアプリです。
 
 チューナー
-弦を鳴らすと、どの弦かを聞き分けて、締めるか緩めるかを教えてくれます。手動モードでは自分で弦を選べます。画面の弦をタップすると、基準の音を聞けます。スタンダードチューニング（E A D G B E）に対応し、基準のAは432〜444 Hzで調整できます。
+弦を鳴らすと、どの弦かを聞き分けて、締めるか緩めるかを教えてくれます。手動モードでは自分で弦を選べます。画面の弦をタップすると、基準の音を聞けます。スタンダード（E A D G B E）、ドロップD、半音下げ（E♭）のチューニングから選べ、基準のAは432〜444 Hzで調整できます。
 
 メトロノーム
 30〜240 BPM、2/4、3/4、4/4、6/8拍子に対応。耳と目で拍を追えます。「タップテンポ」で、曲のテンポを調べることもできます。
 
 コード
-12の音すべてのメジャー、マイナー、セブンスコードを、いろいろなポジションで確認できます。指ごとに色が違うので、どこを押さえるかがひと目でわかり、コードの響きも聞けます。
+12の音すべてのメジャー、マイナー、セブンスコードを、いろいろなポジションで確認できます。指ごとに色が違うので、どこを押さえるかがひと目でわかり、コードの響きも聞けます。左利きモードをオンにすると、すべてのダイアグラムが左右反転します。
 
 コードチェンジ練習
-2つのコードの切り替えを、1分ずつ練習します。Akogiが拍を刻み、替えるタイミングを知らせます。ギターの音を聴き取って、弾けたコードを数えることもできます。出来ばえは自分で決め、それに合わせてテンポが上下します。CとGのチェンジは無料です。買い切りの「Akogi PRO」（定期購入ではありません）では、36種類のコードの自由な組み合わせ、1日約5分のプラン、マスターしたチェンジの復習、曲の無制限保存が使えます。
+2つのコードの切り替えを、1分ずつ練習します。Akogiが拍を刻み、替えるタイミングを知らせます。ギターの音を聴き取って、弾けたコードを数えることもできます。出来ばえは自分で決め、それに合わせてテンポが上下します。CとGのチェンジは無料です。買い切りの「Akogi PRO」（定期購入ではありません）では、36種類のコードの自由な組み合わせ、3つか4つのコード進行、きれいに弾けるたびに1分ごとに上がるテンポ、1日約5分のプラン、マスターしたチェンジの復習、曲の無制限保存が使えます。
 
 マイソング
 .cho、.chordpro、.txt のファイルから曲を読み込むか、コード付きの歌詞を貼り付けられます。コードは歌詞の上に表示され、それぞれのダイアグラムをタップすると響きを聞けます。キーを変えたり、いちばん簡単なコードで弾けるカポの位置を探したり、弾いている間に歌詞を自動でスクロールさせたりできます。曲ごとにテンポ、拍子、ストロークを設定したメトロノームが使え、好きなセクションのコードを繰り返し練習できます。3曲まで無料で保存でき、いつでも書き出せます。
