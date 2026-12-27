@@ -516,20 +516,49 @@ export const en: Textos = {
     paso: (n, total) => `Step ${n} of ${total}: `,
     repetir: 'View welcome tutorial',
     sinCuenta: 'Continue without an account (local only)',
-    googleDetalle: 'Google is optional: it backs up your sessions, streak and routine, plus your name, goal, theme and automatic tracking.',
-    pasos: [
-      { titulo: 'Welcome to Akogi', texto: 'Your guitar companion: metronome, tuner, chords and daily practice in one place.' },
-      { titulo: 'Rhythm and tuning', texto: 'Set the BPM and follow the beat on screen. Tune string by string: Auto recognizes the one you play, and Manual locks the note you choose.' },
-      { titulo: 'Chords in color', texto: 'Pick a chord and see where each finger goes. Each color is a finger, and you can hear how it sounds.' },
-      { titulo: 'Your daily routine', texto: 'Create tasks with “+ Add” and check them off as you finish. You can also log any practice session.' },
-      { titulo: 'Your privacy comes first', texto: 'You can use Akogi without an account. Your practice stays on this device unless you save it with Google.' },
-      { titulo: 'Your progress is yours', texto: 'Profile shows your streak and practice map. Everything is saved on this device. In Settings you can choose from 5 themes and 4 languages.' },
-    ],
-    privacidad: [
-      { titulo: 'On your device', texto: 'Your sessions, routine and settings are saved here. You can delete them anytime.' },
-      { titulo: 'Microphone', texto: 'Akogi only listens in the tuner and the trainer, while you’re using them. It never records or sends the sound.' },
-      { titulo: 'Google, only if you want', texto: 'If you sign in, we store basic account details, such as your email, your preferences, your sessions and your routine.' },
-    ],
+    empezar: 'Start playing',
+    inicio: { titulo: 'Welcome to Akogi', texto: 'Everything you need to practice guitar, in one place.' },
+    afinar: {
+      titulo: 'Tune up and keep time',
+      puntos: [
+        { titulo: 'A tuner that listens', texto: 'Auto recognizes the string you play. Manual locks the note you choose.' },
+        { titulo: 'Three tunings', texto: 'Standard, Drop D and E♭ Standard.' },
+        { titulo: 'Metronome', texto: 'Set the BPM and follow the beat on screen.' },
+      ],
+    },
+    acordes: {
+      titulo: 'Chords in color',
+      puntos: [
+        { titulo: 'Each color is a finger', texto: 'Pick a chord and see where each one goes.' },
+        { titulo: 'Hear how it sounds', texto: 'Strum it on screen and compare it with your guitar.' },
+        { titulo: 'Left-handed mode', texto: 'Turn it on and watch the diagram switch sides.' },
+      ],
+    },
+    rutina: {
+      titulo: 'A little every day',
+      puntos: [
+        { titulo: 'Your routine', texto: 'Create tasks and check them off as you finish.' },
+        { titulo: 'Streak and practice map', texto: 'Profile shows the days you’ve played.' },
+        { titulo: 'Make it yours', texto: 'Choose from 5 color themes and 4 languages in Settings.' },
+      ],
+    },
+    pro: {
+      puntos: [
+        { titulo: 'Full chord trainer', texto: '36 chords and 3- or 4-chord progressions.' },
+        { titulo: 'A tempo that climbs', texto: '+2 or +5 BPM after each clean minute.' },
+        { titulo: 'Unlimited songs', texto: 'With key changes, capo and lyrics that scroll on their own.' },
+      ],
+      gratis: (cambio, canciones) => `Try the ${cambio} change and ${canciones} songs for free from the PRO button.`,
+      tuyo: 'You already have it',
+    },
+    privacidad: {
+      titulo: 'Your privacy comes first',
+      puntos: [
+        { titulo: 'On your device', texto: 'Your practice and settings are saved here. You can delete them anytime.' },
+        { titulo: 'Microphone', texto: 'It only listens in the tuner and the trainer, while you use them. It never records or sends the sound.' },
+        { titulo: 'Google, only if you want', texto: 'Backs up your practice, routine and preferences, with the name, email and photo from your account.' },
+      ],
+    },
   },
 
   respaldo: {
