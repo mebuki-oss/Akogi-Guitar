@@ -103,6 +103,8 @@ export const es = {
       detalle: 'Cuenta los acordes que te salen. El sonido no se graba ni sale del teléfono.',
       permiso: 'Permite el micrófono para que Akogi te escuche',
       activa: 'Escuchando',
+      oye: 'Te oigo',
+      suena: (acorde: string) => `Suena ${acorde}`,
       oidos: (bien: number, total: number) => `Oí bien ${bien} de ${total} acordes`,
       decide: 'A veces me equivoco: elige tú.',
       sinOir: 'No te oí bien. Acerca el teléfono a la guitarra la próxima vez.',
