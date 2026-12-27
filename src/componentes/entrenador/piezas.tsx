@@ -25,7 +25,7 @@ export function useNombres() {
   }
 }
 
-const Marca = () => (
+export const Marca = () => (
   <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4.500 10.500L8.500 14.500L15.500 6" />
   </svg>
@@ -63,11 +63,13 @@ export function Aro({ parte }: { parte: number }) {
 }
 
 /** Un acorde con su diagrama. Tocarlo lo hace sonar, o hace lo que diga `alTocar`. */
-export function Acorde({ cifra, activo = true, marcado = false, etiqueta, alTocar, quieto = false }: {
+export function Acorde({ cifra, activo = true, marcado = false, suena = false, etiqueta, alTocar, quieto = false }: {
   cifra: string
   /** Apagado mientras suena el otro. */
   activo?: boolean
   marcado?: boolean
+  /** El micrófono lo está oyendo. */
+  suena?: boolean
   etiqueta?: string
   alTocar?: () => void
   /** Durante el ejercicio no responde al toque. */
@@ -89,11 +91,11 @@ export function Acorde({ cifra, activo = true, marcado = false, etiqueta, alToca
       className={`flex min-w-0 flex-col items-center rounded-2xl pt-2 pb-1 transition-[opacity,background-color] duration-75 disabled:cursor-default ${activo ? '' : 'opacity-35'} ${alTocar && marcado ? 'bg-felpa' : ''}`}
     >
       <span className="relative px-2 pb-1.5">
-        <span className={`block font-partitura text-4xl leading-tight font-bold whitespace-nowrap transition-colors duration-75 [@media(max-height:640px)]:text-2xl ${marcado ? 'text-laton' : ''}`}>{corto(cifra)}</span>
+        <span className={`block font-partitura text-4xl leading-tight font-bold whitespace-nowrap transition-colors duration-75 [@media(max-height:640px)]:text-2xl ${suena ? 'text-afinado' : marcado ? 'text-laton' : ''}`}>{corto(cifra)}</span>
         {marcado && (
           <motion.span
             layoutId="acorde-marcado"
-            className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-laton"
+            className={`absolute inset-x-0 bottom-0 h-[3px] rounded-full transition-colors duration-75 ${suena ? 'bg-afinado' : 'bg-laton'}`}
             transition={{ type: 'spring', stiffness: 700, damping: 48 }}
           />
         )}
