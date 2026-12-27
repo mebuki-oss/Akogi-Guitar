@@ -12,7 +12,7 @@ function Tarjeta({ tarea, hecha, editando }: { tarea: Tarea; hecha: boolean; edi
   const { t } = useTranslation()
   const texto = textoTarea(t, tarea.texto)
   return (
-    <div className={`flex items-center rounded-2xl transition-colors ${hecha ? 'bg-felpa/50' : 'bg-felpa'}`}>
+    <div className={`flex items-center rounded-2xl transition-colors ${hecha ? 'bg-medio' : 'bg-felpa'}`}>
       <label className="flex min-h-16 min-w-0 grow cursor-pointer items-center gap-4 px-4 py-3 apaisado:min-h-12 apaisado:py-2">
         <input type="checkbox" className="peer sr-only" checked={hecha} onChange={() => alternarTarea(tarea)} />
         <motion.span
