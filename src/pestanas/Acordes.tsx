@@ -48,7 +48,7 @@ export function Acordes() {
   return (
     // En el teléfono, diagrama y controles caben juntos: nombre y mano van al lado del diapasón.
     <div className="mx-auto grid w-full max-w-[480px] grid-cols-[1.4fr_1fr] items-center gap-x-4 gap-y-3 max-sm:-my-4 md:max-w-none md:grid-cols-2 md:gap-x-16 md:gap-y-5 apaisado:my-0 apaisado:max-w-none apaisado:grid-cols-[1.15fr_0.6fr_1.5fr] apaisado:gap-x-4 apaisado:gap-y-2">
-      <div className="row-span-2 apaisado:[&>svg]:max-h-[calc(100dvh-5rem)]">
+      <div className="row-span-2 apaisado:[&>svg]:max-h-[calc(100vh-5rem)]">
         <Diapason posicion={posicion} pulsaciones={pulsaciones} descripcion={descripcion} />
       </div>
 
