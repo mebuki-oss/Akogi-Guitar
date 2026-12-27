@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { BANDA, crearDetector } from '../audio/detector'
 import { abrirMicrofono, barras, tipoError, type ErrorMicro, type EstadoMicro } from '../audio/microfono'
 import { cuerdaMasCercana } from '../datos/afinacion'
+import { anotarFallo, anotarSuceso } from '../lib/diagnostics'
 
 export type { EstadoMicro }
 export type Lectura = { indice: number; cents: number; frecuencia: number }
@@ -62,8 +63,10 @@ export function useAfinador() {
         micro.cerrar()
       }
       setEstado('escuchando')
+      anotarSuceso('tuner_start')
     } catch (e) {
       if (propia !== sesion.current) return
+      anotarFallo(e, 'microphone')
       setEstado('apagado')
       setError(tipoError(e))
     }
