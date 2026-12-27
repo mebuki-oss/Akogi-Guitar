@@ -143,7 +143,7 @@ function Panel() {
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-3 apaisado:mx-auto apaisado:w-full apaisado:max-w-[820px] apaisado:flex-row apaisado:flex-wrap apaisado:items-center apaisado:gap-x-3 apaisado:pt-1.5 apaisado:[&_button]:min-h-11">
         <div aria-hidden="true" className="mb-3 flex justify-center gap-2 apaisado:mr-3 apaisado:mb-0">
           {PASOS.map((id, i) => (
-            <span key={id} className={`h-2 rounded-full transition-all duration-200 motion-reduce:transition-none ${i === paso ? 'w-6 bg-laton' : 'w-2 bg-costura'}`} />
+            <span key={id} className={`h-2 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none ${i === paso ? 'w-6 bg-laton' : 'w-2 bg-costura'}`} />
           ))}
         </div>
         {fallo && <p role="alert" className="text-center text-sm text-alto apaisado:order-first apaisado:w-full">{t.nube.fallo}</p>}
