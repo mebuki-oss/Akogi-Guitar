@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PAR_GRATIS } from '../../datos/cambios'
 import { useTranslation } from '../../i18n'
+import { CANCIONES_GRATIS } from '../../lib/cancionero'
 import { comprar, estadoCompra, revisarCompra, useCompra } from '../../lib/compras'
 import { Boton } from '../Boton'
 import { Candado, Enlace, useNombres } from './piezas'
@@ -49,7 +50,7 @@ export function Completo({ alSeguir }: { alSeguir: () => void }) {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm text-polvo">{textos.gratis(cambio(PAR_GRATIS))}</p>
+      <p className="mt-4 text-sm text-polvo">{textos.gratis(cambio(PAR_GRATIS), CANCIONES_GRATIS)}</p>
 
       <div className="mt-5 flex flex-col gap-2">
         {pendiente ? (
