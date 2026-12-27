@@ -82,7 +82,7 @@ function montar() {
     turno = null
     act(refrescar)
   }
-  return { ...hook, compas, acabar }
+  return { ...hook, compas, acabar, refrescar: () => act(refrescar) }
 }
 
 test('anota cada compás según el acorde que tocaba', async () => {
@@ -142,6 +142,54 @@ test('si se detiene mientras se pide el permiso, no queda abierto', async () => 
   })
   expect(respuesta).toBe('cancelada')
   expect(abiertas()).toBe(0)
+})
+
+const pasar = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)))
+
+test('mientras escucha muestra el nivel de la guitarra, también antes del primer compás', async () => {
+  const { actual } = montar()
+  expect(actual().nivel).toBe(0)
+  await act(async () => void (await actual().encender()))
+  await pasar(200)
+  expect(actual().nivel).toBe(0)
+  suena = DO
+  await pasar(200)
+  expect(actual().nivel).toBeGreaterThan(0)
+  // Baja poco a poco: un hueco de una décima no debe parecer un silencio.
+  const alto = actual().nivel
+  suena = []
+  await pasar(100)
+  expect(actual().nivel).toBe(alto - 1)
+  await pasar(500)
+  expect(actual().nivel).toBe(0)
+})
+
+test('al apagar, el nivel vuelve a cero', async () => {
+  const { actual } = montar()
+  await act(async () => void (await actual().encender()))
+  suena = DO
+  await pasar(200)
+  act(() => actual().apagar())
+  expect(actual().nivel).toBe(0)
+})
+
+test('dice que suena el acorde sin esperar a que acabe el compás', async () => {
+  const { actual, refrescar } = montar()
+  await act(async () => void (await actual().encender()))
+  suena = DO
+  turno = { n: 0, esperado: 'C', otro: 'G' }
+  refrescar()
+  expect(actual().suena).toBe(false)
+  await pasar(800)
+  expect(actual().suena).toBe(true)
+  expect(actual().compases).toEqual([])
+  // En cuanto toca el siguiente, hay que volver a ganárselo.
+  turno = { n: 1, esperado: 'G', otro: 'C' }
+  refrescar()
+  expect(actual().suena).toBe(false)
+  await pasar(1000)
+  expect(actual().suena).toBe(false) // no cambió de acorde
+  expect(actual().nivel).toBeGreaterThan(0)
 })
 
 test('al salir de la pantalla suelta el micrófono', async () => {
