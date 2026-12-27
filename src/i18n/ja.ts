@@ -1,7 +1,7 @@
 import type { Textos } from './es'
 
 export const ja: Textos = {
-  pestanas: { metronomo: 'メトロノーム', afinador: 'チューナー', acordes: 'コード', rutina: 'ルーティン', perfil: 'プロフィール' },
+  pestanas: { metronomo: 'メトロノーム', afinador: 'チューナー', acordes: 'コード', rutina: 'ルーティン', entrenador: 'チェンジ練習', canciones: 'マイソング', perfil: 'プロフィール' },
   herramientas: 'ツール',
   cerrar: '閉じる',
   minutos: (n) => `${n}分`,
@@ -81,9 +81,7 @@ export const ja: Textos = {
 
   entrenador: {
     titulo: 'コードチェンジ練習',
-    entrada: 'Akogi が音を聴いて、テンポを調整します',
     llevas: (hechos, total) => `今日 ${hechos} / ${total}`,
-    planHecho: '今日の分は完了',
     hoy: '今日の練習',
     siguientes: 'ほかに練習中',
     hecho: '完了',
@@ -96,8 +94,6 @@ export const ja: Textos = {
     bpm: (n) => `${n} BPM`,
     y: (a, b) => `${a}と${b}`,
     elegir: 'ほかのコードを選ぶ',
-    practicarMinuto: '1分間練習する',
-    conPro: 'Akogi PRO で使えるもの',
     bloqueado: 'ロック中',
     escucha: {
       opcion: 'ギターの音を聴き取る',
@@ -113,7 +109,6 @@ export const ja: Textos = {
       cuesta: (acorde, bien, total) => `${acorde} を重点的に：${total}回中${bien}回できました。`,
     },
     terminado: '今日はここまで。また明日、少しだけ。',
-    terminadoLibre: '今日の分は完了です。いつでも繰り返せます。',
 
     escuchar: (acorde) => `${acorde}を聴く`,
     consejos: {
@@ -204,6 +199,7 @@ export const ja: Textos = {
     reintentar: '再試行',
     fallo: '購入を完了できませんでした。もう一度お試しください。',
     gracias: 'ありがとうございます！Akogi PRO が使えるようになりました。',
+    donde: '「チェンジ練習」と「マイソング」は、画面上のタブから開けます。',
     seguir: '続ける',
     invitacion: {
       afinada: 'チューニング完了！',
@@ -216,8 +212,6 @@ export const ja: Textos = {
 
   canciones: {
     titulo: 'マイソング',
-    entrada: '曲を読み込んで練習しよう',
-    cuantas: (n) => `${n}曲`,
     gratis: (n, total) => `無料枠 ${n}/${total}曲`,
     importar: 'ファイルを読み込む',
     escribir: '貼り付け・入力',
