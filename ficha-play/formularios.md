@@ -1,6 +1,6 @@
 # Respuestas para Play Console
 
-Reflejan la versión 1.1.0. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
+Reflejan la versión 3.0.0. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
 Los nombres de los menús pueden variar un poco.
 
 ## Antes de empezar
@@ -24,8 +24,8 @@ Los nombres de los menús pueden variar un poco.
 
 | Pregunta | Respuesta |
 | --- | --- |
-| Acceso a la app | Todas las funciones están disponibles sin acceso especial. Iniciar sesión es opcional y vale cualquier cuenta de Google. |
-| Anuncios | No. Cámbialo a Sí en la primera versión que los lleve. |
+| Acceso a la app | Todas las funciones están disponibles sin acceso especial, y la compra está en el botón PRO, arriba a la derecha. Iniciar sesión es opcional y vale cualquier cuenta de Google. |
+| Anuncios | No. Cámbialo a Sí en la primera versión que los lleve. La pantalla de Akogi PRO promete «Sin anuncios»: quien lo compró no debe verlos nunca. |
 | ID de publicidad | No se usa |
 | Público objetivo | 13 años o más. Incluir a menores de 13 activa las normas de Familias. |
 | Noticias, salud, finanzas, gobierno | No |
@@ -62,7 +62,7 @@ Para cada dato de esta tabla: **recopilado sí, compartido no, tratamiento efím
 
 La dirección IP que queda en los registros de Supabase no tiene casilla propia en el formulario. Está explicada en la política.
 
-## Compra de Akogi completo
+## Compra de Akogi PRO
 
 Google no deja crear el producto hasta que haya una versión subida que ya lleve el sistema de cobro (la 1.1.0 lo lleva).
 
@@ -73,7 +73,7 @@ Google no deja crear el producto hasta que haya una versión subida que ya lleve
 | Campo | Valor |
 | --- | --- |
 | ID del producto | `entrenador`, escrito así: la app lo busca con ese nombre y después no se puede cambiar |
-| Nombre | Akogi completo · Full Akogi · Akogi completo · Akogi フル版 |
+| Nombre | Akogi PRO, igual en todos los idiomas |
 | Descripción | Practica cualquier cambio entre los 36 acordes, con un plan diario y repasos, y guarda todas las canciones que quieras. |
 | Precio | 6,99 USD. En Latinoamérica, el equivalente a unos 3,99 USD. La app enseña el precio que pongas aquí. |
 
