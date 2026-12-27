@@ -419,6 +419,8 @@ export const en: Textos = {
     practica: 'Practice',
     audio: 'Tuner and audio',
     datos: 'Data',
+    ayuda: 'Help and privacy',
+    privacidad: 'Akogi has no analytics or tracking, and it never sends error reports on its own. Your data stays on this device, except for the cloud backup if you connect Google, which you can delete anytime.',
     recordatorio: 'Daily reminder',
     recordatorioDetalle: 'Only on days you haven’t practiced yet.',
     avisosWeb: 'Saved here; notifications arrive in the Android app.',
@@ -464,6 +466,24 @@ export const en: Textos = {
       ume: 'Ume — Soft plum',
       washi: 'Washi — Day / cream paper',
     },
+  },
+
+  reporte: {
+    titulo: 'Report a problem',
+    intro: 'Akogi sends nothing on its own: you decide what to tell us and whether to send it.',
+    descripcion: 'What happened? (optional)',
+    ejemplo: 'For example: the tuner stops when I rotate my phone.',
+    tecnicos: 'Include technical error data (no personal data)',
+    tecnicosDetalle: 'Version, system, screen, language, theme, recent errors and the last sections you used.',
+    ver: 'See what will be sent',
+    vacio: 'Nothing yet. Write what happened or include the technical data.',
+    correo: 'Open my email',
+    copiar: 'Copy',
+    noEnviar: 'Don’t send',
+    nota: (correo: string) => `Your email app will open with the message already written to ${correo}. Nothing leaves until you send it there. When you do, we’ll see your email address.`,
+    copiado: 'Copied. Nothing has been sent.',
+    errorCopiar: 'Couldn’t copy. Open “See what will be sent” and press and hold the text.',
+    fallo: { titulo: 'Something went wrong', texto: 'Akogi ran into an error and can’t continue. Anything already saved is still on your device.', reabrir: 'Reopen Akogi' },
   },
 
   avisos: {
@@ -554,9 +574,9 @@ export const en: Textos = {
     privacidad: {
       titulo: 'Your privacy comes first',
       puntos: [
-        { titulo: 'On your device', texto: 'Your practice and settings are saved here. You can delete them anytime.' },
+        { titulo: 'On your device', texto: 'Your practice and settings are saved here. No tracking, and only you can send an error report.' },
         { titulo: 'Microphone', texto: 'It only listens in the tuner and the trainer, while you use them. It never records or sends the sound.' },
-        { titulo: 'Google, only if you want', texto: 'Backs up your practice, routine and preferences, with the name, email and photo from your account.' },
+        { titulo: 'Google, only if you want', texto: 'Backs up your practice, routine and preferences, with your name, email and photo. Delete it all anytime.' },
       ],
     },
   },
@@ -589,6 +609,6 @@ export const en: Textos = {
     salir: 'Sign out',
     estados: { local: 'Local only', sincronizando: 'Syncing...', sincronizado: 'Synced' },
     fallo: 'Something went wrong. Please try again.',
-    detalle: 'Optional: backs up your sessions, streak and routine to your account, plus your name, goal, theme and automatic tracking.',
+    detalle: 'Optional: backs up your sessions, streak, routine, trainer results and preferences to the cloud, with the name, email and photo from your Google account. You can delete it all anytime in Settings → Data.',
   },
 }
