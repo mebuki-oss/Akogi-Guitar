@@ -35,7 +35,10 @@ Chords
 Major, minor and seventh chords for all 12 notes, with different positions on the neck. Each finger has its own color, so you can see at a glance where it goes, and you can hear how the chord sounds.
 
 Chord change trainer
-Practice moving between two chords for one minute at a time. Akogi sets the beat, tells you when to change, and can listen to your guitar to count the chords you get right. You decide how it went, and the tempo goes up or down to match. The change between C and G is free. A one-time purchase, with no subscription, unlocks any change between all 36 chords, a daily plan of about five minutes and reviews of what you’ve mastered.
+Practice moving between two chords for one minute at a time. Akogi sets the beat, tells you when to change, and can listen to your guitar to count the chords you get right. You decide how it went, and the tempo goes up or down to match. The change between C and G is free. A one-time purchase, with no subscription, unlocks any change between all 36 chords, a daily plan of about five minutes, reviews of what you’ve mastered and unlimited songs.
+
+Your songs
+Import your songs from .cho, .chordpro or .txt files, or paste the lyrics with their chords. Akogi shows the chords above the words and a diagram of each one you can tap to hear. Change the key, find the capo position that gives you the easiest chords, and let the lyrics scroll on their own while you play. Save up to 3 songs for free, and export them whenever you like.
 
 Daily practice
 Build your routine, check off each task and log your sessions. A friendly guitar pick keeps you company and celebrates when you reach your daily goal. See your streak and a map of your last 12 weeks.
@@ -91,7 +94,10 @@ Acordes
 Acordes mayores, menores y de séptima en las 12 notas, con distintas posiciones en el mástil. Cada dedo tiene su color, así que ves al momento dónde va, y puedes escuchar cómo suena el acorde.
 
 Entrenador de cambios
-Practica el paso de un acorde a otro, minuto a minuto. Akogi marca el pulso, te avisa cuándo cambiar y puede escuchar tu guitarra para contar los acordes que te salen. Tú decides cómo te salió, y el ritmo sube o baja según lo que digas. El cambio entre Do y Sol es gratis. Con un solo pago, sin suscripción, tienes cualquier cambio entre los 36 acordes, un plan diario de unos cinco minutos y repasos de lo que ya dominas.
+Practica el paso de un acorde a otro, minuto a minuto. Akogi marca el pulso, te avisa cuándo cambiar y puede escuchar tu guitarra para contar los acordes que te salen. Tú decides cómo te salió, y el ritmo sube o baja según lo que digas. El cambio entre Do y Sol es gratis. Con un solo pago, sin suscripción, tienes cualquier cambio entre los 36 acordes, un plan diario de unos cinco minutos, repasos de lo que ya dominas y canciones sin límite.
+
+Tus canciones
+Importa tus canciones desde archivos .cho, .chordpro o .txt, o pega la letra con sus acordes. Akogi pone los acordes encima de las palabras y un diagrama de cada uno, que suena al tocarlo. Cambia el tono, encuentra la cejilla que te deja los acordes más fáciles y deja que la letra avance sola mientras tocas. Guarda hasta 3 canciones gratis y expórtalas cuando quieras.
 
 Práctica diaria
 Crea tu rutina, marca cada tarea y registra tus sesiones. Una púa muy simpática te acompaña y celebra contigo cuando cumples tu meta del día. Mira tu racha y un mapa de tus últimas 12 semanas.
@@ -147,7 +153,10 @@ Acordes
 Acordes maiores, menores e com sétima nas 12 notas, com diferentes posições no braço. Cada dedo tem sua cor, para você ver na hora onde ele vai, e dá para ouvir como o acorde soa.
 
 Treino de trocas de acorde
-Pratique a passagem de um acorde a outro, um minuto por vez. O Akogi marca o pulso, avisa a hora de trocar e pode ouvir seu violão para contar os acordes que você acerta. Você decide como foi, e o ritmo aumenta ou diminui conforme a resposta. A troca entre Dó e Sol é grátis. Com um único pagamento, sem assinatura, você libera qualquer troca entre os 36 acordes, um plano diário de uns cinco minutos e revisões do que já domina.
+Pratique a passagem de um acorde a outro, um minuto por vez. O Akogi marca o pulso, avisa a hora de trocar e pode ouvir seu violão para contar os acordes que você acerta. Você decide como foi, e o ritmo aumenta ou diminui conforme a resposta. A troca entre Dó e Sol é grátis. Com um único pagamento, sem assinatura, você libera qualquer troca entre os 36 acordes, um plano diário de uns cinco minutos, revisões do que já domina e músicas sem limite.
+
+Suas músicas
+Importe suas músicas de arquivos .cho, .chordpro ou .txt, ou cole a letra com os acordes. O Akogi mostra os acordes acima das palavras e um diagrama de cada um, que soa quando você toca nele. Mude o tom, encontre a posição do capotraste com os acordes mais fáceis e deixe a letra rolar sozinha enquanto você toca. Salve até 3 músicas grátis e exporte quando quiser.
 
 Prática diária
 Monte sua rotina, marque cada tarefa e registre suas sessões. Uma palheta simpática acompanha você e comemora quando a meta do dia é cumprida. Veja sua sequência e um mapa das últimas 12 semanas.
@@ -203,7 +212,10 @@ Akogiは、チューナー、メトロノーム、コード、毎日のルーテ
 12の音すべてのメジャー、マイナー、セブンスコードを、いろいろなポジションで確認できます。指ごとに色が違うので、どこを押さえるかがひと目でわかり、コードの響きも聞けます。
 
 コードチェンジ練習
-2つのコードの切り替えを、1分ずつ練習します。Akogiが拍を刻み、替えるタイミングを知らせます。ギターの音を聴き取って、弾けたコードを数えることもできます。出来ばえは自分で決め、それに合わせてテンポが上下します。CとGのチェンジは無料です。買い切りのフル版（定期購入ではありません）では、36種類のコードの自由な組み合わせ、1日約5分のプラン、マスターしたチェンジの復習が使えます。
+2つのコードの切り替えを、1分ずつ練習します。Akogiが拍を刻み、替えるタイミングを知らせます。ギターの音を聴き取って、弾けたコードを数えることもできます。出来ばえは自分で決め、それに合わせてテンポが上下します。CとGのチェンジは無料です。買い切りのフル版（定期購入ではありません）では、36種類のコードの自由な組み合わせ、1日約5分のプラン、マスターしたチェンジの復習、曲の無制限保存が使えます。
+
+マイソング
+.cho、.chordpro、.txt のファイルから曲を読み込むか、コード付きの歌詞を貼り付けられます。コードは歌詞の上に表示され、それぞれのダイアグラムをタップすると響きを聞けます。キーを変えたり、いちばん簡単なコードで弾けるカポの位置を探したり、弾いている間に歌詞を自動でスクロールさせたりできます。3曲まで無料で保存でき、いつでも書き出せます。
 
 毎日の練習
 ルーティンを作り、終わったらチェックを付けて、練習を記録しましょう。かわいいピックがそばで見守り、1日の目標を達成すると一緒に喜んでくれます。連続記録と、直近12週間の練習マップも確認できます。
