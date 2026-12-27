@@ -1,6 +1,6 @@
 # Respuestas para Play Console
 
-Reflejan la versión 3.0.0. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
+Reflejan la versión 4.3.0. Si cambia qué datos usa la app, o si se añaden anuncios, hay que actualizarlas junto con la política.
 Los nombres de los menús pueden variar un poco.
 
 ## Antes de empezar
@@ -33,7 +33,7 @@ Los nombres de los menús pueden variar un poco.
 
 ## Seguridad de los datos
 
-Solo cuenta como «recopilado» lo que sale del dispositivo. Sin iniciar sesión no sale nada, por eso todo es **opcional**.
+Solo cuenta como «recopilado» lo que sale del dispositivo. Sin iniciar sesión ni mandar un reporte no sale nada, por eso todo es **opcional**.
 
 | Pregunta | Respuesta |
 | --- | --- |
@@ -53,6 +53,10 @@ Para cada dato de esta tabla: **recopilado sí, compartido no, tratamiento efím
 | Información personal → Otra información | Enlace a la foto de perfil de Google | Gestión de la cuenta |
 | Actividad en la app → Interacciones con la app | Sesiones que se registran solas, meta y preferencias | Funciones de la app |
 | Actividad en la app → Otro contenido generado por usuarios | Sesiones, notas y rutina | Funciones de la app |
+| Información y rendimiento de la app → Registros de fallos | Los últimos errores, si alguien los incluye en un reporte | Analíticas |
+| Información y rendimiento de la app → Diagnóstico | Versión, sistema, pantalla, idioma, tema y últimas secciones usadas, si alguien los incluye en un reporte | Analíticas |
+
+**Los fallos y el diagnóstico nunca se envían solos.** Van en un correo que la persona revisa y manda desde su propia app, con esos datos apagados de entrada. El formulario no habla de ese caso, así que se declaran por prudencia. La finalidad es «Analíticas» porque ahí mete Google «diagnosticar y corregir errores»; Akogi no lleva analítica de uso.
 
 **No marques «Archivos de audio».** El micrófono se analiza en el dispositivo y el sonido no se envía.
 
