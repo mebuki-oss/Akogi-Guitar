@@ -23,7 +23,8 @@ beforeEach(() => {
 })
 
 /** Una pantalla de 800 con 1000 de contenido. Como en los navegadores, solo se desplaza por píxeles enteros. */
-function montar(velocidad = 10) {
+function montar(porSegundo: number) {
+  const medir = () => porSegundo
   const caja = document.createElement('div')
   const pie = caja.appendChild(document.createElement('footer'))
   let y = 0
@@ -33,12 +34,12 @@ function montar(velocidad = 10) {
     scrollTop: { get: () => y, set: (v: number) => { y = Math.min(200, Math.floor(v)) } },
   })
   const ref = { current: caja }
-  const hook = montarHook(() => useAvance(ref, velocidad))
+  const hook = montarHook(() => useAvance(ref, medir))
   return { caja, pie, activo: () => hook.actual()[0], cambiar: (si: boolean) => act(() => hook.actual()[1](si)) }
 }
 
-test('avanza según la velocidad y se detiene cuando se le pide', () => {
-  const { caja, cambiar } = montar(10)
+test('avanza lo que se le pide y se detiene cuando se le pide', () => {
+  const { caja, cambiar } = montar(20)
   pasar(1)
   expect(caja.scrollTop).toBe(0)
   cambiar(true)
@@ -51,14 +52,14 @@ test('avanza según la velocidad y se detiene cuando se le pide', () => {
 })
 
 test('despacio también avanza, aunque cada paso sea menor que un píxel', () => {
-  const { caja, cambiar } = montar(1)
+  const { caja, cambiar } = montar(2)
   cambiar(true)
   pasar(5)
   expect(caja.scrollTop).toBeGreaterThanOrEqual(9)
 })
 
 test('con el dedo se para, y sigue desde donde se dejó', () => {
-  const { caja, cambiar } = montar(10)
+  const { caja, cambiar } = montar(20)
   cambiar(true)
   pasar(1)
   caja.dispatchEvent(new Event('touchstart'))
@@ -73,7 +74,7 @@ test('con el dedo se para, y sigue desde donde se dejó', () => {
 })
 
 test('tocar los controles no lo frena', () => {
-  const { caja, pie, cambiar } = montar(10)
+  const { caja, pie, cambiar } = montar(20)
   cambiar(true)
   pie.dispatchEvent(new Event('touchstart', { bubbles: true }))
   pasar(1)
@@ -81,7 +82,7 @@ test('tocar los controles no lo frena', () => {
 })
 
 test('al llegar al final se apaga solo', () => {
-  const { caja, activo, cambiar } = montar(20)
+  const { caja, activo, cambiar } = montar(40)
   cambiar(true)
   pasar(6)
   expect(caja.scrollTop).toBeGreaterThanOrEqual(199)
