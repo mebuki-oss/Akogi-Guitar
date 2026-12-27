@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BANDA, crearDetector } from '../audio/detector'
-import { abrirMicrofono, tipoError, type ErrorMicro, type EstadoMicro } from '../audio/microfono'
+import { abrirMicrofono, barras, tipoError, type ErrorMicro, type EstadoMicro } from '../audio/microfono'
 import { cuerdaMasCercana } from '../datos/afinacion'
 
 export type { EstadoMicro }
 export type Lectura = { indice: number; cents: number; frecuencia: number }
 
 const INTERVALO = 50
-
-/** Nivel de entrada, de 0 a 4 barras. */
-const barras = (pico: number) => Math.max(0, Math.min(4, Math.round((20 * Math.log10(pico || 1e-6) + 58) / 11)))
 
 export function useAfinador() {
   const [estado, setEstado] = useState<EstadoMicro>('apagado')
