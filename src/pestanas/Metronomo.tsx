@@ -1,3 +1,4 @@
+import { useEffect, useEffectEvent } from 'react'
 import { Boton } from '../componentes/Boton'
 import { Pendulo } from '../componentes/Pendulo'
 import { Pulsos } from '../componentes/Pulsos'
@@ -8,10 +9,12 @@ import { useBarraEspaciadora } from '../hooks/useBarraEspaciadora'
 import { useMetronomo } from '../hooks/useMetronomo'
 import { useRegistroAutomatico } from '../hooks/useRegistroAutomatico'
 
-export function Metronomo() {
+export function Metronomo({ tapada }: { tapada: boolean }) {
   const { t } = useTranslation()
   const { bpm, compas, activo, pulso, alternar, cambiarBpm, cambiarCompas, marcarToque } = useMetronomo()
   useBarraEspaciadora(alternar)
+  const parar = useEffectEvent(() => { if (activo) void alternar() })
+  useEffect(() => { if (tapada) parar() }, [tapada]) // en Akogi PRO suenan otros metrónomos
   useRegistroAutomatico('Metrónomo', activo)
 
   return (
