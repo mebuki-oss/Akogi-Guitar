@@ -14,11 +14,17 @@ export interface Turno {
   otro: string
 }
 
-/** Escucha la guitarra durante un ejercicio y anota, compás a compás, si sonó el acorde que tocaba. */
+/**
+ * Escucha la guitarra durante un ejercicio y anota, compás a compás, si sonó el acorde que tocaba.
+ * Mientras tanto da el `nivel` de la guitarra, de 0 a 4, y si ya `suena` el acorde de este compás.
+ */
 export function useEscucha(turno: Turno | null) {
   const [estado, setEstado] = useState<EstadoMicro>('apagado')
   const [error, setError] = useState<ErrorMicro | null>(null)
   const [compases, setCompases] = useState<Veredicto[]>([])
+  const [nivel, setNivel] = useState(0)
+  const [logrado, setLogrado] = useState<number | null>(null) // el compás en el que ya se oye su acorde
+  const actual = useRef<Turno | null>(null)
   const oido = useRef<ReturnType<typeof crearOido> | null>(null)
   const desde = useRef(Infinity) // a partir de cuándo lo que se oye es de este compás
   const limpiar = useRef<(() => void) | null>(null)
@@ -30,6 +36,7 @@ export function useEscucha(turno: Turno | null) {
     limpiar.current = null
     oido.current = null
     setEstado('apagado')
+    setNivel(0)
   }, [])
 
   /** Hay que llamarlo dentro del toque del usuario. */
@@ -38,6 +45,7 @@ export function useEscucha(turno: Turno | null) {
     const sigue = () => propia === sesion.current
     setError(null)
     setCompases([])
+    setLogrado(null)
     setEstado('pidiendo')
     try {
       const micro = await abrirMicrofono({
@@ -56,9 +64,13 @@ export function useEscucha(turno: Turno | null) {
       const nuevo = crearOido(micro.contexto.sampleRate, ajustesLocales().a4)
       const reloj = setInterval(() => {
         const ahora = performance.now()
-        if (!micro.revisar(ahora) || ahora < desde.current) return
+        if (!micro.revisar(ahora)) return setNivel(0)
         analizador.getFloatFrequencyData(espectro)
-        nuevo.oir(espectro)
+        const cuenta = ahora >= desde.current
+        const oida = nuevo.oir(espectro, cuenta)
+        setNivel((antes) => Math.max(oida, antes - 1)) // baja poco a poco: el clic puede tapar la guitarra un instante
+        const turno = actual.current
+        if (cuenta && turno) setLogrado(nuevo.comoVa(turno.esperado, turno.otro) === 'bien' ? turno.n : null)
       }, INTERVALO)
 
       oido.current = nuevo
@@ -80,9 +92,11 @@ export function useEscucha(turno: Turno | null) {
   useEffect(() => {
     if (n === undefined) return
     oido.current?.vaciar()
+    actual.current = { n, esperado: esperado!, otro: otro! }
     desde.current = performance.now() + ESPERA
     return () => {
       desde.current = Infinity
+      actual.current = null
       const veredicto = oido.current?.juzgar(esperado!, otro!)
       if (veredicto) setCompases((lista) => Object.assign([...lista], { [n]: veredicto }))
     }
@@ -90,5 +104,5 @@ export function useEscucha(turno: Turno | null) {
 
   useEffect(() => apagar, [apagar])
 
-  return { estado, error, compases, encender, apagar }
+  return { estado, error, compases, nivel, suena: n !== undefined && logrado === n, encender, apagar }
 }
