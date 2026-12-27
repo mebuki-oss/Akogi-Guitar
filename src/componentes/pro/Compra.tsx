@@ -32,9 +32,12 @@ export function Compra() {
         {pendiente ? (
           <p role="status" className="py-3 text-center text-balance apaisado:grow">{t.pro.pendiente}</p>
         ) : precio ? (
-          <Boton variante="principal" className="min-h-14 !rounded-2xl apaisado:min-h-12 apaisado:grow" disabled={ocupado} onClick={() => void hacer(comprar, null)}>
-            {ocupado ? t.pro.pagando : t.pro.comprar(precio)}
-          </Boton>
+          <>
+            <Boton variante="principal" className="min-h-14 !rounded-2xl apaisado:min-h-12 apaisado:grow" disabled={ocupado} onClick={() => void hacer(comprar, null)}>
+              {ocupado ? t.pro.pagando : t.pro.comprar(precio)}
+            </Boton>
+            <p className="pt-1 text-center text-sm font-medium apaisado:pt-0">{t.pro.pagoUnico}</p>
+          </>
         ) : (
           <>
             <p role="status" className="mb-1 text-center text-sm text-balance text-polvo apaisado:flex-1">{ocupado ? t.pro.consultando : t.pro.sinTienda}</p>
