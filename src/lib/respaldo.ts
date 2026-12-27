@@ -43,22 +43,29 @@ export async function leerRespaldo(archivo: File): Promise<Respaldo> {
   return d
 }
 
-/** Reemplaza los datos locales. Cada almacén vuelve a validar lo suyo al leerlo. */
+/**
+ * Reemplaza los datos locales. Cada almacén vuelve a validar lo suyo al leerlo.
+ * O entra todo o no cambia nada: si no hay espacio, devuelve lo que había y lanza el error.
+ */
 export function restaurarRespaldo({ practica, tema, idioma, ajustes, canciones: lista }: Respaldo) {
   const nombre = typeof practica.nombre === 'string' ? practica.nombre.slice(0, 24) : undefined
-  // Lo más grande va primero: si no cabe, falla antes de tocar lo demás.
-  const antes = canciones()
-  const ponerCanciones = (c: unknown[]) => localStorage.setItem(`${PREFIJO}canciones`, JSON.stringify(c))
-  if (Array.isArray(lista)) ponerCanciones(lista) // los respaldos antiguos no las traen: se quedan las que hay
+  const nuevo: Record<string, string> = {
+    practica: JSON.stringify({ ...prepararRespaldo(practica), nombre }),
+    ajustes: JSON.stringify(ajustes ?? {}),
+  }
+  if (Array.isArray(lista)) nuevo.canciones = JSON.stringify(lista) // los respaldos antiguos no las traen: se quedan las que hay
+  if (buscarTema(tema)) nuevo.tema = buscarTema(tema)!
+  if (typeof idioma === 'string') nuevo.idioma = idioma
+
+  const claves = Object.keys(nuevo).map((c) => PREFIJO + c)
+  const antes = claves.map((c) => localStorage.getItem(c))
   try {
-    localStorage.setItem(`${PREFIJO}practica`, JSON.stringify({ ...prepararRespaldo(practica), nombre }))
+    for (const [c, valor] of Object.entries(nuevo)) localStorage.setItem(PREFIJO + c, valor)
   } catch (e) {
-    ponerCanciones(antes)
+    claves.forEach((c) => localStorage.removeItem(c)) // primero se hace sitio: lo de antes ya cabía
+    claves.forEach((c, i) => antes[i] !== null && localStorage.setItem(c, antes[i]))
     throw e
   }
-  localStorage.setItem(`${PREFIJO}ajustes`, JSON.stringify(ajustes ?? {}))
-  if (buscarTema(tema)) localStorage.setItem(`${PREFIJO}tema`, buscarTema(tema)!)
-  if (typeof idioma === 'string') localStorage.setItem(`${PREFIJO}idioma`, idioma)
   localStorage.removeItem(`${PREFIJO}cuenta`) // lo restaurado es de quien lo restaura
   window.dispatchEvent(new StorageEvent('storage', { key: null })) // todos los almacenes releen
   marcarCambio()
