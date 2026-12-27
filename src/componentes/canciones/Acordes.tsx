@@ -5,21 +5,27 @@ import { usePulsaciones } from '../../hooks/usePulsaciones'
 import { useTranslation } from '../../i18n'
 import { Diapason } from '../Diapason'
 
-const CAJA = 'flex w-28 shrink-0 flex-col items-center rounded-2xl bg-felpa px-1 pt-2 pb-1 apaisado:w-24'
+const CAJA = 'flex shrink-0 flex-col items-center rounded-2xl bg-felpa px-1 pt-2 pb-1'
 
-function Acorde({ acorde }: { acorde: string }) {
+/** Un diagrama que suena al tocarlo; si no hay postura, solo el nombre. */
+export function Acorde({ acorde, etiqueta, className = 'w-28 apaisado:w-24' }: { acorde: string; etiqueta?: string; className?: string }) {
   const { t } = useTranslation()
   const nombre = useAcordes()(acorde)
   const { pulsaciones, alPulsar } = usePulsaciones()
   const posicion = formaDe(acorde)
-  const titulo = <span className="max-w-full truncate px-1 font-partitura text-xl leading-tight font-bold">{nombre}</span>
-  if (!posicion) return <div className={`${CAJA} justify-center`}>{titulo}</div>
+  const titulo = (
+    <>
+      {etiqueta && <span className="text-sm text-polvo">{etiqueta}</span>}
+      <span className="max-w-full truncate px-1 font-partitura text-xl leading-tight font-bold">{nombre}</span>
+    </>
+  )
+  if (!posicion) return <div className={`${CAJA} justify-center ${className}`}>{titulo}</div>
   return (
     <button
       type="button"
-      aria-label={t.entrenador.escuchar(nombre)}
+      aria-label={`${etiqueta ? `${etiqueta}: ` : ''}${t.entrenador.escuchar(nombre)}`}
       onClick={() => void cargarSonido().then((s) => s.rasguear(posicion, alPulsar)).catch(() => {})}
-      className={`${CAJA} transition-colors active:bg-felpa-2`}
+      className={`${CAJA} transition-colors active:bg-felpa-2 ${className}`}
     >
       {titulo}
       <span className="mt-1 block w-full" aria-hidden="true"><Diapason posicion={posicion} pulsaciones={pulsaciones} descripcion="" /></span>
