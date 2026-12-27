@@ -1,10 +1,11 @@
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useAcordes } from '../../hooks/useAcordes'
 import { useAvance } from '../../hooks/useAvance'
 import { useRegistroAutomatico } from '../../hooks/useRegistroAutomatico'
 import { useTranslation } from '../../i18n'
 import { nombreTono } from '../../lib/acordeTexto'
+import { partesDe, todosLosAcordes } from '../../lib/cancion'
 import { ajustarCancion, montar, useCanciones, type Guardada } from '../../lib/cancionero'
 import { retenerPantalla } from '../../lib/pantalla'
 import { Completo } from '../entrenador/Completo'
@@ -18,19 +19,36 @@ import { Editor } from './Editor'
 import { Letra } from './Letra'
 import { Lista } from './Lista'
 import { Opciones } from './Opciones'
+import { Partes } from './Partes'
+import { PracticaParte } from './PracticaParte'
+import { Rasgueo } from './Rasgueo'
+import { Ritmo } from './Ritmo'
+
+/** Píxeles por segundo de cada punto de velocidad. */
+const PASO = 2
 
 /** Una canción lista para tocar. */
-function Cancion({ guardada, alVolver, alEditar }: { guardada: Guardada; alVolver: () => void; alEditar: () => void }) {
+function Cancion({ guardada, alVolver, alEditar, alPracticar }: { guardada: Guardada; alVolver: () => void; alEditar: () => void; alPracticar: (parte: number) => void }) {
   const { t } = useTranslation()
   const nombre = useAcordes()
-  const { id, titulo, artista, texto, transporte, cejilla: elegida, velocidad } = guardada
+  const { id, titulo, artista, velocidad } = guardada
   const dialogo = useRef<HTMLDialogElement>(null)
-  const [hoja, setHoja] = useState<'opciones' | 'cejilla' | null>(null)
-  const [avanzando, setAvanzando] = useAvance(dialogo, velocidad)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const { cancion, cejilla, tono, acordes, suenan } = useMemo(() => montar(guardada), [titulo, artista, texto, transporte, elegida])
+  const [hoja, setHoja] = useState<'opciones' | 'cejilla' | 'ritmo' | null>(null)
+  const { cancion, cejilla, tono, acordes, suenan, bpm, compas, pulsos } = useMemo(() => montar(guardada), [guardada])
+  const partes = useMemo(() => partesDe(cancion), [cancion])
+
+  const letra = useRef<HTMLDivElement>(null)
+  const cambios = useMemo(() => todosLosAcordes(cancion).length, [cancion])
+  const alRitmo = guardada.alRitmo && cambios > 0
+  // Al ritmo, la letra sube en lo que dura cada acorde lo que ocupa cada acorde, de media.
+  const medir = useCallback(
+    () => (alRitmo ? letra.current!.offsetHeight / cambios / ((pulsos * 60) / bpm) : velocidad * PASO),
+    [alRitmo, cambios, pulsos, bpm, velocidad],
+  )
+  const [avanzando, setAvanzando] = useAvance(dialogo, medir)
+  const [sonando, setSonando] = useState(false)
   useEffect(retenerPantalla, [])
-  useRegistroAutomatico('Canción', avanzando, true)
+  useRegistroAutomatico('Canción', avanzando || sonando, true)
   const cerrar = () => setHoja(null)
 
   return (
@@ -58,11 +76,32 @@ function Cancion({ guardada, alVolver, alEditar }: { guardada: Guardada; alVolve
           </button>
         </>
       )}
-      pie={<Controles guardada={guardada} tono={tono} cejilla={cejilla} avanzando={avanzando} alAvanzar={setAvanzando} alCejilla={() => setHoja('cejilla')} />}
+      pie={(
+        <Controles
+          guardada={guardada}
+          tono={tono}
+          cejilla={cejilla}
+          bpm={bpm}
+          compas={compas}
+          alRitmo={alRitmo}
+          avanzando={avanzando}
+          alAvanzar={setAvanzando}
+          alSonar={setSonando}
+          alCejilla={() => setHoja('cejilla')}
+          alAbrirRitmo={() => setHoja('ritmo')}
+        />
+      )}
     >
       <div className="entrar" style={{ '--desde': '16px' } as CSSProperties}>
         {acordes.length > 0 && <Acordes acordes={acordes} />}
-        <Letra lineas={cancion.lineas} />
+        {partes.length > 0 && <Partes partes={partes} alPracticar={alPracticar} />}
+        {cancion.rasgueo.trim() && (
+          <div className="mb-5 flex items-center gap-4">
+            <span className="text-sm text-polvo">{t.canciones.rasgueo}</span>
+            <Rasgueo patron={cancion.rasgueo} />
+          </div>
+        )}
+        <div ref={letra}><Letra lineas={cancion.lineas} /></div>
       </div>
       <Hoja titulo={t.canciones.opciones} abierta={hoja === 'opciones'} alCerrar={cerrar}>
         <Opciones guardada={guardada} alEditar={alEditar} alBorrar={alVolver} />
@@ -70,11 +109,14 @@ function Cancion({ guardada, alVolver, alEditar }: { guardada: Guardada; alVolve
       <Hoja titulo={t.canciones.cejilla} abierta={hoja === 'cejilla'} alCerrar={cerrar}>
         {tono && <Cejilla tono={tono} suenan={suenan} valor={cejilla} alCambiar={(n) => { ajustarCancion(id, { cejilla: n }); cerrar() }} />}
       </Hoja>
+      <Hoja titulo={t.canciones.ritmo} abierta={hoja === 'ritmo'} alCerrar={cerrar}>
+        <Ritmo guardada={guardada} bpm={bpm} compas={compas} rasgueo={cancion.rasgueo} conAcordes={cambios > 0} />
+      </Hoja>
     </PantallaCompleta>
   )
 }
 
-type Paso = { vista: 'lista'; primera?: boolean } | { vista: 'cancion'; id: string } | { vista: 'editor'; id?: string }
+type Paso = { vista: 'lista'; primera?: boolean } | { vista: 'cancion'; id: string } | { vista: 'parte'; id: string; parte: number } | { vista: 'editor'; id?: string }
 const LISTA: Paso = { vista: 'lista' }
 
 function Pantalla({ alCerrar }: { alCerrar: () => void }) {
@@ -88,7 +130,8 @@ function Pantalla({ alCerrar }: { alCerrar: () => void }) {
   const abrir = (id: string) => setPaso({ vista: 'cancion', id })
 
   if (paso.vista === 'cancion' && guardada)
-    return <Cancion key={guardada.id} guardada={guardada} alVolver={() => setPaso(LISTA)} alEditar={() => setPaso({ vista: 'editor', id: guardada.id })} />
+    return <Cancion key={guardada.id} guardada={guardada} alVolver={() => setPaso(LISTA)} alEditar={() => setPaso({ vista: 'editor', id: guardada.id })} alPracticar={(parte) => setPaso({ vista: 'parte', id: guardada.id, parte })} />
+  if (paso.vista === 'parte' && guardada) return <PracticaParte guardada={guardada} parte={paso.parte} alVolver={() => abrir(guardada.id)} />
 
   const editando = paso.vista === 'editor'
   const salir = () => (guardada ? abrir(guardada.id) : setPaso(LISTA))
