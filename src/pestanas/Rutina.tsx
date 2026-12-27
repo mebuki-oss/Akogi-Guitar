@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Boton } from '../componentes/Boton'
+import { Canciones } from '../componentes/canciones/Canciones'
 import { Entrenador } from '../componentes/entrenador/Entrenador'
 import { Avance } from '../componentes/practica/Avance'
 import { AvisoRegistro, type Registrada } from '../componentes/practica/AvisoRegistro'
@@ -32,6 +33,7 @@ export function VistaRutina() {
       <AvisoSinGuardar />
       <div className="flex flex-col gap-6 apaisado:gap-3">
         <Entrenador />
+        <Canciones />
         <Rutina datos={datos} hoy={hoy} />
       </div>
       <div className="flex flex-col apaisado:sticky apaisado:top-3 apaisado:col-start-2 apaisado:row-span-2 apaisado:row-start-1 apaisado:gap-4 apaisado:rounded-2xl apaisado:bg-felpa apaisado:p-4">
