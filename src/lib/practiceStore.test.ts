@@ -128,3 +128,13 @@ test('si quitó esa tarea de su rutina, no se anota nada', async () => {
   marcarTarea('cambios', 3)
   expect(obtenerEstado().datos.sesiones).toEqual([])
 })
+
+test('las progresiones y la subida automática se guardan junto a los cambios de siempre', async () => {
+  const { anotarIntento, obtenerEstado } = await abrir()
+  anotarIntento('C-G', 60, 'bien')
+  anotarIntento('G-D-Em-C', 60, 'bien', 5)
+  const { intentos } = obtenerEstado().datos
+  expect(intentos.map(({ par, salto }) => [par, salto])).toEqual([['C-G', undefined], ['G-D-Em-C', 5]])
+  expect('salto' in intentos[0]).toBe(false)
+  expect((await abrir()).obtenerEstado().datos.intentos).toEqual(intentos)
+})
