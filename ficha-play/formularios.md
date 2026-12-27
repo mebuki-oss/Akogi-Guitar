@@ -24,7 +24,7 @@ Los nombres de los menús pueden variar un poco.
 
 | Pregunta | Respuesta |
 | --- | --- |
-| Acceso a la app | Todas las funciones están disponibles sin acceso especial, y la compra está en el botón PRO, arriba a la derecha. Iniciar sesión es opcional y vale cualquier cuenta de Google. |
+| Acceso a la app | Todas las funciones están disponibles sin acceso especial, y la compra está en el botón PRO, arriba a la derecha. Al comprar, el botón desaparece y salen las pestañas Entrenador y Canciones. Iniciar sesión es opcional y vale cualquier cuenta de Google. |
 | Anuncios | No. Cámbialo a Sí en la primera versión que los lleve. La pantalla de Akogi PRO promete «Sin anuncios»: quien lo compró no debe verlos nunca. |
 | ID de publicidad | No se usa |
 | Público objetivo | 13 años o más. Incluir a menores de 13 activa las normas de Familias. |
