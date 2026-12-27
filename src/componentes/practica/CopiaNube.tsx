@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from '../../i18n'
+import { anotarFallo } from '../../lib/diagnostics'
 import { nubeDisponible } from '../../lib/supabase'
 import { entrarConGoogle, estadoNube, salir, suscribirNube } from '../../lib/sync'
 import { Boton } from '../Boton'
@@ -17,7 +18,8 @@ export function CopiaNube() {
     setFallo(false)
     try {
       await (conSesion ? salir() : entrarConGoogle())
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'cloud')
       setFallo(true)
     }
     setOcupado(false)
