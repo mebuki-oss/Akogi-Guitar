@@ -24,7 +24,7 @@ export function BotonMicrofono({ estado, nivel, encender, apagar }: Props) {
         // Barras de nivel: se ve de un vistazo que el micrófono oye algo.
         <span className="flex size-5 items-end justify-between" aria-hidden="true">
           {[1, 2, 3, 4].map((n) => (
-            <span key={n} className={`w-[3px] rounded-full transition-colors duration-100 ${n <= nivel ? 'bg-afinado' : 'bg-polvo/35'}`} style={{ height: `${n * 25}%` }} />
+            <span key={n} className={`w-[3px] rounded-full transition-colors duration-100 ${n <= nivel ? 'bg-afinado' : 'bg-polvo opacity-35'}`} style={{ height: `${n * 25}%` }} />
           ))}
         </span>
       ) : (
