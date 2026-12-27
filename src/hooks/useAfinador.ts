@@ -24,6 +24,7 @@ export function useAfinador() {
     setEstado('apagado')
     setLectura(null)
     setNivel(0)
+    setError(null)
   }, [])
 
   const encender = useCallback(async () => {
@@ -51,7 +52,11 @@ export function useAfinador() {
       const reloj = setInterval(() => {
         const ahora = performance.now()
         const pico = micro.revisar(ahora)
-        if (pico === null) return
+        if (pico === null) {
+          setLectura(null)
+          setNivel(0)
+          return
+        }
         setNivel(barras(pico))
         analizador.getFloatTimeDomainData(muestras)
         const frecuencia = detector.leer(muestras, ahora)
