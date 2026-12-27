@@ -30,7 +30,7 @@ export function FormularioSesion({ alRegistrar }: { alRegistrar: (categoria: Cat
         opciones={opciones}
         valor={categoria}
         alCambiar={setCategoria}
-        className="grid-cols-3 [&>button]:bg-estuche/50 [&>button]:px-1 apaisado:grid-cols-5"
+        className="grid-cols-3 [&>button]:bg-medio [&>button]:px-1 apaisado:grid-cols-5"
       />
       <div className="flex items-center justify-center gap-5">
         <Boton aria-label={t.practica.quitarCinco} className="size-14 !rounded-full !bg-estuche !px-0 !text-2xl" onClick={restar}>−</Boton>
