@@ -4,7 +4,7 @@ import { PAR_GRATIS } from '../../datos/cambios'
 import { useHoy, usePractica } from '../../hooks/usePractica'
 import { useTranslation } from '../../i18n'
 import { useCompra } from '../../lib/compras'
-import { BPM_INICIAL, BPM_META, cambiosDe, hechosHoy, planDe, type Oido } from '../../lib/entrenador'
+import { BPM_INICIAL, BPM_MAXIMO, BPM_META, cambiosDe, hechosHoy, planDe, type Oido } from '../../lib/entrenador'
 import { anotarIntento, claveFecha, marcarTarea, type Nota } from '../../lib/practiceStore'
 import { Boton } from '../Boton'
 import { PantallaCompleta } from '../PantallaCompleta'
@@ -63,14 +63,18 @@ function Pantalla({ inicio, alCerrar }: { inicio: Paso; alCerrar: () => void }) 
     else if (enInicio) alCerrar()
     else ir(inicio)
   }
-  const valorar = (par: string, bpm: number, nota: Nota, oido: Oido | null) => {
+  /** Devuelve si se sigue tocando, con el tempo `salto` más rápido, en vez de enseñar el resultado. */
+  const valorar = (par: string, bpm: number, nota: Nota, oido: Oido | null, salto?: number) => {
     const antes = de(par)?.dominado
-    anotarIntento(par, bpm, nota)
+    anotarIntento(par, bpm, nota, salto)
     // Con esto acaba el plan de hoy: la tarea de la rutina se marca con los minutos practicados.
     if (pendiente === par && plan.every((otro) => otro === par || hechos.has(otro)))
       marcarTarea(TAREA, intentos.filter((i) => i.nota !== 'fuera' && claveFecha(new Date(i.momento)) === hoy).length + 1)
+    const logro = !antes && nota === 'bien' && bpm >= BPM_META
+    if (salto && !logro && bpm < BPM_MAXIMO) return true
     // El almacén ya está al día; esta pantalla se entera al volver a dibujarse, junto con el paso nuevo.
-    ir({ vista: 'resultado', par, oido, logro: !antes && nota === 'bien' && bpm >= BPM_META })
+    ir({ vista: 'resultado', par, oido, logro })
+    return false
   }
 
   const titulo = paso.vista === 'practica' ? nombre(paso.par) : paso.vista === 'elegir' ? t.entrenador.elegir : t.entrenador.titulo
@@ -88,8 +92,10 @@ function Pantalla({ inicio, alCerrar }: { inicio: Paso; alCerrar: () => void }) 
           <Practica
             par={paso.par}
             cambio={de(paso.par)}
+            completo={completo}
             frenar={frenar}
-            alValorar={(bpm, nota, oido) => valorar(paso.par, bpm, nota, oido)}
+            alBloqueo={() => setBloqueo(true)}
+            alValorar={(bpm, nota, oido, salto) => valorar(paso.par, bpm, nota, oido, salto)}
             alQuitar={completo && de(paso.par) ? () => { anotarIntento(paso.par, de(paso.par)!.bpm, 'fuera'); ir(PLAN) } : undefined}
           />
         ) : paso.vista === 'elegir' ? (
