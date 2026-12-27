@@ -68,7 +68,7 @@ export function Lista({ alAbrir, alEscribir, alBloqueo }: { alAbrir: (id: string
               {resultado.sinHueco > 0 && (
                 <>
                   <p>{t.canciones.sinHueco(resultado.sinHueco)}</p>
-                  <Boton className="mt-2" aria-haspopup="dialog" onClick={alBloqueo}>{t.entrenador.completo.ver}</Boton>
+                  <Boton className="mt-2" aria-haspopup="dialog" onClick={alBloqueo}>{t.pro.ver}</Boton>
                 </>
               )}
             </>
