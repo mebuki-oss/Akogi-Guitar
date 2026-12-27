@@ -1,6 +1,6 @@
 /** Textos de referencia: los demás idiomas deben tener exactamente las mismas claves (tipo Textos). */
 export const es = {
-  pestanas: { metronomo: 'Metrónomo', afinador: 'Afinador', acordes: 'Acordes', rutina: 'Rutina', perfil: 'Perfil' },
+  pestanas: { metronomo: 'Metrónomo', afinador: 'Afinador', acordes: 'Acordes', rutina: 'Rutina', entrenador: 'Entrenador', canciones: 'Canciones', perfil: 'Perfil' },
   herramientas: 'Herramientas',
   cerrar: 'Cerrar',
   minutos: (n: number) => `${n} min`,
@@ -83,9 +83,7 @@ export const es = {
 
   entrenador: {
     titulo: 'Entrenador de cambios',
-    entrada: 'Akogi te escucha y ajusta el ritmo',
     llevas: (hechos: number, total: number) => `${hechos} de ${total} por hoy`,
-    planHecho: 'Listo por hoy',
     hoy: 'Hoy te toca',
     siguientes: 'También practicas',
     hecho: 'Hecho',
@@ -98,8 +96,6 @@ export const es = {
     bpm: (n: number) => `${n} BPM`,
     y: (a: string, b: string) => `${a} y ${b}`,
     elegir: 'Elegir otros acordes',
-    practicarMinuto: 'Practicar un minuto',
-    conPro: 'Con Akogi PRO',
     bloqueado: 'Bloqueado',
     escucha: {
       opcion: 'Escuchar mi guitarra',
@@ -115,7 +111,6 @@ export const es = {
       cuesta: (acorde: string, bien: number, total: number) => `Repasa ${acorde}: salió ${bien} de ${total} veces.`,
     },
     terminado: 'Eso era todo por hoy. Mañana, otro ratito.',
-    terminadoLibre: 'Hecho por hoy. Puedes repetirlo cuando quieras.',
 
     escuchar: (acorde: string) => `Escuchar ${acorde}`,
     consejos: {
@@ -207,6 +202,7 @@ export const es = {
     reintentar: 'Reintentar',
     fallo: 'No se pudo completar la compra. Inténtalo de nuevo.',
     gracias: '¡Gracias! Ya tienes Akogi PRO.',
+    donde: 'El entrenador y tus canciones están arriba, junto a las demás pestañas.',
     seguir: 'Seguir',
     invitacion: {
       afinada: '¡Guitarra afinada!',
@@ -219,8 +215,6 @@ export const es = {
 
   canciones: {
     titulo: 'Mis canciones',
-    entrada: 'Importa tus canciones y practícalas',
-    cuantas: (n: number) => `${n} ${n === 1 ? 'canción' : 'canciones'}`,
     gratis: (n: number, total: number) => `${n} de ${total} canciones gratis`,
     importar: 'Importar archivos',
     escribir: 'Pegar o escribir',
