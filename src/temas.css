@@ -1,6 +1,8 @@
 /*
  * Cada tema define los colores de marca; los nombres que usa la aplicación se derivan de ellos.
  * data-theme también sirve para una muestra suelta.
+ * Las mezclas van ya calculadas porque color-mix falta en los WebView anteriores a Chrome 111: --palisandro es --bg
+ * oscurecido; --medio, el punto entre --bg y --surface; --calor-1, 2 y 3, un 30, 53 y 76 % de --accent sobre --surface-2.
  */
 :root,
 [data-theme] {
@@ -13,7 +15,6 @@
   --polvo: var(--text-muted);
   --laton: var(--accent);
   --laton-2: var(--accent-2);
-  --palisandro: color-mix(in srgb, var(--bg) 60%, black);
   --por-afinar: var(--accent);
   --afinado: #6fe0a0;
   --alto: #ff9276;
@@ -21,15 +22,11 @@
   --tinta: var(--bg);
   --brillo: var(--text);
   --sombra: var(--palisandro);
-  --velo: color-mix(in srgb, var(--palisandro) 80%, transparent);
   --dedo-1: #e0b254;
   --dedo-2: #d97757;
   --dedo-3: #5fa895;
   --dedo-4: #a682b8;
   --calor-0: var(--surface-2);
-  --calor-1: color-mix(in oklab, var(--accent) 30%, var(--surface-2));
-  --calor-2: color-mix(in oklab, var(--accent) 53%, var(--surface-2));
-  --calor-3: color-mix(in oklab, var(--accent) 76%, var(--surface-2));
   --calor-4: var(--accent);
 }
 
@@ -43,6 +40,12 @@
   --text-muted: #B5A89B;
   --accent: #E2AA50;
   --accent-2: #D98570;
+  --palisandro: #0E0B0A;
+  --velo: #0E0B0ACC;
+  --medio: #1C1713;
+  --calor-1: #5D492F;
+  --calor-2: #86673A;
+  --calor-3: #B28745;
 }
 
 [data-theme='aizome'] {
@@ -54,6 +57,12 @@
   --text-muted: #A4AFC2;
   --accent: #E8B25D;
   --accent-2: #79A8DF;
+  --palisandro: #0B0D13;
+  --velo: #0B0D13CC;
+  --medio: #161B26;
+  --calor-1: #59524C;
+  --calor-2: #867155;
+  --calor-3: #B5905B;
 }
 
 [data-theme='koke'] {
@@ -65,6 +74,12 @@
   --text-muted: #9FB2A7;
   --accent: #98C9A3;
   --accent-2: #DFB46E;
+  --palisandro: #0B0E0D;
+  --velo: #0B0E0DCC;
+  --medio: #161D1A;
+  --calor-1: #445A4C;
+  --calor-2: #5E7D67;
+  --calor-3: #7AA184;
   /* El acento ya es verde: lo que falta por afinar va en dorado. */
   --por-afinar: var(--accent-2);
   --afinado: #6ff08c;
@@ -79,6 +94,12 @@
   --text-muted: #B7A5B2;
   --accent: #E59885;
   --accent-2: #E8BD68;
+  --palisandro: #0E0B0E;
+  --velo: #0E0B0ECC;
+  --medio: #1D161C;
+  --calor-1: #5F4346;
+  --calor-2: #895E5A;
+  --calor-3: #B57A6F;
   --alto: #ff7f8f;
 }
 
@@ -91,6 +112,10 @@
   --text-muted: #6A5F55;
   --accent: #9A5B0E;
   --accent-2: #B85A4A;
+  --medio: #FBF7F1;
+  --calor-1: #D5BB9F;
+  --calor-2: #C29B75;
+  --calor-3: #AF7C49;
   color-scheme: light;
   --palisandro: var(--surface);
   --afinado: #27704a;
