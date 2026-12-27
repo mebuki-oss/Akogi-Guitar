@@ -101,6 +101,8 @@ export const pt: Textos = {
       detalle: 'Conta os acordes que você acerta. O som não é gravado nem sai do celular.',
       permiso: 'Permita o microfone para o Akogi ouvir você',
       activa: 'Ouvindo',
+      oye: 'Estou ouvindo você',
+      suena: (acorde) => `Soou ${acorde}`,
       oidos: (bien, total) => `Ouvi bem ${bien} de ${total} acordes`,
       decide: 'Às vezes eu erro: você escolhe.',
       sinOir: 'Não ouvi você bem. Da próxima vez, deixe o celular mais perto do violão.',
