@@ -43,7 +43,7 @@ export default defineConfig(({ command, mode }) => {
       unstubGlobals: true,
       css: true, // sin esto llegan vacíos a compatibilidad.test.ts
       // Una nube inventada: las pruebas nunca hablan con la de verdad, aunque haya un .env.
-      env: { VITE_SUPABASE_URL: 'https://pruebas.invalid', VITE_SUPABASE_ANON_KEY: 'clave-de-prueba', VITE_GOOGLE_WEB_CLIENT_ID: '' },
+      env: { VITE_SUPABASE_URL: 'https://pruebas.invalid', VITE_SUPABASE_ANON_KEY: 'clave-de-prueba', VITE_GOOGLE_WEB_CLIENT_ID: '', VITE_CORREO: 'hola@pruebas.invalid' },
     },
   }
 })
