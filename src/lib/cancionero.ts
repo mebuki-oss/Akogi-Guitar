@@ -3,9 +3,10 @@
  * Se conserva el texto como llegó: si algo se lee mal, no se ha perdido nada.
  */
 import { useSyncExternalStore } from 'react'
+import { BPM_MAX, BPM_MIN, compasDe, COMPASES } from '../datos/compases'
 import { moverTono } from './acordeTexto'
 import { guardarArchivo } from './archivos'
-import { aChordPro, acordesDe, aTexto, CEJILLA_MAX, leerCancion, tonoReal, transportarCancion } from './cancion'
+import { aChordPro, acordesDe, aTexto, CEJILLA_MAX, leerCancion, RASGUEO_MAX, tonoReal, transportarCancion } from './cancion'
 import { estadoCompra } from './compras'
 
 export interface CancionNueva { titulo: string; artista: string; texto: string }
@@ -18,13 +19,24 @@ export interface Guardada extends CancionNueva {
   cejilla: number | null
   /** Del avance automático, de 1 a 20. */
   velocidad: number
+  /** Como la cejilla: null mientras valga lo que trae la canción. */
+  bpm: number | null
+  compas: string | null
+  rasgueo: string | null
+  /** Compases que dura cada acorde: las canciones no lo dicen. */
+  duracion: number
+  /** La letra avanza según el BPM, y no con la velocidad fija. */
+  alRitmo: boolean
 }
 
 const CLAVE = 'seis-cuerdas:canciones'
 export const CANCIONES_GRATIS = 3
 export const TEXTO_MAX = 100_000
 export const VELOCIDAD_MAX = 20
-const VELOCIDAD = 6
+export const DURACIONES = [0.5, 1, 2]
+/** Con el que suena el metrónomo si la canción no dice ninguno. */
+const BPM = 96
+const INICIO = { transporte: 0, cejilla: null, velocidad: 6, bpm: null, compas: null, rasgueo: null, duracion: 1, alRitmo: false }
 const oyentes = new Set<() => void>()
 
 const entero = (v: unknown, min: number, max: number, defecto: number) =>
@@ -41,7 +53,12 @@ function validar(v: unknown): Guardada | null {
     texto: c.texto,
     transporte: entero(c.transporte, -11, 11, 0),
     cejilla: c.cejilla == null ? null : entero(c.cejilla, 0, CEJILLA_MAX, 0),
-    velocidad: entero(c.velocidad, 1, VELOCIDAD_MAX, VELOCIDAD),
+    velocidad: entero(c.velocidad, 1, VELOCIDAD_MAX, INICIO.velocidad),
+    bpm: c.bpm == null ? null : entero(c.bpm, BPM_MIN, BPM_MAX, BPM),
+    compas: COMPASES.some((o) => o.nombre === c.compas) ? c.compas! : null,
+    rasgueo: typeof c.rasgueo === 'string' && /^[DUx -]*$/.test(c.rasgueo) ? c.rasgueo.slice(0, RASGUEO_MAX) : null,
+    duracion: DURACIONES.includes(c.duracion!) ? c.duracion! : INICIO.duracion,
+    alRitmo: c.alRitmo === true,
   }
 }
 
@@ -84,14 +101,14 @@ const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice
 
 /** Añade las que quepan y las devuelve. */
 export function anadirCanciones(nuevas: CancionNueva[]): Guardada[] {
-  const entran = nuevas.slice(0, huecos()).map((c) => ({ ...c, id: nuevoId(), momento: Date.now(), transporte: 0, cejilla: null, velocidad: VELOCIDAD }))
+  const entran = nuevas.slice(0, huecos()).map((c) => ({ ...c, id: nuevoId(), momento: Date.now(), ...INICIO }))
   if (entran.length) guardar([...estado, ...entran])
   return entran
 }
 const con = (id: string, cambio: Partial<Guardada>) => estado.map((c) => (c.id === id ? { ...c, ...cambio } : c))
 export const cambiarCancion = (id: string, cambio: CancionNueva) => guardar(con(id, cambio))
 /** Lo que se toca mientras se practica. Sin espacio, vale para esta visita. */
-export function ajustarCancion(id: string, cambio: Partial<Pick<Guardada, 'transporte' | 'cejilla' | 'velocidad'>>) {
+export function ajustarCancion(id: string, cambio: Partial<Omit<Guardada, keyof CancionNueva | 'id' | 'momento'>>) {
   const lista = con(id, cambio)
   try {
     guardar(lista)
@@ -143,15 +160,23 @@ export async function importarArchivos(archivos: File[]) {
 
 /* ---------- Tocar y exportar ---------- */
 
-/** La canción como se toca ahora: con el transporte y la cejilla elegidos. */
-export function montar({ titulo, artista, texto, transporte, cejilla: elegida }: Guardada) {
+/** La canción como se toca ahora: con el transporte, la cejilla y el ritmo elegidos. */
+export function montar({ titulo, artista, texto, transporte, cejilla: elegida, bpm, compas, rasgueo, duracion }: Guardada) {
   const original = leerCancion(texto)
   const cejilla = elegida ?? original.cejilla
   const real = tonoReal(original)
-  const cancion = { ...transportarCancion(original, original.cejilla + transporte - cejilla), titulo, artista, cejilla }
+  const cancion = {
+    ...transportarCancion(original, original.cejilla + transporte - cejilla),
+    titulo, artista, cejilla, bpm: bpm ?? original.bpm, compas: compas ?? original.compas, rasgueo: rasgueo ?? original.rasgueo,
+  }
+  const elCompas = compasDe(cancion.compas)
   return {
     cancion,
     cejilla,
+    bpm: cancion.bpm || BPM,
+    compas: elCompas,
+    /** Pulsos que dura cada acorde. Tres no se pueden partir por la mitad. */
+    pulsos: elCompas.acentos.length * (elCompas.acentos.length % 2 ? Math.max(1, duracion) : duracion),
     /** En el que suena, para cantar. */
     tono: real && moverTono(real, transporte),
     /** Los que se tocan, con la cejilla puesta. */
