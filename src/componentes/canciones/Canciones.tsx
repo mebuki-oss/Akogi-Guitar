@@ -8,10 +8,10 @@ import { nombreTono } from '../../lib/acordeTexto'
 import { partesDe, todosLosAcordes } from '../../lib/cancion'
 import { ajustarCancion, montar, useCanciones, type Guardada } from '../../lib/cancionero'
 import { retenerPantalla } from '../../lib/pantalla'
-import { Completo } from '../entrenador/Completo'
 import { Flecha } from '../entrenador/piezas'
 import { PantallaCompleta } from '../PantallaCompleta'
 import { Hoja } from '../practica/Hoja'
+import { Oferta } from '../pro/Oferta'
 import { Acordes } from './Acordes'
 import { Cejilla } from './Cejilla'
 import { Controles } from './Controles'
@@ -119,7 +119,7 @@ function Cancion({ guardada, alVolver, alEditar, alPracticar }: { guardada: Guar
 type Paso = { vista: 'lista'; primera?: boolean } | { vista: 'cancion'; id: string } | { vista: 'parte'; id: string; parte: number } | { vista: 'editor'; id?: string }
 const LISTA: Paso = { vista: 'lista' }
 
-function Pantalla({ alCerrar }: { alCerrar: () => void }) {
+export function PantallaCanciones({ alCerrar }: { alCerrar: () => void }) {
   const { t } = useTranslation()
   const lista = useCanciones()
   const [paso, setPaso] = useState<Paso>({ vista: 'lista', primera: true })
@@ -143,14 +143,12 @@ function Pantalla({ alCerrar }: { alCerrar: () => void }) {
           ? <Editor guardada={guardada} frenar={frenar} alGuardar={abrir} alSalir={salir} />
           : <Lista alAbrir={abrir} alEscribir={() => setPaso({ vista: 'editor' })} alBloqueo={() => setBloqueo(true)} />}
       </div>
-      <Hoja titulo={t.entrenador.completo.titulo} abierta={bloqueo} alCerrar={() => setBloqueo(false)}>
-        <Completo alSeguir={() => setBloqueo(false)} />
-      </Hoja>
+      <AnimatePresence>{bloqueo && <Oferta alCerrar={() => setBloqueo(false)} />}</AnimatePresence>
     </PantallaCompleta>
   )
 }
 
-/** Entrada en Rutina, debajo del entrenador. */
+/** Entrada en Akogi PRO, debajo del entrenador. */
 export function Canciones() {
   const { t } = useTranslation()
   const cuantas = useCanciones().length
@@ -169,7 +167,7 @@ export function Canciones() {
         </span>
         <Flecha />
       </button>
-      <AnimatePresence>{abierta && <Pantalla alCerrar={() => setAbierta(false)} />}</AnimatePresence>
+      <AnimatePresence>{abierta && <PantallaCanciones alCerrar={() => setAbierta(false)} />}</AnimatePresence>
     </section>
   )
 }
