@@ -104,3 +104,48 @@ test('cada compás empieza de cero', () => {
 test('sigue la referencia del afinador: una guitarra afinada a 432 también vale', () => {
   expect(escuchar(grabar('C', { a4: 432 }), 'C', 'G', crearOido(MUESTREO, 432))).toBe('bien')
 })
+
+/** El nivel que se ve, cada décima de segundo, durante un compás entero. */
+const niveles = (x: Float32Array) => {
+  const lista: number[] = []
+  for (let t = 0; t * MUESTREO <= x.length; t += 0.1) lista.push(oido.oir(espectro(x, Math.floor(t * MUESTREO)), false))
+  return lista
+}
+
+test('el nivel sube con la guitarra, y más cuanto más fuerte suena', () => {
+  const x = grabar('C')
+  const fuerte = niveles(x).slice(4)
+  const flojo = niveles(x.map((v) => v / 10)).slice(4)
+  expect(Math.min(...fuerte)).toBeGreaterThanOrEqual(1)
+  expect(Math.max(...fuerte)).toBeLessThanOrEqual(4)
+  expect(Math.max(...flojo)).toBeGreaterThanOrEqual(1)
+  expect(Math.max(...flojo)).toBeLessThan(Math.max(...fuerte))
+})
+
+test('el nivel no se mueve con el clic del metrónomo ni con el ruido de la habitación', () => {
+  expect(Math.max(...niveles(grabar(null)))).toBe(0)
+  expect(Math.max(...niveles(grabar(null, { ruido: 0.1 })))).toBe(0)
+  expect(Math.max(...niveles(new Float32Array(MUESTREO)))).toBe(0)
+})
+
+test('con el teléfono lejos, el nivel no se apaga mientras el acorde sigue sonando', () => {
+  const lejos = niveles(grabar('C', { ruido: 0 }).map((v) => v / 30)).slice(4, 14)
+  expect(Math.min(...lejos)).toBeGreaterThanOrEqual(1)
+})
+
+test('mirar el nivel no cuenta para el compás', () => {
+  oido.vaciar()
+  niveles(grabar('C'))
+  expect(oido.juzgar('C', 'G')).toBe('nada')
+})
+
+test('se puede preguntar cómo va el compás sin acabarlo', () => {
+  const x = grabar('C')
+  oido.vaciar()
+  expect(oido.comoVa('C', 'G')).toBe('nada')
+  oido.oir(espectro(x, Math.floor(0.62 * MUESTREO)))
+  expect(oido.comoVa('C', 'G')).toBe('bien')
+  expect(oido.comoVa('C', 'G')).toBe('bien')
+  expect(oido.juzgar('C', 'G')).toBe('bien')
+  expect(oido.comoVa('C', 'G')).toBe('nada')
+})
