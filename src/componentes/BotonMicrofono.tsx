@@ -1,6 +1,7 @@
 import type { EstadoMicro } from '../hooks/useAfinador'
 import { useTranslation } from '../i18n'
 import { Boton } from './Boton'
+import { Nivel } from './Nivel'
 
 interface Props {
   estado: EstadoMicro
@@ -21,12 +22,7 @@ export function BotonMicrofono({ estado, nivel, encender, apagar }: Props) {
       onClick={apagado ? encender : apagar}
     >
       {estado === 'escuchando' ? (
-        // Barras de nivel: se ve de un vistazo que el micrófono oye algo.
-        <span className="flex size-5 items-end justify-between" aria-hidden="true">
-          {[1, 2, 3, 4].map((n) => (
-            <span key={n} className={`w-[3px] rounded-full transition-colors duration-100 ${n <= nivel ? 'bg-afinado' : 'bg-polvo opacity-35'}`} style={{ height: `${n * 25}%` }} />
-          ))}
-        </span>
+        <Nivel nivel={nivel} />
       ) : (
         <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
           <rect x={7} y={2} width={6} height={10} rx={3} fill="currentColor" />
