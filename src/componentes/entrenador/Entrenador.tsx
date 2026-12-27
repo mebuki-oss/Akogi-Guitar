@@ -8,15 +8,14 @@ import { BPM_INICIAL, BPM_META, cambiosDe, hechosHoy, planDe, type Oido } from '
 import { anotarIntento, claveFecha, marcarTarea, type Nota } from '../../lib/practiceStore'
 import { Boton } from '../Boton'
 import { PantallaCompleta } from '../PantallaCompleta'
-import { Hoja } from '../practica/Hoja'
-import { Completo } from './Completo'
+import { Oferta } from '../pro/Oferta'
 import { Elegir } from './Elegir'
 import { Aro, Flecha, useNombres } from './piezas'
 import { Plan } from './Plan'
 import { Practica } from './Practica'
 import { Resultado } from './Resultado'
 
-/** Lo que toca hoy, para la pantalla del entrenador y para su entrada en Rutina. */
+/** Lo que toca hoy, para la pantalla del entrenador y para su entrada en Akogi PRO. */
 function useEntrenador() {
   const { intentos } = usePractica().datos
   const { completo } = useCompra()
@@ -101,14 +100,18 @@ function Pantalla({ inicio, alCerrar }: { inicio: Paso; alCerrar: () => void }) 
           <Plan plan={plan} hechos={hechos} cambios={cambios} completo={completo} hoy={hoy} alPracticar={practicar} alElegir={() => ir({ vista: 'elegir' })} alBloqueo={() => setBloqueo(true)} />
         )}
       </div>
-      <Hoja titulo={t.entrenador.completo.titulo} abierta={bloqueo} alCerrar={() => setBloqueo(false)}>
-        <Completo alSeguir={() => setBloqueo(false)} />
-      </Hoja>
+      <AnimatePresence>{bloqueo && <Oferta alCerrar={() => setBloqueo(false)} />}</AnimatePresence>
     </PantallaCompleta>
   )
 }
 
-/** Lo primero de Rutina: el cambio que toca, a un toque de empezar. La parte de arriba abre el plan entero. */
+/** Practica un cambio concreto sin pasar por el plan. */
+export function PracticarCambio({ par, alCerrar }: { par: string; alCerrar: () => void }) {
+  const [inicio] = useState(() => practica(par))
+  return <Pantalla inicio={inicio} alCerrar={alCerrar} />
+}
+
+/** Lo primero de Akogi PRO: el cambio que toca, a un toque de empezar. La parte de arriba abre el plan entero. */
 export function Entrenador() {
   const { t } = useTranslation()
   const { cambio, hablado } = useNombres()
