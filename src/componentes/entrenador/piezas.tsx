@@ -10,7 +10,7 @@ import { Diapason } from '../Diapason'
 
 /** Cómo se escriben los acordes según el idioma y la notación elegida. */
 export function useNombres() {
-  const { t } = useTranslation()
+  const { t, idioma } = useTranslation()
   const { principal, secundaria } = useNotas()
   const corto = (cifra: string) => principal(cifra)
   return {
@@ -21,7 +21,10 @@ export function useNombres() {
       return t.acordes.nombre(RAICES[raiz], secundaria(RAICES[raiz]), tipo)
     },
     cambio: (par: string) => cifrasDe(par).map(corto).join(' – '),
-    hablado: (par: string) => { const [a, b] = cifrasDe(par).map(corto); return t.entrenador.y(a, b) },
+    hablado: (par: string) => {
+      const nombres = cifrasDe(par).map(corto)
+      return nombres.length > 2 ? new Intl.ListFormat(idioma).format(nombres) : t.entrenador.y(nombres[0], nombres[1])
+    },
   }
 }
 
@@ -105,6 +108,68 @@ export function Acorde({ cifra, activo = true, marcado = false, suena = false, e
         <Diapason posicion={posicion} pulsaciones={pulsaciones} descripcion="" />
       </span>
     </button>
+  )
+}
+
+/**
+ * Los acordes de un cambio: dos diagramas y, si es una progresión, encima la fila con todos.
+ * En una progresión, los diagramas enseñan el acorde del `paso` y el que viene, y se turnan de lado como en un par.
+ */
+export function Cadena({ cifras, paso, marcado, activo = () => true, suena = false, quieto = false, etiqueta, alTocar }: {
+  cifras: string[]
+  /** El compás que suena o el acorde elegido. */
+  paso: number
+  /** Se señala el acorde del `paso`. */
+  marcado: boolean
+  /** Si se ve encendido el del `paso` (true) o el otro (false). */
+  activo?: (actual: boolean) => boolean
+  suena?: boolean
+  quieto?: boolean
+  etiqueta?: (n: number) => string
+  alTocar?: (n: number) => void
+}) {
+  const { t } = useTranslation()
+  const { corto, largo } = useNombres()
+  const actual = paso % cifras.length
+  return (
+    <div className="flex min-w-0 flex-col gap-3 apaisado:gap-1.5">
+      {cifras.length > 2 && (
+        <ol className="grid auto-cols-fr grid-flow-col gap-1.5">
+          {cifras.map((cifra, i) => (
+            <li key={i} aria-current={marcado && i === actual ? 'step' : undefined}>
+              <button
+                type="button"
+                aria-label={`${t.entrenador.acorde(i + 1)}: ${largo(cifra)}`}
+                aria-pressed={alTocar && marcado && i === actual}
+                disabled={quieto || !alTocar}
+                onClick={() => alTocar?.(i)}
+                className={`min-h-11 w-full truncate rounded-lg px-1 font-semibold transition-colors duration-75 disabled:cursor-default apaisado:min-h-9 ${marcado && i === actual ? (suena ? 'bg-afinado text-palisandro' : 'bg-laton text-palisandro') : 'bg-felpa'}`}
+              >
+                {corto(cifra)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        {[0, 1].map((lado) => {
+          const suyo = paso % 2 === lado
+          const n = (paso + (suyo ? 0 : 1)) % cifras.length
+          return (
+            <Acorde
+              key={lado}
+              cifra={cifras[n]}
+              marcado={marcado && suyo}
+              suena={suena && suyo}
+              activo={activo(suyo)}
+              quieto={quieto}
+              etiqueta={etiqueta?.(n)}
+              alTocar={alTocar && (() => alTocar(n))}
+            />
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
