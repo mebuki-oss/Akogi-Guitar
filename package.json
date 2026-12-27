@@ -1,7 +1,7 @@
 {
   "name": "akogi",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "test": "vitest run",
     "firmar": "bash scripts/firmar.sh",
     "preview": "vite preview",
-    "acordes": "node scripts/generar-acordes.mjs"
+    "acordes": "node scripts/generar-acordes.mjs && node scripts/generar-formas.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
