@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cargarSonido, sonido } from '../audio/carga'
 import type { Acento } from '../datos/compases'
+import { anotarFallo, anotarSuceso } from '../lib/diagnostics'
 import { vibrar } from '../lib/vibracion'
 
 /** El pulso de un metrónomo. Si cambian el tempo o el compás mientras suena, se adapta. */
@@ -40,6 +41,7 @@ export function usePulso({ bpm, acentos, entrada = 0 }: {
     encendido.current = true
     setActivo(true)
     setFallo(false)
+    anotarSuceso('metronome_start')
     try {
       const { iniciarAudio, iniciarPulso, fijarBpm, sonarClic } = await cargarSonido()
       await iniciarAudio()
@@ -56,7 +58,8 @@ export function usePulso({ bpm, acentos, entrada = 0 }: {
           vibrar(acento)
         }
       })
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'sound')
       detener()
       setFallo(true)
     }
