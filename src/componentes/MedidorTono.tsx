@@ -24,7 +24,8 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
   const cuerdas = useCuerdas()
   const afinada = cents !== null && estaAfinada(cents)
   const redondeo = Math.round(cents ?? 0)
-  const posicion = 50 + Math.max(-50, Math.min(50, cents ?? 0))
+  /** Desde el centro, en porcentaje del ancho: un cent es un 1 %. */
+  const posicion = Math.max(-50, Math.min(50, cents ?? 0))
   const color = afinada ? VERDE : ORO
   const pista = cents === null ? espera : afinada ? t.afinador.afinada : cents < 0 ? t.afinador.aprieta : t.afinador.afloja
 
@@ -51,13 +52,16 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
               style={{ left: `${50 + m}%` }}
             />
           ))}
+          {/* Se mueve hasta 20 veces por segundo: con `transform`, porque `left` recolocaría la página cada vez. */}
           <motion.span
-            className="absolute top-1/2 -mt-2.5 -ml-2.5 size-5 rounded-full border-2 border-estuche transition-colors duration-200"
-            style={{ backgroundColor: color }}
+            data-punto
+            className="absolute inset-0"
             initial={false}
-            animate={{ left: `${posicion}%`, opacity: cents === null ? 0 : 1 }}
-            transition={{ left: { type: 'spring', stiffness: 170, damping: 22 }, default: { duration: 0.2 } }}
-          />
+            animate={{ x: `${posicion}%`, opacity: cents === null ? 0 : 1 }}
+            transition={{ x: { type: 'spring', stiffness: 170, damping: 22 }, default: { duration: 0.2 } }}
+          >
+            <span className="absolute top-1/2 left-1/2 -mt-2.5 -ml-2.5 size-5 rounded-full border-2 border-estuche transition-colors duration-200" style={{ backgroundColor: color }} />
+          </motion.span>
         </div>
         <span>{t.afinador.aguda}</span>
       </div>
