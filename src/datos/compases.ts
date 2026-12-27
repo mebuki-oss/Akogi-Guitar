@@ -17,6 +17,10 @@ export const COMPASES: Compas[] = [
   { nombre: '6/8', acentos: ['fuerte', 'debil', 'debil', 'medio', 'debil', 'debil'], unidad: 'corcheas', pulsosPorTiempo: 3 },
 ]
 
+/** El que se usa para tocar uno que Akogi no tiene: 12/8 se cuenta como 6/8. */
+export const compasDe = (nombre: string) =>
+  COMPASES.find((c) => c.nombre === (nombre.endsWith('/8') ? '6/8' : nombre)) ?? COMPASES.find((c) => c.nombre === '4/4')!
+
 const TEMPOS: [number, string][] = [
   [60, 'Largo'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [168, 'Allegro'], [200, 'Presto'],
 ]
