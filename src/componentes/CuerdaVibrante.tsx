@@ -1,4 +1,4 @@
-import { animate, useReducedMotion } from 'motion/react'
+import { animate, mix, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, type CSSProperties } from 'react'
 
 interface Props {
@@ -28,6 +28,8 @@ export function CuerdaVibrante({ desde, hasta, grosor, color, pulsaciones, ampli
 
   useEffect(() => {
     if (!pulsaciones) return
+    const estilo = getComputedStyle(ref.current!)
+    const tono = mix(estilo.getPropertyValue('--cuerda').trim(), estilo.getPropertyValue('--laton').trim())
     const control = animate(0, 1, {
       duration: duracion,
       ease: 'linear',
@@ -35,7 +37,7 @@ export function CuerdaVibrante({ desde, hasta, grosor, color, pulsaciones, ampli
         const energia = Math.exp(-4 * t) * (1 - t)
         const d = quieta ? 0 : amplitud * energia * Math.sin(t * duracion * 2 * Math.PI * 14)
         ref.current?.setAttribute('d', trazo(d))
-        if (ref.current) ref.current.style.stroke = `color-mix(in oklab, var(--laton) ${energia * 100}%, var(--cuerda))`
+        if (ref.current) ref.current.style.stroke = tono(energia)
       },
     })
     return () => control.stop()
