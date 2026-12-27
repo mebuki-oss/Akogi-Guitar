@@ -1,4 +1,7 @@
-/** Cambios entre dos acordes. Un par vale en los dos sentidos y se guarda siempre igual: «C-G». */
+/**
+ * Cambios entre dos acordes y progresiones de tres o cuatro, que se repiten en bucle.
+ * Un par vale en los dos sentidos y se guarda siempre igual: «C-G». Una progresión guarda su orden: «G-D-Em-C».
+ */
 import { posicionesDe, RAICES, TIPOS, type Posicion } from './acordes'
 
 const ACORDES = new Map(RAICES.flatMap((nota, raiz) => TIPOS.map(({ valor: tipo, sufijo }) => [nota + sufijo, { raiz, tipo }] as const)))
@@ -11,11 +14,34 @@ export const posicionDe = (cifra: string): Posicion => {
 }
 
 export const parDe = (a: string, b: string) => [a, b].sort((x, y) => CIFRAS.indexOf(x) - CIFRAS.indexOf(y)).join('-')
-export const cifrasDe = (par: string) => par.split('-') as [string, string]
+export const cifrasDe = (par: string) => par.split('-')
 export const esPar = (v: unknown): v is string => {
   if (typeof v !== 'string') return false
   const [a, b, ...resto] = v.split('-')
   return !resto.length && a !== b && ACORDES.has(a) && ACORDES.has(b) && parDe(a, b) === v
+}
+
+/** Los que caben en el entrenador. */
+export const CUANTOS = [2, 3, 4]
+/** Si dos acordes seguidos son iguales, contando que tras el último vuelve el primero. */
+export const seRepite = (cifras: string[]) => cifras.some((cifra, i) => cifra === cifras[(i + 1) % cifras.length])
+/** Lo que guarda el entrenador: un par o una progresión. */
+export const esCambio = (v: unknown): v is string => {
+  if (esPar(v)) return true
+  if (typeof v !== 'string') return false
+  const cifras = cifrasDe(v)
+  return cifras.length > 2 && CUANTOS.includes(cifras.length) && cifras.every((cifra) => ACORDES.has(cifra)) && !seRepite(cifras)
+}
+export const cambioDe = (cifras: string[]) => (cifras.length === 2 ? parDe(cifras[0], cifras[1]) : cifras.join('-'))
+
+/** Progresiones a un toque. */
+export const PROGRESIONES = ['G-D-Em-C', 'Am-F-C-G']
+const RELLENO = ['G', 'Am', 'F', 'C']
+/** Deja la lista en `cuantos` acordes: quita del final o añade otros que combinan. */
+export function ajustarA(cifras: string[], cuantos: number) {
+  const lista = cifras.slice(0, cuantos)
+  while (lista.length < cuantos) lista.push(RELLENO.find((cifra) => !lista.includes(cifra))!)
+  return lista
 }
 
 /** El que se practica sin comprar nada. */
@@ -34,7 +60,7 @@ export const companeroDe = (cifra: string) => {
   return par ? par[par[0] === cifra ? 1 : 0] : RAICES[(acordeDe(cifra).raiz + 5) % RAICES.length]
 }
 
-export type Consejo = { tipo: 'forma' | 'juntos' } | { tipo: 'quietos' | 'deslizan'; dedos: number[] }
+export type Consejo = { tipo: 'forma' | 'juntos' | 'progresion' } | { tipo: 'quietos' | 'deslizan'; dedos: number[] }
 
 /** Dónde pisa cada dedo: cuerdas y traste contado desde la cejuela. */
 function pisadas({ trastes, dedos, trasteBase }: Posicion) {
@@ -48,9 +74,11 @@ function pisadas({ trastes, dedos, trasteBase }: Posicion) {
   return porDedo
 }
 
-/** Qué hacer con los dedos al cambiar, comparando las dos posiciones. */
+/** Qué hacer con los dedos al cambiar, comparando las dos posiciones. En una progresión, dónde mirar. */
 export function consejoDe(par: string): Consejo {
-  const [a, b] = cifrasDe(par).map((cifra) => pisadas(posicionDe(cifra)))
+  const cifras = cifrasDe(par)
+  if (cifras.length > 2) return { tipo: 'progresion' }
+  const [a, b] = cifras.map((cifra) => pisadas(posicionDe(cifra)))
   const comunes = [...a.keys()].filter((dedo) => b.has(dedo)).sort()
   const mismasCuerdas = comunes.filter((dedo) => String(a.get(dedo)!.cuerdas) === String(b.get(dedo)!.cuerdas))
   const salto = (dedo: number) => b.get(dedo)!.traste - a.get(dedo)!.traste
