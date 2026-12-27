@@ -55,7 +55,7 @@ export const Candado = ({ className = 'size-5' }: { className?: string }) => (
 export function Aro({ parte }: { parte: number }) {
   if (parte >= 1) return <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-laton text-palisandro"><Marca /></span>
   return (
-    <svg viewBox="0 0 32 32" className="size-8 shrink-0 -rotate-90" fill="none" strokeWidth={3} aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="size-8 shrink-0 transform-[rotate(-90deg)]" fill="none" strokeWidth={3} aria-hidden="true">
       <circle cx={16} cy={16} r={14.500} stroke="var(--costura)" />
       {parte > 0 && <circle cx={16} cy={16} r={14.500} stroke="var(--laton)" strokeLinecap="round" pathLength={1} strokeDasharray={`${parte} 1`} />}
     </svg>
@@ -99,7 +99,7 @@ export function Acorde({ cifra, activo = true, marcado = false, etiqueta, alToca
         )}
       </span>
       <span className="mt-1.5 mb-1 text-sm text-polvo [@media(max-height:640px)]:hidden">{largo(cifra)}</span>
-      <span className="block w-full [@media(max-height:640px)]:[&>svg]:max-h-32 apaisado:[&>svg]:max-h-[calc(100dvh-11rem)]" aria-hidden="true">
+      <span className="block w-full [@media(max-height:640px)]:[&>svg]:max-h-32 apaisado:[&>svg]:max-h-[calc(100vh-11rem)]" aria-hidden="true">
         <Diapason posicion={posicion} pulsaciones={pulsaciones} descripcion="" />
       </span>
     </button>
