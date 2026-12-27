@@ -15,6 +15,7 @@ import { Interruptor } from '../practica/Interruptor'
 import { Pulsos } from '../Pulsos'
 import { Compases } from './Compases'
 import { Grafica } from './Grafica'
+import { Oyendo } from './Oyendo'
 import { Acorde, Enlace, Microfono, useNombres } from './piezas'
 
 const ACENTOS: Acento[] = ['fuerte', ...Array<Acento>(PULSOS - 1).fill('debil')]
@@ -43,7 +44,7 @@ export function Practica({ par, cambio, frenar, alValorar, alQuitar }: Props) {
   const quieto = estado.fase === 'quieto'
   const sonando = estado.fase === 'cuenta' || estado.fase === 'tocando' ? estado : null
   const { escuchar } = useAjustesLocales()
-  const { estado: micro, error: errorMicro, compases, encender, apagar } = useEscucha(
+  const { estado: micro, error: errorMicro, compases, nivel, suena, encender, apagar } = useEscucha(
     sonando?.fase === 'tocando' ? { n: sonando.compas, esperado: cifras[sonando.acorde], otro: cifras[1 - sonando.acorde] } : null,
   )
   const enMarcha = !quieto || micro !== 'apagado'
@@ -94,7 +95,7 @@ export function Practica({ par, cambio, frenar, alValorar, alQuitar }: Props) {
     <div className="flex grow flex-col gap-4 apaisado:grid apaisado:grid-cols-[1.1fr_1fr] apaisado:items-center apaisado:gap-x-6">
       <div className="grid grid-cols-2 gap-3 apaisado:self-start">
         {cifras.map((cifra, i) => (
-          <Acorde key={cifra} cifra={cifra} quieto={enMarcha} marcado={sonando?.acorde === i} activo={!sonando || sonando.acorde === i || (avisa && sonando.acorde !== i)} />
+          <Acorde key={cifra} cifra={cifra} quieto={enMarcha} marcado={sonando?.acorde === i} suena={suena && sonando?.acorde === i} activo={!sonando || sonando.acorde === i || (avisa && sonando.acorde !== i)} />
         ))}
       </div>
 
@@ -113,7 +114,7 @@ export function Practica({ par, cambio, frenar, alValorar, alQuitar }: Props) {
             >
               {micro === 'escuchando' ? (
                 <>
-                  <p className="mb-3 flex items-center justify-center gap-2 text-sm text-afinado"><Microfono />{t.entrenador.escucha.activa}</p>
+                  <div className="mb-4 apaisado:mb-3"><Oyendo nivel={nivel} suena={suena && sonando ? cifras[sonando.acorde] : null} mudo={errorMicro === 'mudo'} /></div>
                   <Compases cifras={cifras} compases={compases} total={total} actual={sonando?.fase === 'tocando' ? sonando.compas : undefined} />
                 </>
               ) : (
