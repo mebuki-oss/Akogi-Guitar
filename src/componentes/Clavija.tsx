@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import type { KeyboardEvent } from 'react'
-import { CUERDAS } from '../datos/afinacion'
+import { useCuerdas } from '../hooks/useCuerdas'
 import { useNotas } from '../hooks/useNotas'
 import { useTranslation } from '../i18n'
 
@@ -21,8 +21,9 @@ const transicion = { transition: 'fill .2s, stroke .2s, filter .2s' }
 /** Clavija del clavijero: toca la nota de referencia de su cuerda. */
 export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar }: Props) {
   const { t } = useTranslation()
-  const { nota, numero } = CUERDAS[indice]
+  const { nota, numero } = useCuerdas()[indice]
   const { principal, secundaria } = useNotas()
+  const texto = principal(nota)
   const nombre = secundaria(nota).replace(/\d/, '')
   const x = lado === 'izquierda' ? 44 : 336
   const interior = lado === 'izquierda' ? 76 : 304
@@ -88,11 +89,11 @@ export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar
         x={x}
         y={y + 8}
         textAnchor="middle"
-        fontSize={24}
+        fontSize={texto.length > 4 ? 19 : 24} // «Sol♭3» también cabe
         className="font-partitura font-bold"
         style={{ fill: resalte ? 'var(--palisandro)' : 'var(--hueso)' }}
       >
-        {principal(nota)}
+        {texto}
       </text>
       {fijada && (
         <>
