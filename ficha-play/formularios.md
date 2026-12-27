@@ -56,11 +56,13 @@ Para cada dato de esta tabla: **recopilado sí, compartido no, tratamiento efím
 
 **No marques «Archivos de audio».** El micrófono se analiza en el dispositivo y el sonido no se envía.
 
+**No declares las canciones.** Lo que el usuario importa o escribe se queda en el teléfono y no va en la copia de la nube.
+
 **No marques «Historial de compras» ni «Información de pago».** El pago lo gestiona Google Play y la app no los recibe: solo pregunta si está comprado y lo guarda en el teléfono.
 
 La dirección IP que queda en los registros de Supabase no tiene casilla propia en el formulario. Está explicada en la política.
 
-## Compra del entrenador completo
+## Compra de Akogi completo
 
 Google no deja crear el producto hasta que haya una versión subida que ya lleve el sistema de cobro (la 1.1.0 lo lleva).
 
@@ -71,8 +73,8 @@ Google no deja crear el producto hasta que haya una versión subida que ya lleve
 | Campo | Valor |
 | --- | --- |
 | ID del producto | `entrenador`, escrito así: la app lo busca con ese nombre y después no se puede cambiar |
-| Nombre | Entrenador completo · Full trainer · Treino completo · フル版トレーナー |
-| Descripción | Practica cualquier cambio entre los 36 acordes, con un plan diario y repasos. |
+| Nombre | Akogi completo · Full Akogi · Akogi completo · Akogi フル版 |
+| Descripción | Practica cualquier cambio entre los 36 acordes, con un plan diario y repasos, y guarda todas las canciones que quieras. |
 | Precio | 6,99 USD. En Latinoamérica, el equivalente a unos 3,99 USD. La app enseña el precio que pongas aquí. |
 
 4. En Configuración → Prueba de licencias, añade tu correo: podrás comprar con una tarjeta de prueba, sin pagar.
