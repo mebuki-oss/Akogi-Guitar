@@ -118,14 +118,8 @@ function Panel() {
   // showModal atrapa el foco, y close lo devuelve a donde estaba.
   useLayoutEffect(() => {
     const d = dialogo.current!
-    const raiz = document.documentElement.style
-    const previo = raiz.overflow
     d.showModal()
-    raiz.overflow = 'hidden'
-    return () => {
-      d.close()
-      raiz.overflow = previo
-    }
+    return () => d.close()
   }, [])
 
   // El lector de pantalla anuncia cada paso al llegar a su título.
