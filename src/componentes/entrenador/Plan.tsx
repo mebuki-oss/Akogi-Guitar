@@ -15,14 +15,14 @@ interface Props {
   hoy: string
   alPracticar: (par: string) => void
   alElegir: () => void
-  /** Se tocó algo que solo tiene Akogi completo. */
+  /** Se tocó algo que solo tiene Akogi PRO. */
   alBloqueo: () => void
 }
 
 const FILA = 'flex min-h-16 w-full items-center gap-4 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-felpa-2 active:bg-felpa-2 apaisado:min-h-12 apaisado:py-1.5'
 const LISTA = 'flex flex-col gap-2 apaisado:grid apaisado:grid-cols-2'
 
-/** Lo de hoy y lo demás que se practica. Sin comprar, enseña con candado lo que añade Akogi completo. */
+/** Lo de hoy y lo demás que se practica. Sin comprar, enseña con candado lo que añade Akogi PRO. */
 export function Plan({ plan, hechos, cambios, completo, hoy, alPracticar, alElegir, alBloqueo }: Props) {
   const { t, idioma } = useTranslation()
   const { cambio, hablado } = useNombres()
@@ -86,12 +86,12 @@ export function Plan({ plan, hechos, cambios, completo, hoy, alPracticar, alEleg
 
       {!completo && (
         <section>
-          <h3 className="mb-3 text-polvo">{t.entrenador.conCompleto}</h3>
+          <h3 className="mb-3 text-polvo">{t.entrenador.conPro}</h3>
           <ul className={LISTA}>
             {cerrados.map((par) => conCandado(par, cambio(par), hablado(par)))}
             {conCandado('elegir', t.entrenador.elegir)}
           </ul>
-          <Boton className="mt-3 w-full !rounded-2xl" aria-haspopup="dialog" onClick={alBloqueo}>{t.entrenador.completo.ver}</Boton>
+          <Boton className="mt-3 w-full !rounded-2xl" aria-haspopup="dialog" onClick={alBloqueo}>{t.pro.ver}</Boton>
         </section>
       )}
 
