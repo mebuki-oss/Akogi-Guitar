@@ -1,9 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
+import type { Compas } from '../../datos/compases'
 import { useAcordes } from '../../hooks/useAcordes'
 import { useTranslation } from '../../i18n'
 import { nombreTono, type Tono } from '../../lib/acordeTexto'
 import { ajustarCancion, VELOCIDAD_MAX, type Guardada } from '../../lib/cancionero'
 import { Boton } from '../Boton'
+import { Minimetronomo } from './Minimetronomo'
 
 const Dato = ({ etiqueta, children }: { etiqueta: string; children: ReactNode }) => (
   <span className="flex min-w-0 flex-col items-center leading-tight">
@@ -12,15 +14,22 @@ const Dato = ({ etiqueta, children }: { etiqueta: string; children: ReactNode })
   </span>
 )
 
-/** Tono, cejilla y avance automático, siempre a mano mientras se toca. */
-export function Controles({ guardada, tono, cejilla, avanzando, alAvanzar, alCejilla }: {
+/** Tono, cejilla, metrónomo y avance automático, siempre a mano mientras se toca. */
+export function Controles({ guardada, tono, cejilla, bpm, compas, alRitmo, avanzando, alAvanzar, alSonar, alCejilla, alAbrirRitmo }: {
   guardada: Guardada
-  /** Null si la canción no tiene acordes: solo queda el avance. */
+  /** Null si la canción no tiene acordes: quedan el metrónomo y el avance. */
   tono: Tono | null
   cejilla: number
+  bpm: number
+  compas: Compas
+  /** La letra sigue al BPM: no hay velocidad que ajustar. */
+  alRitmo: boolean
   avanzando: boolean
   alAvanzar: (si: boolean) => void
+  /** Avisa de si suena el metrónomo. */
+  alSonar: (sonando: boolean) => void
   alCejilla: () => void
+  alAbrirRitmo: () => void
 }) {
   const { t } = useTranslation()
   const nombre = useAcordes()
@@ -53,7 +62,8 @@ export function Controles({ guardada, tono, cejilla, avanzando, alAvanzar, alCej
             </Boton>
           </div>
         )}
-        <div className="flex grow items-center gap-3">
+        <div className="flex min-h-12 grow items-center gap-2.5">
+          <Minimetronomo bpm={bpm} compas={compas} alSonar={alSonar} alAbrir={alAbrirRitmo} />
           <button
             type="button"
             aria-label={avanzando ? t.canciones.parar : t.canciones.avanzar}
@@ -65,7 +75,7 @@ export function Controles({ guardada, tono, cejilla, avanzando, alAvanzar, alCej
               <path d={avanzando ? 'M7 4.500V15.500M13 4.500V15.500' : 'M4.500 4L10 9L15.500 4M4.500 11L10 16L15.500 11'} />
             </svg>
           </button>
-          <input
+          {alRitmo ? <span className="text-sm text-polvo">{t.canciones.alRitmo}</span> : <input
             type="range"
             aria-label={t.canciones.velocidad}
             min={1}
@@ -74,7 +84,7 @@ export function Controles({ guardada, tono, cejilla, avanzando, alAvanzar, alCej
             onChange={(e) => ajustarCancion(id, { velocidad: Number(e.target.value) })}
             className="deslizador"
             style={{ '--relleno': `${((velocidad - 1) / (VELOCIDAD_MAX - 1)) * 100}%` } as CSSProperties}
-          />
+          />}
         </div>
       </div>
     </footer>
