@@ -3,6 +3,7 @@ import { useModal } from '../hooks/useModal'
 import { useTranslation } from '../i18n'
 import { CREDITO, NOMBRE } from '../lib/app'
 import { useCompra } from '../lib/compras'
+import { anotarFallo } from '../lib/diagnostics'
 import { pasoDeGesto } from '../lib/gesto'
 import { onboardingAbierto, suscribirOnboarding, terminarOnboarding } from '../lib/onboarding'
 import { nubeDisponible } from '../lib/supabase'
@@ -71,7 +72,8 @@ function Panel() {
     try {
       if (await entrarConGoogle()) terminarOnboarding()
       else setOcupado(false)
-    } catch {
+    } catch (e) {
+      anotarFallo(e, 'cloud')
       setFallo(true)
       setOcupado(false)
     }
