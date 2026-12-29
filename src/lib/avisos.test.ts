@@ -79,9 +79,9 @@ const practicadas = (...fechas: string[]): Sesion[] =>
 const oyendo: Parameters<typeof document.removeEventListener>[] = []
 const cerrar = () => oyendo.splice(0).forEach((o) => document.removeEventListener(...o))
 
-/** Abre Akogi con estos ajustes y estas sesiones, como al arrancar la aplicación. */
-async function abrir(ajustes: Partial<AjustesLocales> = {}, sesiones: Sesion[] = []) {
-  localStorage.setItem('seis-cuerdas:ajustes', JSON.stringify({ avisos: true, recordatorio: false, modoRecordatorio: 'fija', avisoRacha: false, avisoVuelta: false, ...ajustes }))
+/** Abre Akogi con estos ajustes y estas sesiones, como al arrancar la aplicación. Con null, lo que haya guardado. */
+async function abrir(ajustes: Partial<AjustesLocales> | null = {}, sesiones: Sesion[] = []) {
+  if (ajustes) localStorage.setItem('seis-cuerdas:ajustes', JSON.stringify({ avisos: true, recordatorio: false, modoRecordatorio: 'fija', avisoRacha: false, avisoVuelta: false, ...ajustes }))
   if (sesiones.length) localStorage.setItem('seis-cuerdas:practica', JSON.stringify({ version: 2, rutina: [], sesiones }))
   cerrar()
   const oir = vi.spyOn(document, 'addEventListener')
@@ -90,11 +90,12 @@ async function abrir(ajustes: Partial<AjustesLocales> = {}, sesiones: Sesion[] =
   const practica = await import('./practiceStore')
   const { cambiarAjuste } = await import('./ajustesLocales')
   const { cambiarIdioma } = await import('../i18n')
+  const { abrirOnboarding, terminarOnboarding } = await import('./onboarding')
   avisos.vigilarAvisos()
   oyendo.push(...(oir.mock.calls as typeof oyendo))
   oir.mockRestore()
   await reposo()
-  return { ...avisos, ...practica, cambiarAjuste, cambiarIdioma }
+  return { ...avisos, ...practica, cambiarAjuste, cambiarIdioma, abrirOnboarding, terminarOnboarding }
 }
 
 beforeEach(() => {
@@ -116,6 +117,7 @@ const TODO: Partial<AjustesLocales> = { recordatorio: true, avisoRacha: true, av
 /* ---------- Canales y permisos ---------- */
 
 test('al abrir crea los cuatro canales, aunque las notificaciones estén apagadas, y no pide el permiso', async () => {
+  android.permiso = 'prompt'
   await abrir({ ...TODO, avisos: false }, practicadas('2026-03-09'))
   expect([...android.canales.values()].map((c) => [c.id, c.importance])).toEqual([
     ['akogi_routine', 5], ['akogi_streak', 5], ['akogi_comeback', 3], ['akogi_weekly', 2],
@@ -153,6 +155,74 @@ test('si se niega el permiso no programa nada, lo dice, y al concederlo se progr
   await volver()
   expect(programados()).toHaveLength(7)
   expect(problemas.actual()).toMatchObject({ bloqueado: false })
+})
+
+/* ---------- Encendidas de serie ---------- */
+
+test('durante la bienvenida ni pide permiso, ni programa, ni guarda nada: lo guardado haría creer que ya usaba Akogi', async () => {
+  localStorage.clear()
+  android.permiso = 'prompt'
+  await abrir(null)
+  await volver()
+  expect(android.peticiones).toBe(0)
+  expect(programados()).toEqual([])
+  expect(android.canales.size).toBe(4)
+  expect(Object.keys(localStorage)).toEqual([])
+})
+
+test('al terminar la bienvenida pide el permiso y programa, sin tocar ningún ajuste', async () => {
+  localStorage.clear()
+  android.permiso = 'prompt'
+  const { terminarOnboarding } = await abrir(null)
+  terminarOnboarding()
+  await reposo()
+  expect(android.peticiones).toBe(1)
+  expect(ids()).toEqual([1001, 1002, 1003, 1004, 1005, 1006, 1007, 3001, 3003, 3007])
+})
+
+test('hasta Android 12 no hay permiso que pedir: se programa al terminar la bienvenida', async () => {
+  localStorage.clear()
+  const { terminarOnboarding } = await abrir(null)
+  terminarOnboarding()
+  await reposo()
+  expect(android.peticiones).toBe(0)
+  expect(ids()).toContain(1001)
+})
+
+test('si dice que no, no se lo vuelve a pedir al volver ni al abrir otro día', async () => {
+  for (const respuesta of ['denied', 'prompt-with-rationale']) {
+    localStorage.clear()
+    Object.assign(android, { permiso: 'prompt', alPedir: respuesta, peticiones: 0 })
+    const { terminarOnboarding } = await abrir(null)
+    terminarOnboarding()
+    await reposo()
+    await volver()
+    await abrir(null)
+    expect(android.peticiones, respuesta).toBe(1)
+    expect(programados(), respuesta).toEqual([])
+  }
+})
+
+test('no pide el permiso con Akogi en segundo plano: espera a que se vuelva', async () => {
+  android.permiso = 'prompt'
+  const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+  await abrir(null)
+  expect(android.peticiones).toBe(0)
+  visible.mockRestore()
+  await volver()
+  expect(android.peticiones).toBe(1)
+  expect(ids()).toContain(1001)
+})
+
+test('repetir la bienvenida desde Ajustes no quita los avisos', async () => {
+  const { abrirOnboarding, terminarOnboarding } = await abrir(TODO, practicadas('2026-03-09'))
+  const antes = ids()
+  abrirOnboarding()
+  await volver()
+  expect(ids()).toEqual(antes)
+  terminarOnboarding()
+  await reposo()
+  expect(ids()).toEqual(antes)
 })
 
 test('avisa si en Android está apagado el canal de algo encendido, y no si es de algo apagado', async () => {
@@ -196,22 +266,30 @@ test('no toca las notificaciones de prueba del panel', async () => {
 
 /* ---------- Silencio al practicar ---------- */
 
-test('practicar calla enseguida lo de hoy y la vuelta, y deja los recordatorios de los demás días', async () => {
+/** Lo que aún sonaría hoy, en cualquier canal. */
+const sonarianHoy = () => [...android.canales.keys()].flatMap(sonarian).filter((d) => d.startsWith(claveFecha()))
+
+test('practicar calla enseguida lo de hoy, y cuenta la racha y la vuelta desde mañana', async () => {
   const { registrarSesion } = await abrir(TODO, practicadas('2026-03-08', '2026-03-09'))
   expect(ids()).toEqual([1001, 1002, 1003, 1004, 1005, 1006, 1007, 2001, 3001, 3003, 3007, 4001])
   android.llamadas = []
   registrarSesion('Acordes', 1)
   await reposo()
   expect(android.llamadas[0]).toBe('cancel') // antes que nada: quien acaba puede cerrar Akogi al momento
-  expect(ids()).toEqual([1002, 1003, 1004, 1005, 1006, 1007, 4001])
+  expect(sonarianHoy()).toEqual([])
+  expect(ids()).toEqual([1002, 1003, 1004, 1005, 1006, 1007, 2001, 3001, 3003, 3007, 4001])
+  expect(sonarian('akogi_streak')).toEqual(['2026-03-11 21:00'])
+  expect(sonarian('akogi_comeback')).toEqual(['2026-03-12 12:00', '2026-03-14 12:00', '2026-03-18 12:00'])
+  expect(programados().find((n) => n.id === 2001)!.title + programados().find((n) => n.id === 2001)!.body).toMatch(/3 días/) // con la de hoy
 })
 
 test('una tarea de la rutina o un ejercicio del entrenador también callan lo de hoy', async () => {
-  const quedan = [1002, 1003, 1004, 1005, 1006, 1007]
+  const quedan = [1002, 1003, 1004, 1005, 1006, 1007, 3001, 3003, 3007]
   const { alternarTarea, obtenerEstado } = await abrir({ ...TODO, avisoResumen: false }, practicadas('2026-03-09'))
   alternarTarea({ id: 'cambios', texto: 'Cambio de acordes', minutos: 5 })
   await reposo()
-  expect(ids()).toEqual(quedan)
+  expect(sonarianHoy()).toEqual([])
+  expect(ids()).toEqual([...quedan, 2001].sort())
   expect(obtenerEstado().datos.sesiones.at(-1)!.origen).toBe('rutina')
 
   localStorage.removeItem('seis-cuerdas:practica')
@@ -219,6 +297,7 @@ test('una tarea de la rutina o un ejercicio del entrenador también callan lo de
   expect(ids()).toContain(2001)
   anotarIntento('C-G', 60, 'regular')
   await reposo()
+  expect(sonarianHoy()).toEqual([])
   expect(ids()).toEqual(quedan)
 })
 
@@ -340,15 +419,6 @@ test('lo que se calló al practicar no cuenta como visto', async () => {
   reloj(2026, 3, 10, 22)
   await volver()
   expect(plantillas()).toEqual({})
-})
-
-test('quien no las usa no tiene nada guardado: la bienvenida lo tomaría por alguien que ya usaba Akogi', async () => {
-  localStorage.clear()
-  vi.resetModules()
-  const { vigilarAvisos } = await import('./avisos')
-  vigilarAvisos()
-  await reposo()
-  expect(Object.keys(localStorage)).toEqual([])
 })
 
 test('un historial estropeado no impide programar', async () => {
