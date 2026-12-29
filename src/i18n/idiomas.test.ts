@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { Textos } from '.'
 import { RAICES, TIPOS } from '../datos/acordes'
+import { MENSAJES } from '../lib/planAvisos'
 import { en } from './en'
 import { es } from './es'
 import { ja } from './ja'
@@ -16,7 +17,7 @@ function hojas(nodo: unknown, ruta = ''): [string, Hoja][] {
   return Object.entries(nodo as object).flatMap(([clave, v]) => hojas(v, ruta ? `${ruta}.${clave}` : clave))
 }
 /** Listas de frases sueltas: cada idioma puede tener las suyas. */
-const LISTA_LIBRE = /^(practica\.frases\.(musicos|anime|memes)|avisos\.animo\.\w+\.textos)\.\d+$/
+const LISTA_LIBRE = /^practica\.frases\.(musicos|anime|memes)\.\d+$/
 const fijas = (t: Textos) => new Map(hojas(t).filter(([ruta]) => !LISTA_LIBRE.test(ruta)))
 
 /** Lo que devuelve un texto con datos, en una sola línea. Los datos son cifras distintas, fáciles de buscar. */
@@ -85,11 +86,21 @@ test.each(Object.entries(IDIOMAS))('%s: la púa siempre tiene otra frase que dec
   }
 })
 
-test.each(Object.entries(IDIOMAS))('%s: la semana tiene siete días y cada aviso de ánimo tiene frases distintas', (_, t) => {
-  expect(t.practica.diasSemana).toHaveLength(7)
-  for (const { textos } of Object.values(t.avisos.animo)) {
-    expect(textos.length).toBeGreaterThan(1)
-    expect(new Set(textos).size).toBe(textos.length)
+test.each(Object.entries(IDIOMAS))('%s: la semana tiene siete días', (_, t) => expect(t.practica.diasSemana).toHaveLength(7))
+
+test.each(Object.entries(IDIOMAS))('%s: cada notificación tiene tres mensajes o más, distintos y cortos', (_, t) => {
+  expect(Object.keys(t.avisos).sort()).toEqual([...MENSAJES].sort())
+  type Texto = { titulo: string; texto: string }
+  for (const [mensaje, lista] of Object.entries(t.avisos)) {
+    const textos = (lista as (Texto | ((dias: number, tiempo: string) => Texto))[]).map((m) => (typeof m === 'function' ? m(3, '40 min') : m))
+    expect(textos.length, mensaje).toBeGreaterThanOrEqual(3)
+    expect(new Set(textos.map((m) => m.titulo)).size, mensaje).toBe(textos.length)
+    expect(new Set(textos.map((m) => m.texto)).size, mensaje).toBe(textos.length)
+    // Lo que cabe sin cortarse en una notificación plegada.
+    for (const { titulo, texto } of textos) {
+      expect(titulo.length, titulo).toBeLessThanOrEqual(40)
+      expect(texto.length, texto).toBeLessThanOrEqual(90)
+    }
   }
 })
 
