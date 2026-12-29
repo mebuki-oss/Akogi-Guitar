@@ -22,15 +22,17 @@ export interface AjustesLocales {
   /** Interruptor general: apagado, no llega ninguna notificación. */
   avisos: boolean
   recordatorio: boolean
+  /** A la hora elegida, o a la que se empezó a practicar el día anterior (planAvisos.ts). */
+  modoRecordatorio: 'fija' | 'inteligente'
   /** HH:MM, en la hora local. */
   horaRecordatorio: string
   /** Días de la semana, de 1 (domingo) a 7 (sábado). */
   diasRecordatorio: number[]
-  /** Un mensaje al día para seguir con la guitarra. */
-  avisoAnimo: boolean
-  horaAnimo: string
   avisoRacha: boolean
+  /** Entre RACHA_DESDE y RACHA_HASTA. */
   horaRacha: string
+  /** Mensajes para quien deja de practicar, hasta la pausa del séptimo día. */
+  avisoVuelta: boolean
   avisoResumen: boolean
 }
 
@@ -48,15 +50,19 @@ const INICIAL: AjustesLocales = {
   speedTrainerStep: 0,
   avisos: false,
   recordatorio: true,
+  modoRecordatorio: 'fija',
   horaRecordatorio: '19:00',
   diasRecordatorio: [1, 2, 3, 4, 5, 6, 7],
-  avisoAnimo: true,
-  horaAnimo: '12:00',
-  avisoRacha: false,
+  avisoRacha: true,
   horaRacha: '21:00',
+  avisoVuelta: true,
   avisoResumen: false,
 }
 const oyentes = new Set<() => void>()
+/** La racha se avisa por la tarde o la noche, y antes del silencio de las 22:00. */
+const RACHA_DESDE = '17:00'
+const RACHA_HASTA = '21:45'
+export const acotarRacha = (hora: string) => (hora < RACHA_DESDE ? RACHA_DESDE : hora > RACHA_HASTA ? RACHA_HASTA : hora)
 const hora = (v: string, defecto: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : defecto)
 
 function leer(): AjustesLocales {
@@ -75,12 +81,14 @@ function leer(): AjustesLocales {
       // Antes solo había recordatorio: quien lo tenía encendido conserva los avisos.
       avisos: (d.avisos ?? d.recordatorio) === true,
       recordatorio: d.avisos === undefined || d.recordatorio === true,
+      modoRecordatorio: d.modoRecordatorio === 'inteligente' ? 'inteligente' : 'fija',
       horaRecordatorio: hora(d.horaRecordatorio, INICIAL.horaRecordatorio),
       diasRecordatorio: dias.length ? dias : INICIAL.diasRecordatorio,
-      avisoAnimo: d.avisoAnimo !== false,
-      horaAnimo: hora(d.horaAnimo, INICIAL.horaAnimo),
-      avisoRacha: d.avisoRacha === true,
-      horaRacha: hora(d.horaRacha, INICIAL.horaRacha),
+      // Hasta la 4.3 venía apagado: al actualizar se enciende si hay recordatorio, y desde entonces decide el usuario.
+      avisoRacha: d.avisoRacha === true || (d.modoRecordatorio === undefined && (d.avisos === undefined || d.recordatorio === true)),
+      horaRacha: acotarRacha(hora(d.horaRacha, INICIAL.horaRacha)),
+      // Sustituye al mensaje de ánimo diario: quien lo tenía apagado tampoco recibe estos.
+      avisoVuelta: (d.avisoVuelta ?? d.avisoAnimo) !== false,
       avisoResumen: d.avisoResumen === true,
     }
   } catch {
