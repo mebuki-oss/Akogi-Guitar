@@ -48,7 +48,7 @@ async function abrirYRecorrer() {
   return vistas
 }
 
-const CLAVES = ['practica', 'ajustes', 'canciones', 'tema', 'idioma', 'cuenta', 'compra', 'animo'].map((c) => `seis-cuerdas:${c}`).concat('akogi_invitacion', 'akogi_onboarding_done')
+const CLAVES = ['practica', 'ajustes', 'canciones', 'tema', 'idioma', 'cuenta', 'compra', 'mensajes'].map((c) => `seis-cuerdas:${c}`).concat('akogi_invitacion', 'akogi_onboarding_done')
 const BASURA = {
   vacío: '', 'a medias': '{"sesiones":[{"id":"a', null: 'null', número: '7', texto: '"hola"', lista: '[]', 'lista de nada': '[null,1,"x",{},[]]', objeto: '{}', 'no es JSON': 'undefined',
 }
