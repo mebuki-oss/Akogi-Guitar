@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig, motion, useDragControls } from 'motion/r
 import { useEffect, useState, type CSSProperties, type PointerEvent } from 'react'
 import { adelantarSonido } from './audio/carga'
 import { useTranslation } from './i18n'
+import { useAvisoTocado } from './hooks/useAvisoTocado'
 import { useBotonAtras } from './hooks/useBotonAtras'
 import { quitarCarga } from './lib/carga'
 import { useCompra } from './lib/compras'
@@ -61,6 +62,12 @@ export function App() {
     arrastre.start(e)
   }
   useBotonAtras(indice === 0, () => ir(0))
+  useAvisoTocado((pestana) => {
+    const i = vistas.findIndex((v) => v.id === pestana)
+    if (i < 0) return
+    setPro(false)
+    ir(i)
+  })
   useEffect(quitarCarga, [])
   useEffect(adelantarSonido, [])
 
