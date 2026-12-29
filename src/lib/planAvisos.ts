@@ -111,6 +111,8 @@ export function planificar({ ahora, ajustes, sesiones, intentos, vistas, plantil
   const porDia = agruparPorDia(sesiones)
   // Un minuto anotado, una tarea de la rutina o un ejercicio del entrenador: con cualquiera, hoy ya no se insiste.
   const practicado = diaPracticado(porDia.get(hoy)) || hechosHoy(intentos, hoy).size > 0
+  /** El primer día que puede quedarse sin práctica. La racha y la vuelta cuentan desde él, por si no se vuelve a abrir Akogi. */
+  const pendiente = practicado ? sumarDias(hoy, 1) : hoy
   const lista: Omit<Programado, 'plantilla'>[] = []
 
   /** Lo pone a su hora o en el hueco libre más cercano. Lo que ya pasó no se programa: sonaría al instante. */
@@ -131,14 +133,14 @@ export function planificar({ ahora, ajustes, sesiones, intentos, vistas, plantil
       if (at > ahora) lista.push({ id: RECORDATORIO + n, tipo: 'recordatorio', mensaje: 'recordatorio', at })
     }
 
-  if (ajustes.avisoRacha && !practicado && calcularRacha(sesiones, hoy) >= 1) colocar(RACHA, 'racha', 'racha', aLas(hoy, ajustes.horaRacha))
+  if (ajustes.avisoRacha && calcularRacha(sesiones, pendiente) >= 1) colocar(RACHA, 'racha', 'racha', aLas(pendiente, ajustes.horaRacha))
 
   const semana = semanaDe(sesiones, hoy)
   if (ajustes.avisoResumen && semana.dias) colocar(RESUMEN, 'resumen', 'resumen', aLas(semana.domingo, HORA_RESUMEN))
 
-  if (ajustes.avisoVuelta && !practicado)
+  if (ajustes.avisoVuelta)
     for (const { id, dias, mensaje } of VUELTA) {
-      const fecha = sumarDias(hoy, dias)
+      const fecha = sumarDias(pendiente, dias)
       const mediodia = aLas(fecha, HORA_VUELTA)
       const libre = lista.every((p) => Math.abs(p.at - mediodia) >= CERCA)
       colocar(id, 'vuelta', mensaje, libre ? mediodia : aLas(fecha, OTRA_HORA_VUELTA))
