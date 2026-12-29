@@ -19,7 +19,7 @@ export interface AjustesLocales {
   /** Afinación del afinador; los acordes son siempre de la estándar. */
   selectedTuning: IdAfinacion
   speedTrainerStep: (typeof SUBIDAS)[number]
-  /** Interruptor general: apagado, no llega ninguna notificación. */
+  /** Interruptor general: viene encendido; apagado, no llega ninguna notificación. */
   avisos: boolean
   recordatorio: boolean
   /** A la hora elegida, o a la que se empezó a practicar el día anterior (planAvisos.ts). */
@@ -48,7 +48,7 @@ const INICIAL: AjustesLocales = {
   leftHanded: false,
   selectedTuning: 'standard',
   speedTrainerStep: 0,
-  avisos: false,
+  avisos: true,
   recordatorio: true,
   modoRecordatorio: 'fija',
   horaRecordatorio: '19:00',
@@ -78,8 +78,8 @@ function leer(): AjustesLocales {
       leftHanded: d.leftHanded === true,
       selectedTuning: esAfinacion(d.selectedTuning) ? d.selectedTuning : INICIAL.selectedTuning,
       speedTrainerStep: SUBIDAS.find((n) => n === d.speedTrainerStep) ?? INICIAL.speedTrainerStep,
-      // Antes solo había recordatorio: quien lo tenía encendido conserva los avisos.
-      avisos: (d.avisos ?? d.recordatorio) === true,
+      // Quien las tenga guardadas como apagadas sigue sin ellas. Antes solo había recordatorio, y cuenta igual.
+      avisos: (d.avisos ?? d.recordatorio) !== false,
       recordatorio: d.avisos === undefined || d.recordatorio === true,
       modoRecordatorio: d.modoRecordatorio === 'inteligente' ? 'inteligente' : 'fija',
       horaRecordatorio: hora(d.horaRecordatorio, INICIAL.horaRecordatorio),
