@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import manifiesto from '../../android/app/src/main/AndroidManifest.xml?raw'
+import icono from '../../android/app/src/main/res/drawable/ic_recordatorio.xml?raw'
 import { montarHook } from '../hooks/montarHook'
 import type { AjustesLocales } from './ajustesLocales'
 import { claveFecha, sumarDias, type Sesion } from './practiceStore'
@@ -11,17 +13,19 @@ interface Aviso {
   channelId: string
   smallIcon: string
   isExactNotification: boolean
-  schedule: { at?: Date; on?: { weekday: number; hour: number; minute: number; second: number }; allowWhileIdle: boolean }
+  schedule: { at: Date; allowWhileIdle: boolean }
+  extra: { targetTab: string }
 }
 const android = vi.hoisted(() => ({
   programados: new Map<number, unknown>(),
   canales: new Map<string, { id: string; name: string; importance: number }>(),
   permiso: 'granted',
   alPedir: 'granted',
-  exacta: 'granted',
   bateriaLibre: true,
   peticiones: 0,
   fallaProgramar: false,
+  /** Lo que se le pide, en orden. */
+  llamadas: [] as string[],
 }))
 vi.mock('@capacitor/core', () => ({
   Capacitor: { getPlatform: () => 'android' },
@@ -35,42 +39,32 @@ vi.mock('@capacitor/local-notifications', () => ({
       android.permiso = android.alPedir
       return { display: android.permiso }
     },
-    checkExactNotificationSetting: async () => ({ exact_alarm: android.exacta }),
     createChannel: async (c: { id: string; name: string; importance: number }) => void android.canales.set(c.id, android.canales.get(c.id) ?? c),
     deleteChannel: async ({ id }: { id: string }) => void android.canales.delete(id),
     listChannels: async () => ({ channels: [...android.canales.values()] }),
     cancel: async ({ notifications }: { notifications: { id: number }[] }) => {
       if (!notifications.length) throw new Error('Must provide notifications array')
+      android.llamadas.push('cancel')
       notifications.forEach(({ id }) => android.programados.delete(id))
     },
     schedule: async ({ notifications }: { notifications: Aviso[] }) => {
       if (android.fallaProgramar) throw new Error('fallo nativo')
+      android.llamadas.push('schedule')
       notifications.forEach((n) => android.programados.set(n.id, structuredClone(n)))
     },
   },
 }))
 
 const programados = () => [...android.programados.values()] as Aviso[]
-/** Lo que sonaría sin volver a abrir Akogi: `at` suena una vez, y `on` se repite cada semana. */
-function sonarian(canal: string, dias: number) {
-  const ahora = Date.now()
-  const fin = ahora + dias * 86_400_000
-  const horas: number[] = []
-  for (const { channelId, schedule: { at, on } } of programados()) {
-    if (channelId !== canal) continue
-    if (at) horas.push(at.getTime())
-    if (on)
-      for (let n = 0; n <= dias; n++) {
-        const d = new Date(ahora)
-        d.setDate(d.getDate() + n)
-        d.setHours(on.hour, on.minute, on.second, 0)
-        if (d.getDay() + 1 === on.weekday && d.getTime() > ahora) horas.push(d.getTime())
-      }
-  }
-  return horas.filter((h) => h > ahora && h <= fin).sort((a, b) => a - b).map((h) => {
-    const d = new Date(h)
-    return `${claveFecha(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  })
+const decir = (d: Date) => `${claveFecha(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+/** Lo que sonaría en ese canal sin volver a abrir Akogi. */
+const sonarian = (canal: string) =>
+  programados().filter((n) => n.channelId === canal && n.schedule.at.getTime() > Date.now()).map((n) => decir(n.schedule.at)).sort()
+const ids = () => [...android.programados.keys()].sort((a, b) => a - b)
+const plantillas = () => JSON.parse(localStorage.getItem('seis-cuerdas:mensajes') ?? '{}').lastTemplateIds
+const volver = async () => {
+  document.dispatchEvent(new Event('visibilitychange'))
+  await reposo()
 }
 
 const reloj = (a: number, mes: number, d: number, h: number, m = 0) => vi.setSystemTime(new Date(a, mes - 1, d, h, m))
@@ -79,7 +73,7 @@ const reposo = async () => {
   await new Promise((listo) => setTimeout(listo, 5))
 }
 const practicadas = (...fechas: string[]): Sesion[] =>
-  fechas.map((fecha) => ({ id: fecha, fecha, momento: 1, categoria: 'Acordes', minutos: 20, nota: '', origen: 'manual' }))
+  fechas.map((fecha) => ({ id: fecha, fecha, momento: new Date(`${fecha}T18:00`).getTime(), categoria: 'Acordes', minutos: 20, nota: '', origen: 'manual' }))
 
 /** Lo que cada apertura deja oyendo en el documento: se retira antes de la siguiente, como al cerrar la aplicación. */
 const oyendo: Parameters<typeof document.removeEventListener>[] = []
@@ -87,7 +81,7 @@ const cerrar = () => oyendo.splice(0).forEach((o) => document.removeEventListene
 
 /** Abre Akogi con estos ajustes y estas sesiones, como al arrancar la aplicación. */
 async function abrir(ajustes: Partial<AjustesLocales> = {}, sesiones: Sesion[] = []) {
-  localStorage.setItem('seis-cuerdas:ajustes', JSON.stringify({ avisos: true, recordatorio: false, avisoAnimo: false, ...ajustes }))
+  localStorage.setItem('seis-cuerdas:ajustes', JSON.stringify({ avisos: true, recordatorio: false, modoRecordatorio: 'fija', avisoRacha: false, avisoVuelta: false, ...ajustes }))
   if (sesiones.length) localStorage.setItem('seis-cuerdas:practica', JSON.stringify({ version: 2, rutina: [], sesiones }))
   cerrar()
   const oir = vi.spyOn(document, 'addEventListener')
@@ -108,7 +102,7 @@ beforeEach(() => {
   localStorage.setItem('seis-cuerdas:idioma', 'es')
   android.programados.clear()
   android.canales.clear()
-  Object.assign(android, { permiso: 'granted', alPedir: 'granted', exacta: 'granted', bateriaLibre: true, peticiones: 0, fallaProgramar: false })
+  Object.assign(android, { permiso: 'granted', alPedir: 'granted', bateriaLibre: true, peticiones: 0, fallaProgramar: false, llamadas: [] })
   // Martes 10 de marzo de 2026, 17:00.
   vi.useFakeTimers({ now: new Date(2026, 2, 10, 17), toFake: ['Date'] })
 })
@@ -117,27 +111,33 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('sin activarlas no se programa nada ni se pide el permiso', async () => {
-  await abrir({ avisos: false, recordatorio: true, avisoAnimo: true, avisoRacha: true, avisoResumen: true }, practicadas('2026-03-09', '2026-03-10'))
+const TODO: Partial<AjustesLocales> = { recordatorio: true, avisoRacha: true, avisoVuelta: true, avisoResumen: true }
+
+/* ---------- Canales y permisos ---------- */
+
+test('al abrir crea los cuatro canales, aunque las notificaciones estén apagadas, y no pide el permiso', async () => {
+  await abrir({ ...TODO, avisos: false }, practicadas('2026-03-09'))
+  expect([...android.canales.values()].map((c) => [c.id, c.importance])).toEqual([
+    ['akogi_routine', 5], ['akogi_streak', 5], ['akogi_comeback', 3], ['akogi_weekly', 2],
+  ])
+  for (const { name } of android.canales.values()) expect(name).toMatch(/\S/)
   expect(programados()).toEqual([])
   expect(android.peticiones).toBe(0)
 })
 
-test('al activarlas pide el permiso y programa el recordatorio en su canal, con su icono', async () => {
+test('al activarlas pide el permiso y programa el recordatorio en su canal, con su icono y sin hora exacta', async () => {
   android.permiso = 'prompt'
   const { cambiarAvisos } = await abrir({ avisos: false, recordatorio: true })
   await cambiarAvisos(true)
   await reposo()
   expect(android.peticiones).toBe(1)
-  expect(programados()).toHaveLength(7)
+  expect(ids()).toEqual([1001, 1002, 1003, 1004, 1005, 1006, 1007])
   for (const aviso of programados())
     expect(aviso).toMatchObject({
-      channelId: 'akogi-recordatorio', smallIcon: 'ic_recordatorio', isExactNotification: true,
-      title: '¿Un ratito de guitarra?', body: 'Tu guitarra te espera. Cinco minutos bastan.',
-      schedule: { on: { hour: 19, minute: 0, second: 0 }, allowWhileIdle: true },
+      channelId: 'akogi_routine', smallIcon: 'ic_recordatorio', isExactNotification: false,
+      schedule: { allowWhileIdle: true }, extra: { targetTab: 'rutina' },
     })
-  expect(sonarian('akogi-recordatorio', 3)).toEqual(['2026-03-10 19:00', '2026-03-11 19:00', '2026-03-12 19:00'])
-  expect(android.canales.get('akogi-recordatorio')).toMatchObject({ importance: 4 })
+  expect(sonarian('akogi_routine')).toEqual(Array.from({ length: 7 }, (_, n) => `${sumarDias('2026-03-10', n)} 19:00`))
 })
 
 test('si se niega el permiso no programa nada, lo dice, y al concederlo se programa solo', async () => {
@@ -150,158 +150,212 @@ test('si se niega el permiso no programa nada, lo dice, y al concederlo se progr
   expect(problemas.actual()).toMatchObject({ bloqueado: true })
 
   android.permiso = 'granted' // en los ajustes de Android; al volver, la aplicación se hace visible
-  document.dispatchEvent(new Event('visibilitychange'))
-  await reposo()
+  await volver()
   expect(programados()).toHaveLength(7)
   expect(problemas.actual()).toMatchObject({ bloqueado: false })
 })
 
-test('sin permiso de hora exacta programa igual, sin pedirla', async () => {
-  android.exacta = 'denied'
-  await abrir({ recordatorio: true })
-  expect(programados()).toHaveLength(7)
-  expect(programados().some((n) => n.isExactNotification)).toBe(false)
+test('avisa si en Android está apagado el canal de algo encendido, y no si es de algo apagado', async () => {
+  const { useProblemasAvisos } = await abrir({ recordatorio: true })
+  const problemas = montarHook(useProblemasAvisos)
+  android.canales.set('akogi_weekly', { id: 'akogi_weekly', name: 'x', importance: 0 })
+  await volver()
+  expect(problemas.actual()).toMatchObject({ bloqueado: false })
+  android.canales.set('akogi_routine', { id: 'akogi_routine', name: 'x', importance: 0 })
+  await volver()
+  expect(problemas.actual()).toMatchObject({ bloqueado: true })
 })
 
-test('después de practicar calla el recordatorio de hoy y deja el de los demás días', async () => {
-  const { registrarSesion } = await abrir({ recordatorio: true })
-  expect(sonarian('akogi-recordatorio', 1)).toEqual(['2026-03-10 19:00'])
+test('Android: sin permisos de alarma exacta y con un icono solo blanco', () => {
+  const permisos = [...manifiesto.matchAll(/<uses-permission[^>]*>/g)].map(([p]) => p)
+  expect(permisos.join()).not.toContain('USE_EXACT_ALARM')
+  expect(permisos.find((p) => p.includes('SCHEDULE_EXACT_ALARM'))).toContain('tools:node="remove"') // lo trae el complemento
+  expect(permisos.some((p) => p.includes('POST_NOTIFICATIONS'))).toBe(true)
+  expect(new Set(icono.match(/#[0-9A-F]{6,8}/gi))).toEqual(new Set(['#FFFFFF']))
+})
+
+/* ---------- Al actualizar desde la 4.3 ---------- */
+
+test('al actualizar retira los avisos y canales de antes, también con las notificaciones apagadas', async () => {
+  for (const avisos of [true, false]) {
+    for (const id of [1, 2, 3, 4, 5, 6, 7, 20, 30, 40, 46, 51, 58]) android.programados.set(id, {})
+    for (const id of ['recordatorio', 'akogi-recordatorio', 'akogi-animo', 'akogi-racha', 'akogi-resumen']) android.canales.set(id, { id, name: id, importance: 4 })
+    await abrir({ avisos, recordatorio: true })
+    expect(ids()).toEqual(avisos ? [1001, 1002, 1003, 1004, 1005, 1006, 1007] : [])
+    expect([...android.canales.keys()].sort()).toEqual(['akogi_comeback', 'akogi_routine', 'akogi_streak', 'akogi_weekly'])
+  }
+})
+
+test('no toca las notificaciones de prueba del panel', async () => {
+  android.programados.set(9990, {})
+  const { cambiarAvisos } = await abrir(TODO)
+  await cambiarAvisos(false)
+  await reposo()
+  expect(ids()).toEqual([9990])
+})
+
+/* ---------- Silencio al practicar ---------- */
+
+test('practicar calla enseguida lo de hoy y la vuelta, y deja los recordatorios de los demás días', async () => {
+  const { registrarSesion } = await abrir(TODO, practicadas('2026-03-08', '2026-03-09'))
+  expect(ids()).toEqual([1001, 1002, 1003, 1004, 1005, 1006, 1007, 2001, 3001, 3003, 3007, 4001])
+  android.llamadas = []
+  registrarSesion('Acordes', 1)
+  await reposo()
+  expect(android.llamadas[0]).toBe('cancel') // antes que nada: quien acaba puede cerrar Akogi al momento
+  expect(ids()).toEqual([1002, 1003, 1004, 1005, 1006, 1007, 4001])
+})
+
+test('una tarea de la rutina o un ejercicio del entrenador también callan lo de hoy', async () => {
+  const quedan = [1002, 1003, 1004, 1005, 1006, 1007]
+  const { alternarTarea, obtenerEstado } = await abrir({ ...TODO, avisoResumen: false }, practicadas('2026-03-09'))
+  alternarTarea({ id: 'cambios', texto: 'Cambio de acordes', minutos: 5 })
+  await reposo()
+  expect(ids()).toEqual(quedan)
+  expect(obtenerEstado().datos.sesiones.at(-1)!.origen).toBe('rutina')
+
+  localStorage.removeItem('seis-cuerdas:practica')
+  const { anotarIntento } = await abrir({ ...TODO, avisoResumen: false }, practicadas('2026-03-09'))
+  expect(ids()).toContain(2001)
+  anotarIntento('C-G', 60, 'regular')
+  await reposo()
+  expect(ids()).toEqual(quedan)
+})
+
+test('si Android falla al programar después de callar, lo de hoy sigue callado y se reintenta', async () => {
+  const { registrarSesion } = await abrir(TODO, practicadas('2026-03-09'))
+  android.fallaProgramar = true
   registrarSesion('Acordes', 10)
   await reposo()
-  expect(sonarian('akogi-recordatorio', 7)).toEqual([
-    '2026-03-11 19:00', '2026-03-12 19:00', '2026-03-13 19:00', '2026-03-14 19:00', '2026-03-15 19:00', '2026-03-16 19:00',
-  ])
+  for (const id of [1001, 2001, 3001, 3003, 3007]) expect(ids()).not.toContain(id)
+  android.fallaProgramar = false
+  await volver()
+  expect(sonarian('akogi_routine')[0]).toBe('2026-03-11 19:00')
 })
 
-test('si se borra la práctica de hoy, el recordatorio de hoy vuelve', async () => {
-  const { borrarSesion, registrarSesion } = await abrir({ recordatorio: true })
+test('si se borra la práctica de hoy, lo de hoy vuelve', async () => {
+  const { borrarSesion, registrarSesion } = await abrir(TODO, practicadas('2026-03-09'))
+  const antes = ids()
   const id = registrarSesion('Acordes', 10)
   await reposo()
   borrarSesion(id)
   await reposo()
-  expect(sonarian('akogi-recordatorio', 1)).toEqual(['2026-03-10 19:00'])
+  expect(ids()).toEqual(antes)
 })
 
-test('menos de un minuto no cuenta como práctica: el recordatorio de hoy se queda', async () => {
+test('menos de un minuto no cuenta como práctica: lo de hoy se queda', async () => {
   const { registrarUso } = await abrir({ recordatorio: true })
   registrarUso('Afinador', Date.now() - 30_000, Date.now())
   await reposo()
-  expect(sonarian('akogi-recordatorio', 1)).toEqual(['2026-03-10 19:00'])
+  expect(sonarian('akogi_routine')[0]).toBe('2026-03-10 19:00')
 })
 
-test('callar el de hoy no apaga ese día las semanas siguientes, aunque no se vuelva a abrir Akogi', async () => {
-  const { registrarSesion } = await abrir({ recordatorio: true, diasRecordatorio: [3] }) // solo los martes
-  registrarSesion('Acordes', 10)
+/* ---------- Ventana de siete días ---------- */
+
+test('al volver otro día se programan de nuevo los siete siguientes, sin repetidos', async () => {
+  await abrir({ recordatorio: true, avisoVuelta: true })
+  reloj(2026, 3, 12, 9)
+  await volver()
+  expect(sonarian('akogi_routine')).toEqual(Array.from({ length: 7 }, (_, n) => `${sumarDias('2026-03-12', n)} 19:00`))
+  expect(sonarian('akogi_comeback')).toEqual(['2026-03-13 12:00', '2026-03-15 12:00', '2026-03-19 12:00'])
+})
+
+test('volver sin que cambie nada no molesta a Android', async () => {
+  await abrir(TODO, practicadas('2026-03-09'))
+  android.llamadas = []
+  await volver()
+  expect(android.llamadas).toEqual([])
+})
+
+test('cambiar la hora, los días o el modo se nota al momento', async () => {
+  const { cambiarAjuste } = await abrir({ recordatorio: true }, practicadas('2026-03-09'))
+  cambiarAjuste({ horaRecordatorio: '20:30', diasRecordatorio: [3, 4] })
   await reposo()
-  expect(sonarian('akogi-recordatorio', 29)).toEqual(['2026-03-17 19:00', '2026-03-24 19:00', '2026-03-31 19:00', '2026-04-07 19:00'])
-})
-
-test('practicar después de la hora del recordatorio no cambia los siguientes', async () => {
-  reloj(2026, 3, 10, 20)
-  const { registrarSesion } = await abrir({ recordatorio: true, diasRecordatorio: [3] })
-  registrarSesion('Acordes', 10)
+  expect(sonarian('akogi_routine')).toEqual(['2026-03-10 20:30', '2026-03-11 20:30'])
+  cambiarAjuste({ modoRecordatorio: 'inteligente' }) // practicó ayer a las 18:00
   await reposo()
-  expect(sonarian('akogi-recordatorio', 28)).toEqual(['2026-03-17 19:00', '2026-03-24 19:00', '2026-03-31 19:00', '2026-04-07 19:00'])
-})
-
-test('al volver otro día no quedan recordatorios repetidos', async () => {
-  const { registrarSesion } = await abrir({ recordatorio: true, diasRecordatorio: [3] })
-  registrarSesion('Acordes', 10)
-  await reposo()
-  reloj(2026, 3, 11, 9)
-  document.dispatchEvent(new Event('visibilitychange'))
-  await reposo()
-  expect(programados()).toHaveLength(1)
-  expect(sonarian('akogi-recordatorio', 14)).toEqual(['2026-03-17 19:00', '2026-03-24 19:00'])
-})
-
-test('callar el de hoy funciona en Nochevieja y al final de febrero', async () => {
-  reloj(2026, 12, 31, 17)
-  const { registrarSesion } = await abrir({ recordatorio: true })
-  registrarSesion('Acordes', 10)
-  await reposo()
-  expect(sonarian('akogi-recordatorio', 2)).toEqual(['2027-01-01 19:00'])
-
-  localStorage.removeItem('seis-cuerdas:practica')
-  reloj(2028, 2, 28, 17)
-  const bisiesto = await abrir({ recordatorio: true })
-  bisiesto.registrarSesion('Acordes', 10)
-  await reposo()
-  expect(sonarian('akogi-recordatorio', 2)).toEqual(['2028-02-29 19:00'])
-})
-
-test('la racha en peligro avisa hoy si no se ha practicado, y pasa a mañana al practicar', async () => {
-  const { registrarSesion } = await abrir({ avisoRacha: true }, practicadas('2026-03-07', '2026-03-08', '2026-03-09'))
-  expect(sonarian('akogi-racha', 5)).toEqual(['2026-03-10 21:00'])
-  expect(programados()[0].title).toBe('Tu racha de 3 días está en juego')
-  registrarSesion('Acordes', 10)
-  await reposo()
-  expect(sonarian('akogi-racha', 5)).toEqual(['2026-03-11 21:00'])
-  expect(programados()[0].title).toBe('Tu racha de 4 días está en juego')
-})
-
-test('con una racha de un día, o ya perdida, no hay aviso de racha', async () => {
-  await abrir({ avisoRacha: true }, practicadas('2026-03-09'))
-  expect(programados()).toEqual([])
-  await abrir({ avisoRacha: true }, practicadas('2026-03-06', '2026-03-07', '2026-03-08'))
-  expect(programados()).toEqual([])
-})
-
-test('una hora que ya pasó hoy no se programa: Android la haría sonar al instante', async () => {
-  reloj(2026, 3, 10, 22)
-  await abrir({ avisoRacha: true, avisoAnimo: true }, practicadas('2026-03-08', '2026-03-09'))
-  for (const { schedule } of programados()) expect(schedule.at!.getTime()).toBeGreaterThan(Date.now())
-  expect(sonarian('akogi-racha', 5)).toEqual([])
-})
-
-test('el mensaje de ánimo sale una vez al día durante siete días', async () => {
-  reloj(2026, 3, 10, 9)
-  await abrir({ avisoAnimo: true })
-  expect(sonarian('akogi-animo', 30)).toEqual(Array.from({ length: 7 }, (_, n) => `${sumarDias('2026-03-10', n)} 12:00`))
-})
-
-test('si el mensaje de ánimo de hoy ya salió, cambiar la hora no trae otro hoy', async () => {
-  reloj(2026, 3, 10, 9)
-  const { cambiarAjuste } = await abrir({ avisoAnimo: true })
-  reloj(2026, 3, 10, 13)
-  cambiarAjuste({ horaAnimo: '20:00' })
-  await reposo()
-  expect(sonarian('akogi-animo', 1.5)).toEqual(['2026-03-11 20:00'])
-})
-
-test('el resumen sale el domingo a las 18:00 con lo practicado esta semana', async () => {
-  await abrir({ avisoResumen: true }, practicadas('2026-03-08', '2026-03-09', '2026-03-10')) // el 8 es domingo: semana anterior
-  expect(sonarian('akogi-resumen', 14)).toEqual(['2026-03-15 18:00'])
-  expect(programados()[0]).toMatchObject({ title: 'Tu semana con la guitarra', body: 'Practicaste 2 días: 40\u00a0min en total.', isExactNotification: false })
+  expect(sonarian('akogi_routine')).toEqual(['2026-03-10 17:30', '2026-03-11 17:30'])
 })
 
 test('al apagarlas se cancela todo lo programado', async () => {
-  const { cambiarAvisos, registrarSesion } = await abrir(
-    { recordatorio: true, avisoAnimo: true, avisoRacha: true, avisoResumen: true }, practicadas('2026-03-08', '2026-03-09'))
-  registrarSesion('Acordes', 10)
-  await reposo()
+  const { cambiarAvisos } = await abrir(TODO, practicadas('2026-03-08', '2026-03-09'))
   expect(programados().length).toBeGreaterThan(10)
   await cambiarAvisos(false)
   await reposo()
   expect(programados()).toEqual([])
 })
 
-test('al cambiar de idioma cambian los textos ya programados', async () => {
-  const { cambiarIdioma } = await abrir({ recordatorio: true })
-  const antes = programados()[0].title
-  cambiarIdioma('ja')
-  await reposo()
-  expect(programados()).toHaveLength(7)
-  expect(programados()[0].title).not.toBe(antes)
-  expect(programados()[0].title).toMatch(/[ぁ-んァ-ン一-龯]/)
+/* ---------- Mensajes ---------- */
+
+test('la racha lleva sus días, también si es uno, y el resumen abre el perfil con lo practicado esta semana', async () => {
+  await abrir(TODO, practicadas('2026-03-08', '2026-03-09')) // el 8 es domingo: semana anterior
+  const deCanal = (canal: string) => programados().filter((n) => n.channelId === canal)
+  expect(deCanal('akogi_streak')[0].title + deCanal('akogi_streak')[0].body).toMatch(/2 días/)
+  expect(deCanal('akogi_streak')[0].extra).toMatchObject({ targetTab: 'rutina' })
+  expect(deCanal('akogi_weekly')[0].body).toMatch(/1 día\b.*20\u00a0min/)
+  expect(deCanal('akogi_weekly')[0].extra).toMatchObject({ targetTab: 'perfil' })
+  localStorage.removeItem('seis-cuerdas:practica')
+  await abrir(TODO, practicadas('2026-03-09'))
+  expect(deCanal('akogi_streak')[0].title + deCanal('akogi_streak')[0].body).toMatch(/1 día\b/)
 })
 
-test('si Android falla al programar, el siguiente cambio lo vuelve a intentar', async () => {
-  android.fallaProgramar = true
-  const { registrarSesion } = await abrir({ recordatorio: true })
-  expect(programados()).toEqual([])
-  android.fallaProgramar = false
+test('al cambiar de idioma cambian los textos ya programados y los nombres de los canales', async () => {
+  const { cambiarIdioma } = await abrir(TODO, practicadas('2026-03-09'))
+  const cuantos = programados().length
+  for (const idioma of ['en', 'pt', 'ja'] as const) {
+    const antes = programados().map((n) => n.title + n.body)
+    android.canales.clear() // el simulado no renombra: así se ve con qué nombre se crean
+    cambiarIdioma(idioma)
+    await reposo()
+    expect(programados()).toHaveLength(cuantos)
+    programados().forEach((n, i) => expect(n.title + n.body).not.toBe(antes[i]))
+    expect(android.canales.size).toBe(4)
+  }
+  for (const n of programados()) expect(n.title + n.body).toMatch(/[ぁ-んァ-ン一-龯]/)
+  for (const { name } of android.canales.values()) expect(name).toMatch(/[ぁ-んァ-ン一-龯]/)
+})
+
+test('un mensaje solo cuenta como visto cuando ya sonó, y el siguiente es otro', async () => {
+  await abrir({ recordatorio: true })
+  const deHoy = () => programados().find((n) => n.id === 1001)!
+  const primero = deHoy()
+  await volver()
+  expect(plantillas()?.recordatorio ?? []).toEqual([])
+  expect(deHoy()).toEqual(primero) // volver a programar no gasta mensajes
+
+  reloj(2026, 3, 11, 9) // sonó el del día 10
+  await volver()
+  expect(plantillas().recordatorio).toEqual(['recordatorio-0'])
+  expect(deHoy().title + deHoy().body).not.toBe(primero.title + primero.body)
+
+  await abrir({ recordatorio: true }) // y se recuerda al cerrar y abrir Akogi
+  expect(plantillas().recordatorio).toEqual(['recordatorio-0'])
+  expect(deHoy().title + deHoy().body).not.toBe(primero.title + primero.body)
+})
+
+test('lo que se calló al practicar no cuenta como visto', async () => {
+  const { registrarSesion } = await abrir(TODO, practicadas('2026-03-09'))
   registrarSesion('Acordes', 10)
   await reposo()
-  expect(sonarian('akogi-recordatorio', 3)).toEqual(['2026-03-11 19:00', '2026-03-12 19:00'])
+  reloj(2026, 3, 10, 22)
+  await volver()
+  expect(plantillas()).toEqual({})
+})
+
+test('quien no las usa no tiene nada guardado: la bienvenida lo tomaría por alguien que ya usaba Akogi', async () => {
+  localStorage.clear()
+  vi.resetModules()
+  const { vigilarAvisos } = await import('./avisos')
+  vigilarAvisos()
+  await reposo()
+  expect(Object.keys(localStorage)).toEqual([])
+})
+
+test('un historial estropeado no impide programar', async () => {
+  for (const roto of ['{', '[]', 'null', '{"lastTemplateIds":{"recordatorio":7},"programadas":[null,{"at":"x"}]}']) {
+    localStorage.setItem('seis-cuerdas:mensajes', roto)
+    android.programados.clear()
+    await abrir({ recordatorio: true })
+    expect(programados(), roto).toHaveLength(7)
+  }
 })
