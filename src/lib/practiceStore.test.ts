@@ -138,3 +138,12 @@ test('las progresiones y la subida automática se guardan junto a los cambios de
   expect('salto' in intentos[0]).toBe(false)
   expect((await abrir()).obtenerEstado().datos.intentos).toEqual(intentos)
 })
+
+test('el uso automático recuerda cuándo empezó ese día, aunque se siga usando, y al volver a abrir', async () => {
+  const { registrarUso } = await abrir()
+  const empezo = new Date(2026, 2, 10, 9).getTime()
+  registrarUso('Metrónomo', empezo, empezo + 5 * MINUTO)
+  registrarUso('Metrónomo', empezo + 120 * MINUTO, empezo + 130 * MINUTO)
+  const { obtenerEstado } = await abrir()
+  expect(obtenerEstado().datos.sesiones).toMatchObject([{ minutos: 15, inicio: empezo, momento: empezo + 130 * MINUTO }])
+})
