@@ -2,6 +2,8 @@ import type { Textos } from './es'
 
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th']
 
+const enDias = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+
 export const en: Textos = {
   pestanas: { metronomo: 'Metronome', afinador: 'Tuner', acordes: 'Chords', rutina: 'Routine', entrenador: 'Trainer', canciones: 'Songs', perfil: 'Profile' },
   herramientas: 'Tools',
@@ -426,18 +428,20 @@ export const en: Textos = {
     avisosWeb: 'Saved here; notifications arrive in the Android app.',
     recordatorioHora: 'Time',
     recordatorioDias: 'Days',
+    recordatorioModo: 'When to remind you',
+    modoFija: 'Fixed time',
+    modoInteligente: 'Smart',
+    modoInteligenteDetalle: 'A little before the time you started playing the day before, always between 8:00 and 22:00.',
     notificaciones: 'Notifications',
     avisos: 'Get notifications',
-    avisosDetalle: 'Turn this off and Akogi won’t send you any.',
+    avisosDetalle: 'Turn this off and Akogi won’t send you any. To save battery, Android can delay them by up to an hour.',
     avisosBloqueados: 'Android is blocking Akogi’s notifications.',
-    avisoAnimo: 'Daily encouragement',
-    avisoAnimoDetalle: 'One a day, and a different one each day, to keep you playing.',
     avisoRacha: 'Streak at risk',
-    avisoRachaDetalle: 'If you haven’t practiced by then and your streak is 2 days or longer.',
+    avisoRachaDetalle: 'That same evening, if you haven’t practiced yet. Between 17:00 and 21:45.',
+    avisoVuelta: 'Come-back messages',
+    avisoVueltaDetalle: 'If you stop playing: the next day, after 3 days and after 7. Then silence until you open Akogi.',
     avisoResumen: 'Weekly summary',
     avisoResumenDetalle: 'Sundays at 18:00, if you practiced that week.',
-    exacta: 'Right on time',
-    exactaDetalle: 'Without this permission, Android can delay them by up to an hour.',
     bateria: 'Unrestricted battery',
     bateriaDetalle: 'Some phones close Akogi and its notifications get lost. Under “Battery”, choose “Unrestricted”.',
     sonido: 'Sound and vibration',
@@ -487,45 +491,37 @@ export const en: Textos = {
   },
 
   avisos: {
-    animo: {
-      general: { titulo: 'A little nudge from Akogi', textos: [
-        'Five minutes today beat an hour that never comes.',
-        'Nobody is born knowing the F chord. It comes bit by bit.',
-        'Play something you love, even if it’s the same old song.',
-        'Fingers learn slowly, but they don’t forget.',
-        'If it sounds bad today, it still counts. That’s how it starts to sound good.',
-        'Play slowly. Speed comes on its own once the notes are clear.',
-        'Only compare yourself with how you sounded a month ago.',
-        'One clean chord today is a whole song tomorrow.',
-        'The guitar doesn’t ask for perfection, only for you to come back.',
-        'Tune it, breathe, and play the first thing that comes to mind.',
-        'That stubborn chord change will come. Give it a few more tries.',
-        'Someday someone will want to learn after hearing you play.',
-      ] },
-      racha: { titulo: (dias) => `${dias} days in a row`, textos: [
-        'This is a habit now. Today it can grow by one more day.',
-        'Consistency goes further than talent that doesn’t practice.',
-        'Your fingers can already tell, even if you can’t yet.',
-        'Every day you come back, it all gets a little easier.',
-        'You’re doing great. A short session is enough to keep going.',
-        'The hard part was starting, and you already did that.',
-        'This is how you learn: one day after another.',
-        'Look back for a second: not long ago you couldn’t play what you play today.',
-      ] },
-      practicado: { titulo: (tiempo) => `${tiempo} of guitar today`, textos: [
-        'Nice work. Nobody can take today away from you.',
-        'You showed up for yourself today. Enjoy the rest of your day.',
-        'If you feel like it, one more song. If not, see you tomorrow.',
-        'Every bit adds up, and so does today’s.',
-        'Rest your fingers. They’ve earned it.',
-        'Your guitar sounded a little more like you today.',
-        'No rush, no skipping: that’s how you go far.',
-        'One more day of playing. That’s what it’s all about.',
-      ] },
-    },
-    recordatorio: { titulo: 'A little guitar time?', texto: 'Your guitar is waiting. Five minutes is enough.' },
-    racha: { titulo: (dias) => `Your ${dias}-day streak is at risk`, texto: 'Practice a little before midnight to keep it alive.' },
-    resumen: { titulo: 'Your week on guitar', texto: (dias, tiempo) => `You practiced on ${dias} ${dias === 1 ? 'day' : 'days'}: ${tiempo} in total.` },
+    recordatorio: [
+      { titulo: 'A little guitar time?', texto: 'Your guitar is waiting. Five minutes is enough.' },
+      { titulo: 'The pick is ready when you are', texto: 'Play something you love, even if it’s the same old song.' },
+      { titulo: 'Five minutes will do', texto: 'They beat an hour that never comes.' },
+      { titulo: 'Slow progress is still progress', texto: 'Play slowly. Speed comes on its own once the notes are clear.' },
+      { titulo: 'One clean chord today', texto: 'Tomorrow it’s a whole song.' },
+      { titulo: 'Tune, breathe and play', texto: 'Whatever comes to mind. The guitar doesn’t ask for perfection.' },
+      { titulo: 'That chord will come', texto: 'The stubborn change just needs a few more tries.' },
+    ],
+    racha: [
+      (dias) => ({ titulo: `Your ${dias}-day streak is alive`, texto: 'One minute of guitar before midnight makes it one day longer.' }),
+      (dias) => ({ titulo: `You’re on a ${dias}-day streak`, texto: 'Play a little tonight and add another.' }),
+      (dias) => ({ titulo: 'One song before bed?', texto: `A short session keeps your ${dias}-day streak.` }),
+      (dias) => ({ titulo: 'The pick is still awake', texto: `There’s still time for your ${dias}-day streak.` }),
+    ],
+    vuelta: [
+      { titulo: 'Your guitar is right where you left it', texto: 'A couple of chords and you’re back.' },
+      { titulo: 'Shall we play again?', texto: 'No rush: tune up and start with your favorite chord.' },
+      { titulo: 'Fingers don’t forget', texto: 'They learn slowly, but it’s all still there. Try five minutes.' },
+      { titulo: 'You can always come back', texto: 'Rest is part of learning too. Today is a good day to play.' },
+    ],
+    pausa: [
+      { titulo: 'We’re pausing your reminders', texto: 'We don’t want to bother you. Open Akogi and we’ll pick up where you left off.' },
+      { titulo: 'The pick is going to sleep for a bit', texto: 'No more reminders for now. Open Akogi whenever you want to wake it up.' },
+      { titulo: 'Rest easy, no reminders', texto: 'They’re paused for now and come back when you open Akogi.' },
+    ],
+    resumen: [
+      (dias, tiempo) => ({ titulo: 'Your week on guitar', texto: `You practiced on ${enDias(dias)}: ${tiempo} in total.` }),
+      (dias, tiempo) => ({ titulo: 'How your week sounded', texto: `${tiempo} of guitar over ${enDias(dias)}. Nice work.` }),
+      (dias, tiempo) => ({ titulo: 'The pick kept count', texto: `This week: ${enDias(dias)} of practice and ${tiempo} of playing.` }),
+    ],
   },
 
   bienvenida: {
