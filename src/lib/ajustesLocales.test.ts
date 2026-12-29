@@ -26,3 +26,30 @@ test('un valor que no existe vuelve al inicial', async () => {
   localStorage.setItem(CLAVE, JSON.stringify({ leftHanded: 'si', selectedTuning: 'toString', speedTrainerStep: 50 }))
   expect((await abrir()).ajustesLocales()).toMatchObject({ leftHanded: false, selectedTuning: 'standard', speedTrainerStep: 0 })
 })
+
+test('quien empieza tiene la hora fija, y el aviso de racha encendido junto al recordatorio', async () => {
+  expect((await abrir()).ajustesLocales()).toMatchObject({
+    avisos: false, recordatorio: true, modoRecordatorio: 'fija', horaRecordatorio: '19:00', avisoRacha: true, horaRacha: '21:00', avisoVuelta: true, avisoResumen: false,
+  })
+})
+
+test('al actualizar, la racha se enciende solo si había recordatorio, y el ánimo apagado deja apagada la vuelta', async () => {
+  const antes = { avisos: true, recordatorio: true, avisoAnimo: true, horaAnimo: '12:00', avisoRacha: false, horaRacha: '21:00' }
+  localStorage.setItem(CLAVE, JSON.stringify(antes))
+  expect((await abrir()).ajustesLocales()).toMatchObject({ avisos: true, avisoRacha: true, avisoVuelta: true })
+  localStorage.setItem(CLAVE, JSON.stringify({ ...antes, recordatorio: false, avisoAnimo: false }))
+  expect((await abrir()).ajustesLocales()).toMatchObject({ avisoRacha: false, avisoVuelta: false })
+})
+
+test('apagar la racha se respeta al volver a abrir', async () => {
+  localStorage.setItem(CLAVE, JSON.stringify({ avisos: true, recordatorio: true, avisoRacha: false }))
+  ;(await abrir()).cambiarAjuste({ avisoRacha: false, avisoVuelta: false, modoRecordatorio: 'inteligente' })
+  expect((await abrir()).ajustesLocales()).toMatchObject({ avisoRacha: false, avisoVuelta: false, modoRecordatorio: 'inteligente' })
+})
+
+test('la hora de la racha se queda en la tarde o la noche, antes del silencio de las 22:00', async () => {
+  for (const [guardada, vale] of [['23:30', '21:45'], ['22:00', '21:45'], ['08:00', '17:00'], ['20:15', '20:15'], ['25:00', '21:00']]) {
+    localStorage.setItem(CLAVE, JSON.stringify({ horaRacha: guardada }))
+    expect((await abrir()).ajustesLocales().horaRacha, guardada).toBe(vale)
+  }
+})
