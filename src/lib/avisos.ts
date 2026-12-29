@@ -1,10 +1,11 @@
-/** Notificaciones de Android: recordatorio diario, mensaje de ánimo, racha en peligro y resumen semanal. En la web solo se guarda la preferencia. */
+/** Notificaciones de Android: qué dicen, por qué canal llegan y cuándo se vuelven a programar. En la web solo se guarda la preferencia. */
 import type { LocalNotificationSchema } from '@capacitor/local-notifications'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { useSyncExternalStore } from 'react'
-import { suscribirIdioma, textosActuales } from '../i18n'
+import { idiomaActual, suscribirIdioma, textosActuales } from '../i18n'
 import { ajustesLocales, cambiarAjuste, suscribirAjustes } from './ajustesLocales'
-import { aFecha, agruparPorDia, calcularRacha, claveFecha, diaPracticado, formatearMinutos, minutosDelDia, obtenerEstado, sumarDias, suscribir } from './practiceStore'
+import { anotarVista, IDS, MENSAJES, planificar, semanaDe, TIPOS, type Mensaje, type Programado, type Tipo, type Vistas } from './planAvisos'
+import { calcularRacha, claveFecha, formatearMinutos, obtenerEstado, suscribir } from './practiceStore'
 
 export const avisosDisponibles = Capacitor.getPlatform() === 'android'
 
@@ -26,158 +27,97 @@ export const abrirEnAndroid = (pantalla: 'notificaciones' | 'ficha') => void And
 /** Devuelve el módulo, no el complemento: una promesa que resuelve en un complemento de Capacitor no termina nunca. */
 export const cargarAvisos = () => import('@capacitor/local-notifications')
 
-/* ---------- Tipos ---------- */
-
-export const TIPOS = ['recordatorio', 'animo', 'racha', 'resumen'] as const
-export type Tipo = (typeof TIPOS)[number]
+/* ---------- Canales ---------- */
 
 /** Android fija la importancia y la vibración al crear el canal: para cambiarlas hace falta otro id. */
-export const canalDe = (tipo: Tipo) => `akogi-${tipo}`
-const CANAL_ANTIGUO = 'recordatorio'
-/** Un aviso semanal por cada día (1 = domingo): así se puede callar solo el de hoy sin perder los demás. */
-const DIAS = [1, 2, 3, 4, 5, 6, 7]
-const RACHA = 20
-const RESUMEN = 30
-/** Más el día de la semana: los mensajes de los próximos siete días. */
-const ANIMO = 40
-/** Las semanas siguientes del recordatorio callado hoy: Android no repite un aviso con fecha. */
-const SEMANAS = [1, 2, 3, 4, 5, 6, 7, 8]
-const CALLADO = 50
-const IDS = [...DIAS, RACHA, RESUMEN, ...DIAS.map((_, n) => ANIMO + n), ...SEMANAS.map((n) => CALLADO + n)]
-const RACHA_MINIMA = 2
-const HORA_RESUMEN = '18:00'
+const CANALES: Record<Tipo, { id: string; importance: 2 | 3 | 5 }> = {
+  recordatorio: { id: 'akogi_routine', importance: 5 },
+  racha: { id: 'akogi_streak', importance: 5 },
+  vuelta: { id: 'akogi_comeback', importance: 3 }, // suena, pero no salta sobre la pantalla
+  resumen: { id: 'akogi_weekly', importance: 2 }, // ni suena ni vibra
+}
+export const canalDe = (tipo: Tipo) => CANALES[tipo].id
+/** Hasta la 4.3. */
+const CANALES_ANTIGUOS = ['recordatorio', 'akogi-recordatorio', 'akogi-animo', 'akogi-racha', 'akogi-resumen']
+const IDS_ANTIGUOS = [1, 2, 3, 4, 5, 6, 7, 20, 30, 40, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56, 57, 58]
 
-const aLas = (fecha: string, hora: string) => {
-  const d = aFecha(fecha)
-  const [h, m] = hora.split(':').map(Number)
-  d.setHours(h, m)
-  return d
+/** Con qué idioma se crearon: al cambiarlo, Android les cambia el nombre. */
+let canalesEn = ''
+export async function crearCanales() {
+  const idioma = idiomaActual()
+  if (canalesEn === idioma) return
+  const { ajustes } = textosActuales()
+  const { LocalNotifications } = await cargarAvisos()
+  const nombres = { recordatorio: ajustes.recordatorio, racha: ajustes.avisoRacha, vuelta: ajustes.avisoVuelta, resumen: ajustes.avisoResumen }
+  for (const tipo of TIPOS) await LocalNotifications.createChannel({ ...CANALES[tipo], name: nombres[tipo], vibration: CANALES[tipo].importance === 5 })
+  if (!canalesEn) for (const id of CANALES_ANTIGUOS) await LocalNotifications.deleteChannel({ id })
+  canalesEn = idioma
 }
 
-function semanaActual() {
-  const hoy = claveFecha()
-  const lunes = sumarDias(hoy, -((aFecha(hoy).getDay() + 6) % 7))
-  const porDia = agruparPorDia(obtenerEstado().datos.sesiones)
-  const dias = DIAS.map((_, n) => porDia.get(sumarDias(lunes, n)))
-  return {
-    domingo: sumarDias(lunes, 6),
-    dias: dias.filter((d) => diaPracticado(d)).length,
-    minutos: dias.reduce((total, d) => total + minutosDelDia(d), 0),
-  }
+/* ---------- Mensajes ---------- */
+
+const cuantos = () => {
+  const { avisos } = textosActuales()
+  return Object.fromEntries(MENSAJES.map((m) => [m, avisos[m].length])) as Record<Mensaje, number>
 }
 
 type Contenido = Omit<LocalNotificationSchema, 'id'>
-/** largeBody permite desplegar la notificación y leer el texto entero. */
-const componer = (tipo: Tipo, title: string, body: string): Contenido =>
-  ({ channelId: canalDe(tipo), smallIcon: 'ic_recordatorio', iconColor: '#E2AA50', title, body, largeBody: body })
-
-/** El mensaje lo elige la fecha: cambia cada día y no varía aunque se vuelva a programar. */
-function animoPara(fecha: string): Contenido {
+/** Título, texto, canal, icono y pestaña que abre cada mensaje, con los datos de ahora. */
+export function contenido(mensaje: Mensaje, n: number): Contenido {
   const t = textosActuales()
-  const { general, racha, practicado } = t.avisos.animo
   const { sesiones } = obtenerEstado().datos
-  const hoy = claveFecha()
-  const deHoy = agruparPorDia(sesiones).get(hoy)
-  const dias = calcularRacha(sesiones, hoy)
-  const elegir = (titulo: string, textos: string[]) => componer('animo', titulo, textos[(Date.parse(fecha) / 86_400_000) % textos.length])
-  if (fecha === hoy && diaPracticado(deHoy)) return elegir(practicado.titulo(formatearMinutos(minutosDelDia(deHoy), t)), practicado.textos)
-  // Mañana la racha solo sigue viva si hoy se practicó; más allá no se puede saber.
-  const viva = fecha === hoy || (fecha === sumarDias(hoy, 1) && diaPracticado(deHoy))
-  return viva && dias >= RACHA_MINIMA ? elegir(racha.titulo(dias), racha.textos) : elegir(general.titulo, general.textos)
-}
-
-/** Todos los mensajes de ánimo, para revisarlos en el panel de desarrollo. */
-export function mensajesAnimo(): Contenido[] {
-  const t = textosActuales()
-  const { general, racha, practicado } = t.avisos.animo
-  return [
-    ...general.textos.map((texto) => componer('animo', general.titulo, texto)),
-    ...racha.textos.map((texto) => componer('animo', racha.titulo(5), texto)),
-    ...practicado.textos.map((texto) => componer('animo', practicado.titulo(formatearMinutos(20, t)), texto)),
-  ]
-}
-
-/** Título, texto, canal e icono de cada tipo, con los datos de ahora. */
-export function contenido(tipo: Tipo): Contenido {
-  const t = textosActuales()
-  if (tipo === 'animo') return animoPara(claveFecha())
-  if (tipo === 'recordatorio') return componer(tipo, t.avisos.recordatorio.titulo, t.avisos.recordatorio.texto)
-  if (tipo === 'racha') {
-    const racha = calcularRacha(obtenerEstado().datos.sesiones, claveFecha())
-    return componer(tipo, t.avisos.racha.titulo(racha), t.avisos.racha.texto)
+  const semana = semanaDe(sesiones, claveFecha())
+  const { titulo, texto } =
+    mensaje === 'racha' ? t.avisos.racha[n](calcularRacha(sesiones, claveFecha()))
+    : mensaje === 'resumen' ? t.avisos.resumen[n](semana.dias, formatearMinutos(semana.minutos, t))
+    : t.avisos[mensaje][n]
+  return {
+    channelId: canalDe(mensaje === 'pausa' ? 'vuelta' : mensaje),
+    smallIcon: 'ic_recordatorio',
+    iconColor: '#E2AA50',
+    title: titulo,
+    body: texto,
+    largeBody: texto, // permite desplegarla y leer el texto entero
+    extra: { targetTab: mensaje === 'resumen' ? 'perfil' : 'rutina' }, // lo lee useAvisoTocado.ts
+    isExactNotification: false, // Android elige el momento y gasta menos batería
   }
-  const { dias, minutos } = semanaActual()
-  return componer(tipo, t.avisos.resumen.titulo, t.avisos.resumen.texto(dias, formatearMinutos(minutos, t)))
+}
+/** Todos, para revisarlos en el panel de desarrollo. */
+export const todosLosMensajes = () => {
+  const total = cuantos()
+  return MENSAJES.flatMap((mensaje) => Array.from({ length: total[mensaje] }, (_, n) => ({ mensaje, n })))
 }
 
-export async function crearCanales() {
-  const { ajustes } = textosActuales()
-  const { LocalNotifications } = await cargarAvisos()
-  const nombres = { recordatorio: ajustes.recordatorio, animo: ajustes.avisoAnimo, racha: ajustes.avisoRacha, resumen: ajustes.avisoResumen }
-  for (const tipo of TIPOS) {
-    const importante = tipo !== 'resumen' // el resumen no salta sobre la pantalla ni vibra
-    await LocalNotifications.createChannel({ id: canalDe(tipo), name: nombres[tipo], importance: importante ? 4 : 3, vibration: importante })
-  }
-  await LocalNotifications.deleteChannel({ id: CANAL_ANTIGUO })
-}
-
-/** Horas programadas del mensaje de ánimo: así nunca hay dos el mismo día, aunque se cambie la hora después de salir. */
-const CLAVE_ANIMO = 'seis-cuerdas:animo'
-function animosDeHoyYaSalidos(): number[] {
+const CLAVE_MENSAJES = 'seis-cuerdas:mensajes'
+/** Los mensajes ya vistos. Uno programado solo cuenta cuando pasa su hora: los que se callan no se gastan. */
+function leerVistas(): Vistas {
+  let d
   try {
-    const horas: unknown[] = JSON.parse(localStorage.getItem(CLAVE_ANIMO) ?? '[]')
-    return horas.filter((h): h is number => typeof h === 'number' && h <= Date.now() && claveFecha(new Date(h)) === claveFecha())
-  } catch {
-    return []
+    d = JSON.parse(localStorage.getItem(CLAVE_MENSAJES) ?? '{}')
+  } catch { /* ilegible: se empieza de nuevo */ }
+  let vistas: Vistas = {}
+  for (const m of MENSAJES) {
+    const lista: unknown = d?.lastTemplateIds?.[m]
+    if (Array.isArray(lista)) vistas[m] = lista.filter((v) => typeof v === 'string')
   }
+  const programadas: Programado[] = Array.isArray(d?.programadas) ? d.programadas : []
+  for (const p of programadas)
+    if (MENSAJES.includes(p?.mensaje) && typeof p.plantilla === 'string' && p.at <= Date.now()) vistas = anotarVista(vistas, p.mensaje, p.plantilla)
+  return vistas
 }
-function anotarAnimos(lista: LocalNotificationSchema[]) {
-  const proximos = lista.flatMap((n) => (n.id >= ANIMO && n.schedule?.at ? n.schedule.at.getTime() : []))
+function guardarVistas(lastTemplateIds: Vistas, lista: Programado[]) {
   try {
-    localStorage.setItem(CLAVE_ANIMO, JSON.stringify([...animosDeHoyYaSalidos(), ...proximos]))
+    // Quien no las usa no tiene nada guardado: la bienvenida mira si lo hay para saber si es nuevo.
+    if (!lista.length && localStorage.getItem(CLAVE_MENSAJES) === null) return
+    const programadas = lista.map(({ mensaje, plantilla, at }) => ({ mensaje, plantilla, at }))
+    localStorage.setItem(CLAVE_MENSAJES, JSON.stringify({ lastTemplateIds, programadas }))
   } catch { /* sin almacenamiento */ }
-}
-
-/** Todo lo que debe quedar programado según los ajustes y la práctica de hoy. */
-function pendientes(exacta: boolean): LocalNotificationSchema[] {
-  const { recordatorio, horaRecordatorio, diasRecordatorio, avisoAnimo, horaAnimo, avisoRacha, horaRacha, avisoResumen } = ajustesLocales()
-  const { sesiones } = obtenerEstado().datos
-  const hoy = claveFecha()
-  const practicado = diaPracticado(agruparPorDia(sesiones).get(hoy))
-  const lista: LocalNotificationSchema[] = []
-
-  if (recordatorio) {
-    const [hour, minute] = horaRecordatorio.split(':').map(Number)
-    // Hoy ya practicó y aún no ha sonado: el de este día se salta hoy y vuelve la semana que viene.
-    const callar = practicado && aLas(hoy, horaRecordatorio).getTime() > Date.now()
-    for (const weekday of diasRecordatorio) {
-      const aviso = { ...contenido('recordatorio'), isExactNotification: exacta }
-      if (callar && weekday === aFecha(hoy).getDay() + 1)
-        for (const n of SEMANAS) lista.push({ ...aviso, id: CALLADO + n, schedule: { at: aLas(sumarDias(hoy, 7 * n), horaRecordatorio), allowWhileIdle: true } })
-      else lista.push({ ...aviso, id: weekday, schedule: { on: { weekday, hour, minute, second: 0 }, allowWhileIdle: true } })
-    }
-  }
-  // Una fecha pasada sonaría al instante: esos avisos no se programan.
-  const programarUna = (aviso: Contenido, id: number, at: Date, isExactNotification: boolean) => {
-    if (at.getTime() > Date.now()) lista.push({ ...aviso, id, isExactNotification, schedule: { at, allowWhileIdle: true } })
-  }
-  if (avisoAnimo)
-    // Siete días por delante: quien lleva una semana sin abrir Akogi deja de recibirlos.
-    for (let n = animosDeHoyYaSalidos().length ? 1 : 0; n < 7; n++) {
-      const fecha = sumarDias(hoy, n)
-      programarUna(animoPara(fecha), ANIMO + aFecha(fecha).getDay(), aLas(fecha, horaAnimo), exacta)
-    }
-  if (avisoRacha && calcularRacha(sesiones, hoy) >= RACHA_MINIMA)
-    programarUna(contenido('racha'), RACHA, aLas(practicado ? sumarDias(hoy, 1) : hoy, horaRacha), exacta)
-  const semana = semanaActual()
-  if (avisoResumen && semana.dias) programarUna(contenido('resumen'), RESUMEN, aLas(semana.domingo, HORA_RESUMEN), false)
-  return lista
 }
 
 /* ---------- Estado ---------- */
 
 /** Lo que Android impide; mientras no se sepa, nada. */
-const SIN_PROBLEMAS = { bloqueado: false, inexacta: false, bateria: false }
+const SIN_PROBLEMAS = { bloqueado: false, bateria: false }
 let problemas = SIN_PROBLEMAS
 let anterior = ''
 let cola = Promise.resolve()
@@ -190,37 +130,41 @@ const publicar = (nuevos: typeof SIN_PROBLEMAS) => {
 export const useProblemasAvisos = () =>
   useSyncExternalStore((f) => { oyentes.add(f); return () => void oyentes.delete(f) }, () => problemas)
 
+/** Deja en Android justo lo que toca según los ajustes y la práctica de hoy. */
 async function programar() {
   const ajustes = ajustesLocales()
-  if (!ajustes.avisos && anterior === 'apagado') return
+  const { sesiones, intentos } = obtenerEstado().datos
   const { LocalNotifications } = await cargarAvisos()
-  const cancelar = async (ids: number[]) => {
-    if (ids.length) await LocalNotifications.cancel({ notifications: ids.map((id) => ({ id })) }) // una lista vacía da error
+  const vistas = leerVistas()
+  const lista = ajustes.avisos ? planificar({ ahora: Date.now(), ajustes, sesiones, intentos, vistas, plantillas: cuantos() }) : []
+  const notifications: LocalNotificationSchema[] = lista.map(({ id, mensaje, plantilla, at }) =>
+    ({ ...contenido(mensaje, Number(plantilla.split('-')[1])), id, schedule: { at: new Date(at), allowWhileIdle: true } }))
+  const firma = JSON.stringify(notifications)
+
+  // Lo primero, callar lo que sobra: quien acaba de practicar puede cerrar Akogi enseguida.
+  if (firma !== anterior) {
+    anterior = ''
+    const sobran = [...IDS, ...IDS_ANTIGUOS].filter((id) => !lista.some((p) => p.id === id))
+    await LocalNotifications.cancel({ notifications: sobran.map((id) => ({ id })) })
+    guardarVistas(vistas, [])
   }
+  await crearCanales()
   if (!ajustes.avisos) {
-    await cancelar(IDS)
-    anotarAnimos([])
     publicar(SIN_PROBLEMAS)
-    anterior = 'apagado'
+    anterior = firma
     return
   }
 
   const permitido = (await LocalNotifications.checkPermissions()).display === 'granted'
-  const exacta = (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'
   const { bateriaLibre } = await estadoAndroid()
-  if (permitido) await crearCanales()
-  const activos = { recordatorio: ajustes.recordatorio, animo: ajustes.avisoAnimo, racha: ajustes.avisoRacha, resumen: ajustes.avisoResumen }
+  const activos: Record<Tipo, boolean> = { recordatorio: ajustes.recordatorio, racha: ajustes.avisoRacha, vuelta: ajustes.avisoVuelta, resumen: ajustes.avisoResumen }
   const { channels } = await LocalNotifications.listChannels()
   const canalApagado = TIPOS.some((tipo) => activos[tipo] && channels.some((c) => c.id === canalDe(tipo) && Number(c.importance) === 0))
-  publicar({ bloqueado: !permitido || canalApagado, inexacta: !exacta, bateria: !bateriaLibre })
-  if (!permitido) return
+  publicar({ bloqueado: !permitido || canalApagado, bateria: !bateriaLibre })
+  if (!permitido || firma === anterior) return
 
-  const lista = pendientes(exacta)
-  const firma = JSON.stringify(lista)
-  if (firma === anterior) return
-  await cancelar(IDS.filter((id) => !lista.some((n) => n.id === id)))
-  if (lista.length) await LocalNotifications.schedule({ notifications: lista })
-  anotarAnimos(lista)
+  if (lista.length) await LocalNotifications.schedule({ notifications })
+  guardarVistas(vistas, lista)
   anterior = firma
 }
 
@@ -244,9 +188,6 @@ export async function permitirAvisos() {
     abrirEnAndroid('notificaciones')
   actualizar()
 }
-
-export const permitirHoraExacta = () =>
-  cargarAvisos().then(({ LocalNotifications }) => LocalNotifications.changeExactNotificationSetting()).then(actualizar, () => {})
 
 export function vigilarAvisos() {
   if (!avisosDisponibles) return
