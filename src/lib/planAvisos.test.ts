@@ -113,7 +113,7 @@ test('inteligente: abrir el afinador medio minuto no cuenta como la primera prá
 
 /* ---------- Racha ---------- */
 
-test('la racha se avisa solo esta noche, y desde el primer día', () => {
+test('sin practicar hoy, la racha se avisa esta noche, y desde el primer día', () => {
   expect(de('racha', plan({ sesiones: [sesion('2026-03-09')] }))).toEqual(['2026-03-10 21:00'])
   expect(de('racha', plan({ sesiones: [sesion('2026-03-07'), sesion('2026-03-08'), sesion('2026-03-09')] }))).toEqual(['2026-03-10 21:00'])
 })
@@ -123,9 +123,18 @@ test('sin racha no hay aviso de racha', () => {
   expect(de('racha', plan({ sesiones: [sesion('2026-03-08')] }))).toEqual([]) // ayer se perdió
 })
 
-test('apagado o ya practicado, no hay aviso de racha', () => {
+test('ya practicado, la racha se avisa mañana por si no se abre Akogi, también el primer día', () => {
+  expect(de('racha', plan({ hora: '13:00', sesiones: [sesion('2026-03-09'), sesion(HOY, '12:00')] }))).toEqual(['2026-03-11 21:00'])
+  expect(de('racha', plan({ hora: '13:00', sesiones: [sesion(HOY, '12:00')] }))).toEqual(['2026-03-11 21:00'])
+})
+
+test('si lo de hoy no suma a la racha, mañana no hay racha que salvar', () => {
+  expect(de('racha', plan({ hora: '11:00', sesiones: [sesion('2026-03-09')], intentos: [intento(HOY)] }))).toEqual([])
+})
+
+test('apagado, no hay aviso de racha ni hoy ni mañana', () => {
   expect(de('racha', plan({ ajustes: { avisoRacha: false }, sesiones: [sesion('2026-03-09')] }))).toEqual([])
-  expect(de('racha', plan({ hora: '13:00', sesiones: [sesion('2026-03-09'), sesion(HOY, '12:00')] }))).toEqual([])
+  expect(de('racha', plan({ ajustes: { avisoRacha: false }, hora: '13:00', sesiones: [sesion(HOY, '12:00')] }))).toEqual([])
 })
 
 /* ---------- Vuelta y pausa ---------- */
@@ -137,15 +146,23 @@ test('sin practicar hoy, la vuelta sale a 1, 3 y 7 días, y el último es la pau
   ])
 })
 
+test('ya practicado, la vuelta se cuenta desde mañana, que es el primer día que puede faltar', () => {
+  const vuelta = plan({ hora: '13:00', sesiones: [sesion(HOY, '12:00')] }).filter((p) => p.tipo === 'vuelta')
+  expect(vuelta.map((p) => [p.id, decir(p).slice(0, 10), p.mensaje])).toEqual([
+    [3001, '2026-03-12', 'vuelta'], [3003, '2026-03-14', 'vuelta'], [3007, '2026-03-18', 'pausa'],
+  ])
+})
+
 test('después de la pausa no queda nada programado, con cualquier hora y cualquier ajuste', () => {
   for (const modoRecordatorio of ['fija', 'inteligente'] as const)
     for (const horaRecordatorio of ['00:05', '08:00', '12:00', '19:00', '23:55'])
-      for (const hoy of ['2026-03-08', '2026-03-09', HOY, '2026-12-28']) {
-        const lista = plan({ hoy, hora: '00:01', ajustes: { modoRecordatorio, horaRecordatorio, avisoResumen: true }, sesiones: [sesion(sumarDias(hoy, -1), '20:00')] })
-        const pausa = lista.find((p) => p.id === 3007)!
-        expect(decir(pausa).slice(0, 10)).toBe(sumarDias(hoy, 7))
-        expect(Math.max(...lista.map((p) => p.at))).toBe(pausa.at)
-      }
+      for (const hoy of ['2026-03-08', '2026-03-09', HOY, '2026-12-28'])
+        for (const [ultima, dias] of [[-1, 7], [0, 8]]) {
+          const lista = plan({ hoy, hora: '00:01', ajustes: { modoRecordatorio, horaRecordatorio, avisoResumen: true }, sesiones: [sesion(sumarDias(hoy, ultima), '00:00')] })
+          const pausa = lista.find((p) => p.id === 3007)!
+          expect(decir(pausa).slice(0, 10)).toBe(sumarDias(hoy, dias))
+          expect(Math.max(...lista.map((p) => p.at))).toBe(pausa.at)
+        }
 })
 
 test('el mensaje de vuelta no coincide a la misma hora que el recordatorio', () => {
@@ -155,7 +172,7 @@ test('el mensaje de vuelta no coincide a la misma hora que el recordatorio', () 
 
 /* ---------- Silencio al practicar ---------- */
 
-test('cualquier práctica de hoy calla lo de hoy y la vuelta, y deja los recordatorios siguientes', () => {
+test('cualquier práctica de hoy calla lo que queda de hoy y deja lo de los días siguientes', () => {
   const ayer = sesion('2026-03-09')
   const formas: Record<string, Caso> = {
     sesión: { sesiones: [ayer, sesion(HOY, '10:00', 1)] },
@@ -163,8 +180,11 @@ test('cualquier práctica de hoy calla lo de hoy y la vuelta, y deja los recorda
     automática: { sesiones: [ayer, sesion(HOY, '10:00', 3, { origen: 'auto' })] },
     entrenador: { sesiones: [ayer], intentos: [intento(HOY)] },
   }
-  for (const [forma, caso] of Object.entries(formas))
-    expect(ids(plan({ ...caso, hora: '11:00' })), forma).toEqual([1002, 1003, 1004, 1005, 1006, 1007])
+  for (const [forma, caso] of Object.entries(formas)) {
+    const lista = plan({ ...caso, hora: '11:00' })
+    expect(lista.map(decir).filter((d) => d.startsWith(HOY)), forma).toEqual([])
+    expect(ids(lista).filter((id) => id !== 2001), forma).toEqual([1002, 1003, 1004, 1005, 1006, 1007, 3001, 3003, 3007])
+  }
 })
 
 test('no callan nada medio minuto de uso, un ejercicio de ayer ni quitar un cambio del entrenador', () => {
@@ -197,9 +217,9 @@ const separadas = (lista: Programado[]) => {
 test('a cualquier hora elegida, quedan 10 minutos entre avisos y de noche solo suena el recordatorio', () => {
   for (let minuto = 0; minuto < 1440; minuto += 5) {
     const horaRecordatorio = `${String(Math.floor(minuto / 60)).padStart(2, '0')}:${String(minuto % 60).padStart(2, '0')}`
-    for (const horaRacha of ['17:00', '18:00', '21:00', '21:45']) {
-      const lista = plan({ hoy: '2026-03-15', hora: '00:00', ajustes: { horaRecordatorio, horaRacha, avisoResumen: true }, sesiones: [sesion('2026-03-14')] })
-      const caso = `recordatorio ${horaRecordatorio}, racha ${horaRacha}: ${lista.map(decir)}`
+    for (const [horaRacha, ultima] of ['17:00', '18:00', '21:00', '21:45'].flatMap((h) => [[h, '2026-03-14'], [h, '2026-03-15']])) {
+      const lista = plan({ hoy: '2026-03-15', hora: '00:00', ajustes: { horaRecordatorio, horaRacha, avisoResumen: true }, sesiones: [sesion(ultima, '00:00')] })
+      const caso = `recordatorio ${horaRecordatorio}, racha ${horaRacha}, última práctica ${ultima}: ${lista.map(decir)}`
       expect(separadas(lista), caso).toBe(true)
       expect(ids(lista).filter((id) => id > 1007), caso).toEqual([2001, 3001, 3003, 3007, 4001])
       for (const p of lista.filter((p) => p.tipo !== 'recordatorio'))
