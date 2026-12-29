@@ -3,53 +3,50 @@ import { useCallback, useEffect, useState } from 'react'
 import { Boton } from '../componentes/Boton'
 import { Interruptor } from '../componentes/practica/Interruptor'
 import { esDePrueba, esPrecioDePrueba, simularCompra, simularPrecio, useCompra } from '../lib/compras'
-import { avisosDisponibles, canalDe, cargarAvisos, contenido, crearCanales, estadoAndroid, mensajesAnimo, TIPOS, type Tipo } from '../lib/avisos'
+import { avisosDisponibles, canalDe, cargarAvisos, contenido, crearCanales, estadoAndroid, todosLosMensajes } from '../lib/avisos'
 import { permitirInvitacion } from '../lib/invitacion'
+import { MENSAJES, TIPOS, type Mensaje, type Tipo } from '../lib/planAvisos'
 import { calcularRacha, claveFecha, minutosDelDia, type DatosPractica } from '../lib/practiceStore'
 import { contarPruebas, llenarMapa, practicarHoy, quitarPruebas, restarRacha, sumarRacha, ultimaDeRacha } from './pruebas'
 
-const ID = 9990 // los avisos reales usan números menores de 50
-const NOMBRES: Record<Tipo, string> = { recordatorio: 'Recordatorio', animo: 'Ánimo', racha: 'Racha', resumen: 'Resumen' }
+const ID = 9990 // los avisos reales usan del 1001 al 4001
+const NOMBRES: Record<Mensaje, string> = { recordatorio: 'Recordatorio', racha: 'Racha', vuelta: 'Vuelta', pausa: 'Pausa', resumen: 'Resumen' }
 const GRUPOS: Record<number, string> = { 5: 'exenta', 10: 'activa', 20: 'uso frecuente', 30: 'uso habitual', 40: 'uso raro', 45: 'restringida' }
 const siNo = (v: boolean) => (v ? 'sí' : 'NO')
 
 async function diagnosticar() {
   const { LocalNotifications: l } = await cargarAvisos()
-  const [{ display }, { exact_alarm }, android, { channels }, { notifications }] = await Promise.all([
-    l.checkPermissions(), l.checkExactNotificationSetting(), estadoAndroid(), l.listChannels(), l.getPending(),
-  ])
+  const [{ display }, android, { channels }, { notifications }] = await Promise.all([l.checkPermissions(), estadoAndroid(), l.listChannels(), l.getPending()])
   const canal = (tipo: Tipo) => channels.find((c) => c.id === canalDe(tipo))?.importance ?? 'sin crear'
-  const cuando = ({ at, on }: { at?: Date; on?: { weekday?: number; hour?: number; minute?: number } } = {}) =>
-    at ? new Date(at).toLocaleString('es') : on ? `día ${on.weekday}, ${on.hour}:${String(on.minute).padStart(2, '0')}` : 'ya'
-  const futuras = notifications.filter((n) => !n.schedule?.at || new Date(n.schedule.at).getTime() > Date.now())
+  const futuras = notifications
+    .map((n) => ({ ...n, at: new Date(n.schedule?.at ?? 0) }))
+    .filter((n) => n.at.getTime() > Date.now())
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
   return [
     android.telefono,
     `Permiso de notificaciones: ${siNo(display === 'granted')}`,
-    `Hora exacta: ${siNo(exact_alarm === 'granted')}`,
     `Batería sin restricciones: ${siNo(android.bateriaLibre)}`,
     `Segundo plano permitido: ${siNo(!android.restringida)}`,
     `Grupo de uso: ${GRUPOS[android.grupo] ?? android.grupo}`,
     `Canales (0 = apagado): ${TIPOS.map((tipo) => `${NOMBRES[tipo]} ${canal(tipo)}`).join(', ')}`,
     `Programadas: ${futuras.length}`,
-    ...futuras.map((n) => `  ${n.id} → ${cuando(n.schedule)} · ${n.title}`),
+    ...futuras.map((n) => `  ${n.id} → ${n.at.toLocaleString('es')} · ${n.title}`),
   ].join('\n')
 }
 
 /** Con segundos pasa por las alarmas de Android, como los avisos reales; sin ellos sale al momento. */
-async function probar(tipo: Tipo, segundos: number, aviso = contenido(tipo)) {
+async function probar(mensaje: Mensaje, n: number, segundos: number) {
   const { LocalNotifications: l } = await cargarAvisos()
   if ((await l.requestPermissions()).display !== 'granted') return 'Android no da permiso para mostrar notificaciones.'
   await crearCanales()
-  const exacta = (await l.checkExactNotificationSetting()).exact_alarm === 'granted'
   await l.schedule({
     notifications: [{
-      ...aviso,
-      id: ID + TIPOS.indexOf(tipo),
-      isExactNotification: exacta && tipo !== 'resumen',
+      ...contenido(mensaje, n),
+      id: ID + MENSAJES.indexOf(mensaje),
       ...(segundos && { schedule: { at: new Date(Date.now() + segundos * 1000), allowWhileIdle: true } }),
     }],
   })
-  return segundos ? `${NOMBRES[tipo]}: bloquea la pantalla, llegará en ${segundos} segundos.` : `${NOMBRES[tipo]}: enviada ahora.`
+  return segundos ? `${NOMBRES[mensaje]}: bloquea la pantalla, llegará en ${segundos} segundos o poco después.` : `${NOMBRES[mensaje]}: enviada ahora.`
 }
 
 const CORTO = '!px-2 text-sm'
@@ -60,8 +57,9 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
   const [n, setN] = useState(0)
   const [permitida, setPermitida] = useState(false)
   useCompra()
-  const mensajes = mensajesAnimo()
-  const mensaje = mensajes[n]
+  const mensajes = todosLosMensajes()
+  const elegido = mensajes[n]
+  const { title, body } = contenido(elegido.mensaje, elegido.n)
   const pasar = (salto: number) => setN((n + salto + mensajes.length) % mensajes.length)
   const hoy = claveFecha()
   const pruebas = contarPruebas(datos.sesiones)
@@ -75,8 +73,8 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
     return () => document.removeEventListener('visibilitychange', revisar)
   }, [revisar])
 
-  const enviar = (tipo: Tipo, segundos: number, aviso?: typeof mensaje) =>
-    void probar(tipo, segundos, aviso).catch((e) => `Error: ${e?.message ?? e}`).then((texto) => { setAviso(texto); revisar() })
+  const enviar = (mensaje: Mensaje, segundos: number, n = 0) =>
+    void probar(mensaje, n, segundos).catch((e) => `Error: ${e?.message ?? e}`).then((texto) => { setAviso(texto); revisar() })
   const copiar = () => navigator.clipboard.writeText(informe).then(() => setAviso('Diagnóstico copiado.'), () => setAviso('No se pudo copiar: mantén pulsado el texto.'))
 
   return (
@@ -121,23 +119,23 @@ export default function PanelDev({ datos }: { datos: DatosPractica }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <p>Mensajes de ánimo · <span className="tabular-nums">{n + 1} de {mensajes.length}</span></p>
+        <p>Mensajes · {NOMBRES[elegido.mensaje]} · <span className="tabular-nums">{n + 1} de {mensajes.length}</span></p>
         <div className="min-h-24 rounded-xl border border-costura p-3">
-          <p className="font-semibold">{mensaje.title}</p>
-          <p className="text-sm text-polvo">{mensaje.body}</p>
+          <p className="font-semibold">{title}</p>
+          <p className="text-sm text-polvo">{body}</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Boton className={CORTO} onClick={() => pasar(-1)}>Anterior</Boton>
           <Boton className={CORTO} onClick={() => pasar(1)}>Siguiente</Boton>
-          {avisosDisponibles && <Boton className={CORTO} onClick={() => enviar('animo', 0, mensaje)}>Enviar ahora</Boton>}
-          {avisosDisponibles && <Boton className={CORTO} onClick={() => enviar('animo', 10, mensaje)}>Enviar en 10 s</Boton>}
+          {avisosDisponibles && <Boton className={CORTO} onClick={() => enviar(elegido.mensaje, 0, elegido.n)}>Enviar ahora</Boton>}
+          {avisosDisponibles && <Boton className={CORTO} onClick={() => enviar(elegido.mensaje, 10, elegido.n)}>Enviar en 10 s</Boton>}
         </div>
       </div>
 
       {avisosDisponibles ? (
         <div className="flex flex-col gap-2">
-          <p>Notificaciones de hoy</p>
-          {TIPOS.map((tipo) => (
+          <p>Un ejemplo de cada una</p>
+          {MENSAJES.map((tipo) => (
             <div key={tipo} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
               <span className="text-polvo">{NOMBRES[tipo]}</span>
               <Boton className={CORTO} onClick={() => enviar(tipo, 0)}>Ahora</Boton>
