@@ -20,6 +20,8 @@ export interface Sesion {
   id: string
   fecha: string
   momento: number
+  /** Cuándo empezó el uso automático de ese día; `momento` es la última vez que se anotó. */
+  inicio?: number
   categoria: Categoria
   minutos: number
   nota: string
@@ -115,7 +117,8 @@ const esSesion = (v: unknown): v is Sesion =>
   typeof v.momento === 'number' &&
   CATEGORIAS.includes(v.categoria as Categoria) &&
   minutosValidos(v.minutos) &&
-  typeof v.nota === 'string'
+  typeof v.nota === 'string' &&
+  (v.inicio === undefined || minutosValidos(v.inicio))
 
 const NOTAS: unknown[] = ['bien', 'regular', 'mal', 'fuera'] satisfies Nota[]
 const esIntento = (v: unknown): v is Intento =>
@@ -255,7 +258,7 @@ function anotarUso(categoria: Categoria, desde: number, hasta: number) {
     return {
       sesiones: previa
         ? sesiones.map((s) => (s === previa ? { ...s, minutos: s.minutos + minutos, momento: hasta } : s))
-        : [...sesiones, { ...crearSesion({ categoria, minutos, nota: '', origen: 'auto' }), fecha, momento: hasta }],
+        : [...sesiones, { ...crearSesion({ categoria, minutos, nota: '', origen: 'auto' }), fecha, momento: hasta, inicio: desde }],
     }
   })
 }
