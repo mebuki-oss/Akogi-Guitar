@@ -94,6 +94,7 @@ Google no deja crear el producto hasta que haya una versión subida que ya lleve
 - **Micrófono:** para el afinador, cuando el usuario lo activa, y para el entrenador de cambios, solo durante el ejercicio y si «Escuchar mi guitarra» está activado.
 - **Compras (`com.android.vending.BILLING`):** lo añade el sistema de cobro de Google. No se pide al usuario.
 - **Alarmas exactas:** Akogi no las usa. No lleva `USE_EXACT_ALARM`, y `SCHEDULE_EXACT_ALARM`, que añade el complemento de avisos, se quita en `AndroidManifest.xml`. Android puede retrasar los avisos hasta una hora.
+- **Notificaciones (`POST_NOTIFICATIONS`):** vienen encendidas. En Android 13 y posteriores el permiso se pide una vez, al terminar la bienvenida; si se niega, no llega ninguna. Se apagan en Ajustes, todas o por tipo.
 - **Arranque (`RECEIVE_BOOT_COMPLETED`):** para volver a programar los avisos al encender el teléfono. No se pide al usuario.
 
 ## Imágenes
