@@ -1,3 +1,5 @@
+const enDias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
+
 /** Textos de referencia: los demás idiomas deben tener exactamente las mismas claves (tipo Textos). */
 export const es = {
   pestanas: { metronomo: 'Metrónomo', afinador: 'Afinador', acordes: 'Acordes', rutina: 'Rutina', entrenador: 'Entrenador', canciones: 'Canciones', perfil: 'Perfil' },
@@ -429,18 +431,20 @@ export const es = {
     avisosWeb: 'Se guarda aquí; los avisos llegan en la aplicación de Android.',
     recordatorioHora: 'Hora',
     recordatorioDias: 'Días',
+    recordatorioModo: 'Cuándo avisar',
+    modoFija: 'Hora fija',
+    modoInteligente: 'Inteligente',
+    modoInteligenteDetalle: 'Un poco antes de la hora a la que empezaste a tocar el día anterior, siempre entre las 8:00 y las 22:00.',
     notificaciones: 'Notificaciones',
     avisos: 'Recibir notificaciones',
-    avisosDetalle: 'Apágalo y Akogi no te enviará ninguna.',
+    avisosDetalle: 'Apágalo y Akogi no te enviará ninguna. Para ahorrar batería, Android puede retrasarlas hasta una hora.',
     avisosBloqueados: 'Android está bloqueando las notificaciones de Akogi.',
-    avisoAnimo: 'Mensaje de ánimo',
-    avisoAnimoDetalle: 'Uno al día, y cada día uno distinto, para seguir con la guitarra.',
     avisoRacha: 'Racha en peligro',
-    avisoRachaDetalle: 'Si a esa hora aún no has practicado y tienes 2 días de racha o más.',
+    avisoRachaDetalle: 'Esa misma noche, si aún no has practicado. Entre las 17:00 y las 21:45.',
+    avisoVuelta: 'Mensajes de vuelta',
+    avisoVueltaDetalle: 'Si dejas de tocar: al día siguiente, a los 3 días y a los 7. Después, silencio hasta que abras Akogi.',
     avisoResumen: 'Resumen semanal',
     avisoResumenDetalle: 'Los domingos a las 18:00, si practicaste esa semana.',
-    exacta: 'A la hora exacta',
-    exactaDetalle: 'Sin este permiso, Android puede retrasarlas hasta una hora.',
     bateria: 'Batería sin restricciones',
     bateriaDetalle: 'Algunos teléfonos cierran Akogi y los avisos se pierden. En «Batería», elige «Sin restricciones».',
     sonido: 'Sonido y vibración',
@@ -491,47 +495,41 @@ export const es = {
     fallo: { titulo: 'Algo salió mal', texto: 'Akogi tuvo un error y no puede seguir. Lo que ya estaba guardado sigue en tu dispositivo.', reabrir: 'Volver a abrir Akogi' },
   },
 
+  /** Notificaciones. Cada lista es la misma en los cuatro idiomas, en el mismo orden: se rotan por su número (planAvisos.ts). */
   avisos: {
-    /** Mensaje de ánimo: cada día sale uno de la lista que corresponda. */
-    animo: {
-      general: { titulo: 'Un empujoncito de Akogi', textos: [
-        'Cinco minutos hoy valen más que una hora que nunca llega.',
-        'Nadie nace sabiendo el acorde de Fa. Se gana poco a poco.',
-        'Toca algo que te guste, aunque sea la canción de siempre.',
-        'Los dedos aprenden despacio, pero no olvidan.',
-        'Si hoy suena mal, también cuenta. Así se empieza a sonar bien.',
-        'Toca lento. La velocidad llega sola cuando las notas están claras.',
-        'Compárate solo con cómo sonabas hace un mes.',
-        'Un acorde limpio hoy es una canción entera mañana.',
-        'La guitarra no pide perfección, solo que vuelvas.',
-        'Afínala, respira y toca lo primero que se te ocurra.',
-        'Ese cambio de acorde que se resiste va a salir. Dale unas vueltas más.',
-        'Algún día alguien querrá aprender después de escucharte tocar.',
-      ] },
-      racha: { titulo: (dias: number) => `Llevas ${dias} días seguidos`, textos: [
-        'Esto ya es una costumbre. Hoy puede crecer un día más.',
-        'La constancia llega más lejos que el talento que no practica.',
-        'Tus dedos ya lo notan, aunque tú todavía no.',
-        'Cada día que vuelves, todo cuesta un poco menos.',
-        'Vas muy bien. Hoy basta con un rato para seguir.',
-        'Lo difícil era empezar, y eso ya lo hiciste.',
-        'Así se aprende: un día detrás de otro.',
-        'Mira atrás un momento: hace poco no tocabas lo que tocas hoy.',
-      ] },
-      practicado: { titulo: (tiempo: string) => `Hoy ya llevas ${tiempo}`, textos: [
-        'Buen trabajo. Lo de hoy ya no te lo quita nadie.',
-        'Hoy cumpliste contigo. Disfruta lo que queda del día.',
-        'Si te quedan ganas, una canción más. Si no, mañana seguimos.',
-        'Cada rato suma, y el de hoy también.',
-        'Descansa los dedos, que se lo ganaron.',
-        'Hoy tu guitarra sonó un poco más tuya.',
-        'Sin prisa y sin faltar, se llega lejos.',
-        'Un día más tocando. De eso se trata.',
-      ] },
-    },
-    recordatorio: { titulo: '¿Un ratito de guitarra?', texto: 'Tu guitarra te espera. Cinco minutos bastan.' },
-    racha: { titulo: (dias: number) => `Tu racha de ${dias} días está en juego`, texto: 'Practica un poco antes de medianoche y mantenla viva.' },
-    resumen: { titulo: 'Tu semana con la guitarra', texto: (dias: number, tiempo: string) => `Practicaste ${dias} ${dias === 1 ? 'día' : 'días'}: ${tiempo} en total.` },
+    recordatorio: [
+      { titulo: '¿Un ratito de guitarra?', texto: 'Tu guitarra te espera. Cinco minutos bastan.' },
+      { titulo: 'La púa ya está lista', texto: 'Toca algo que te guste, aunque sea la canción de siempre.' },
+      { titulo: 'Con cinco minutos basta', texto: 'Valen más que una hora que nunca llega.' },
+      { titulo: 'Despacio también se avanza', texto: 'Toca lento. La velocidad llega sola cuando las notas están claras.' },
+      { titulo: 'Hoy, un acorde limpio', texto: 'Mañana será una canción entera.' },
+      { titulo: 'Afina, respira y toca', texto: 'Lo primero que se te ocurra. La guitarra no pide perfección.' },
+      { titulo: 'Ese acorde va a salir', texto: 'El cambio que se resiste solo necesita unas vueltas más.' },
+    ],
+    racha: [
+      (dias: number) => ({ titulo: `Tu racha de ${enDias(dias)} sigue viva`, texto: 'Un minuto de guitarra antes de medianoche y ya es un día más.' }),
+      (dias: number) => ({ titulo: `Llevas ${enDias(dias)} de racha`, texto: 'Toca un poco esta noche y suma otro.' }),
+      (dias: number) => ({ titulo: '¿Una canción antes de dormir?', texto: `Con un ratito guardas tu racha de ${enDias(dias)}.` }),
+      (dias: number) => ({ titulo: 'La púa sigue despierta', texto: `Todavía hay tiempo para tu racha de ${enDias(dias)}.` }),
+    ],
+    /** Para quien lleva uno o tres días sin tocar. */
+    vuelta: [
+      { titulo: 'La guitarra sigue donde la dejaste', texto: 'Un par de acordes y ya estás de vuelta.' },
+      { titulo: '¿Volvemos a tocar?', texto: 'Sin prisa: afina y empieza por tu acorde favorito.' },
+      { titulo: 'Los dedos no olvidan', texto: 'Aprenden despacio, pero todo sigue ahí. Pruébalo con cinco minutos.' },
+      { titulo: 'Siempre se puede volver', texto: 'Descansar también es parte de aprender. Hoy es buen día para tocar.' },
+    ],
+    /** El último, a los siete días: tiene que decir que no habrá más. */
+    pausa: [
+      { titulo: 'Pausamos los recordatorios', texto: 'No queremos molestar. Cuando abras Akogi, seguimos donde lo dejaste.' },
+      { titulo: 'La púa se va a dormir un rato', texto: 'No habrá más avisos por ahora. Abre Akogi cuando quieras despertarla.' },
+      { titulo: 'Descansa sin avisos', texto: 'Los recordatorios quedan en pausa. Vuelven cuando abras Akogi.' },
+    ],
+    resumen: [
+      (dias: number, tiempo: string) => ({ titulo: 'Tu semana con la guitarra', texto: `Practicaste ${enDias(dias)}: ${tiempo} en total.` }),
+      (dias: number, tiempo: string) => ({ titulo: 'Así sonó tu semana', texto: `${tiempo} de guitarra en ${enDias(dias)}. Buen trabajo.` }),
+      (dias: number, tiempo: string) => ({ titulo: 'La púa llevó la cuenta', texto: `Esta semana: ${enDias(dias)} de práctica y ${tiempo} tocando.` }),
+    ],
   },
 
   bienvenida: {
