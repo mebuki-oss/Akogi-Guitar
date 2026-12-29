@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 import { useSyncExternalStore } from 'react'
 import { idiomaActual, suscribirIdioma, textosActuales } from '../i18n'
 import { ajustesLocales, cambiarAjuste, suscribirAjustes } from './ajustesLocales'
+import { onboardingAbierto, suscribirOnboarding } from './onboarding'
 import { anotarVista, IDS, MENSAJES, planificar, semanaDe, TIPOS, type Mensaje, type Programado, type Tipo, type Vistas } from './planAvisos'
 import { calcularRacha, claveFecha, formatearMinutos, obtenerEstado, suscribir } from './practiceStore'
 
@@ -107,7 +108,6 @@ function leerVistas(): Vistas {
 }
 function guardarVistas(lastTemplateIds: Vistas, lista: Programado[]) {
   try {
-    // Quien no las usa no tiene nada guardado: la bienvenida mira si lo hay para saber si es nuevo.
     if (!lista.length && localStorage.getItem(CLAVE_MENSAJES) === null) return
     const programadas = lista.map(({ mensaje, plantilla, at }) => ({ mensaje, plantilla, at }))
     localStorage.setItem(CLAVE_MENSAJES, JSON.stringify({ lastTemplateIds, programadas }))
@@ -120,6 +120,9 @@ function guardarVistas(lastTemplateIds: Vistas, lista: Programado[]) {
 const SIN_PROBLEMAS = { bloqueado: false, bateria: false }
 let problemas = SIN_PROBLEMAS
 let anterior = ''
+/** Cuándo suena cada aviso que ya está en Android, por su id. */
+let puestos = new Map<number, number>()
+let pedido = false
 let cola = Promise.resolve()
 const oyentes = new Set<() => void>()
 const publicar = (nuevos: typeof SIN_PROBLEMAS) => {
@@ -132,6 +135,8 @@ export const useProblemasAvisos = () =>
 
 /** Deja en Android justo lo que toca según los ajustes y la práctica de hoy. */
 async function programar() {
+  // En la bienvenida aún no hay de qué avisar, y lo que se guardase haría creer que ya usaba Akogi.
+  if (onboardingAbierto()) return crearCanales()
   const ajustes = ajustesLocales()
   const { sesiones, intentos } = obtenerEstado().datos
   const { LocalNotifications } = await cargarAvisos()
@@ -141,11 +146,12 @@ async function programar() {
     ({ ...contenido(mensaje, Number(plantilla.split('-')[1])), id, schedule: { at: new Date(at), allowWhileIdle: true } }))
   const firma = JSON.stringify(notifications)
 
-  // Lo primero, callar lo que sobra: quien acaba de practicar puede cerrar Akogi enseguida.
+  // Lo primero, callar lo que sobra o cambia de hora: quien acaba de practicar puede cerrar Akogi enseguida.
   if (firma !== anterior) {
     anterior = ''
-    const sobran = [...IDS, ...IDS_ANTIGUOS].filter((id) => !lista.some((p) => p.id === id))
+    const sobran = [...IDS, ...IDS_ANTIGUOS].filter((id) => !lista.some((p) => p.id === id && p.at === puestos.get(id)))
     await LocalNotifications.cancel({ notifications: sobran.map((id) => ({ id })) })
+    sobran.forEach((id) => puestos.delete(id))
     guardarVistas(vistas, [])
   }
   await crearCanales()
@@ -155,7 +161,13 @@ async function programar() {
     return
   }
 
-  const permitido = (await LocalNotifications.checkPermissions()).display === 'granted'
+  const { display } = await LocalNotifications.checkPermissions()
+  const permitido = display === 'granted'
+  // Android 13 y posteriores: como vienen encendidas, el permiso se pide solo. «prompt» es que nunca se ha contestado.
+  if (display === 'prompt' && !pedido && document.visibilityState === 'visible') {
+    pedido = true
+    void LocalNotifications.requestPermissions().then(actualizar, () => {}) // sin esperarlo: la ventana no detiene la cola
+  }
   const { bateriaLibre } = await estadoAndroid()
   const activos: Record<Tipo, boolean> = { recordatorio: ajustes.recordatorio, racha: ajustes.avisoRacha, vuelta: ajustes.avisoVuelta, resumen: ajustes.avisoResumen }
   const { channels } = await LocalNotifications.listChannels()
@@ -164,6 +176,7 @@ async function programar() {
   if (!permitido || firma === anterior) return
 
   if (lista.length) await LocalNotifications.schedule({ notifications })
+  puestos = new Map(lista.map((p) => [p.id, p.at]))
   guardarVistas(vistas, lista)
   anterior = firma
 }
@@ -195,5 +208,6 @@ export function vigilarAvisos() {
   suscribir(actualizar)
   suscribirAjustes(actualizar)
   suscribirIdioma(actualizar)
+  suscribirOnboarding(actualizar)
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && actualizar())
 }
