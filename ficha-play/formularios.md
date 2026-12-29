@@ -93,7 +93,8 @@ Google no deja crear el producto hasta que haya una versión subida que ya lleve
 
 - **Micrófono:** para el afinador, cuando el usuario lo activa, y para el entrenador de cambios, solo durante el ejercicio y si «Escuchar mi guitarra» está activado.
 - **Compras (`com.android.vending.BILLING`):** lo añade el sistema de cobro de Google. No se pide al usuario.
-- **Alarmas exactas (`SCHEDULE_EXACT_ALARM`):** para que los avisos lleguen a la hora elegida. Lo concede el usuario. La declaración especial es para otro permiso, `USE_EXACT_ALARM`, que Akogi no usa.
+- **Alarmas exactas:** Akogi no las usa. No lleva `USE_EXACT_ALARM`, y `SCHEDULE_EXACT_ALARM`, que añade el complemento de avisos, se quita en `AndroidManifest.xml`. Android puede retrasar los avisos hasta una hora.
+- **Arranque (`RECEIVE_BOOT_COMPLETED`):** para volver a programar los avisos al encender el teléfono. No se pide al usuario.
 
 ## Imágenes
 
