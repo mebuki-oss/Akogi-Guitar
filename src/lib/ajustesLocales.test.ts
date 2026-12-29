@@ -27,10 +27,22 @@ test('un valor que no existe vuelve al inicial', async () => {
   expect((await abrir()).ajustesLocales()).toMatchObject({ leftHanded: false, selectedTuning: 'standard', speedTrainerStep: 0 })
 })
 
-test('quien empieza tiene la hora fija, y el aviso de racha encendido junto al recordatorio', async () => {
+test('quien empieza tiene las notificaciones encendidas, a hora fija y con el aviso de racha junto al recordatorio', async () => {
   expect((await abrir()).ajustesLocales()).toMatchObject({
-    avisos: false, recordatorio: true, modoRecordatorio: 'fija', horaRecordatorio: '19:00', avisoRacha: true, horaRacha: '21:00', avisoVuelta: true, avisoResumen: false,
+    avisos: true, recordatorio: true, modoRecordatorio: 'fija', horaRecordatorio: '19:00', avisoRacha: true, horaRacha: '21:00', avisoVuelta: true, avisoResumen: false,
   })
+})
+
+test('las notificaciones solo están apagadas si quedó guardado así', async () => {
+  for (const [guardado, avisos] of [[{ avisos: false }, false], [{ recordatorio: false }, false], [{ avisos: true }, true], [{ a4: 442 }, true]] as const) {
+    localStorage.setItem(CLAVE, JSON.stringify(guardado))
+    expect((await abrir()).ajustesLocales().avisos, JSON.stringify(guardado)).toBe(avisos)
+  }
+})
+
+test('apagarlas se respeta al volver a abrir', async () => {
+  ;(await abrir()).cambiarAjuste({ avisos: false })
+  expect((await abrir()).ajustesLocales().avisos).toBe(false)
 })
 
 test('al actualizar, la racha se enciende solo si había recordatorio, y el ánimo apagado deja apagada la vuelta', async () => {
