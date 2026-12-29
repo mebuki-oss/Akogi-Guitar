@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from '../../i18n'
-import { cambiarAjuste, useAjustesLocales } from '../../lib/ajustesLocales'
-import { abrirEnAndroid, avisosDisponibles, cambiarAvisos, permitirAvisos, permitirHoraExacta, useProblemasAvisos } from '../../lib/avisos'
+import { acotarRacha, cambiarAjuste, useAjustesLocales } from '../../lib/ajustesLocales'
+import { abrirEnAndroid, avisosDisponibles, cambiarAvisos, permitirAvisos, useProblemasAvisos } from '../../lib/avisos'
 import { Boton } from '../Boton'
+import { Selector } from '../Selector'
 import { CAMPO } from './estilos'
 import { Interruptor } from './Interruptor'
 
@@ -58,8 +59,8 @@ function Fila({ etiqueta, detalle, boton, alPulsar }: { etiqueta: ReactNode; det
 
 export function Notificaciones() {
   const { t } = useTranslation()
-  const { avisos, recordatorio, horaRecordatorio, diasRecordatorio, avisoAnimo, horaAnimo, avisoRacha, horaRacha, avisoResumen } = useAjustesLocales()
-  const { bloqueado, inexacta, bateria } = useProblemasAvisos()
+  const { avisos, recordatorio, modoRecordatorio, horaRecordatorio, diasRecordatorio, avisoRacha, horaRacha, avisoVuelta, avisoResumen } = useAjustesLocales()
+  const { bloqueado, bateria } = useProblemasAvisos()
 
   return (
     <>
@@ -82,29 +83,46 @@ export function Notificaciones() {
             activo={recordatorio}
             alCambiar={(v) => cambiarAjuste({ recordatorio: v })}
           />
-          {recordatorio && <Hora valor={horaRecordatorio} alCambiar={(h) => cambiarAjuste({ horaRecordatorio: h })} />}
-          {recordatorio && <Dias valor={diasRecordatorio} />}
-          <Interruptor
-            etiqueta={t.ajustes.avisoAnimo}
-            detalle={t.ajustes.avisoAnimoDetalle}
-            activo={avisoAnimo}
-            alCambiar={(v) => cambiarAjuste({ avisoAnimo: v })}
-          />
-          {avisoAnimo && <Hora valor={horaAnimo} alCambiar={(h) => cambiarAjuste({ horaAnimo: h })} />}
+          {recordatorio && (
+            <>
+              <div>
+                <p className="mb-2 text-polvo">{t.ajustes.recordatorioModo}</p>
+                <Selector
+                  etiqueta={t.ajustes.recordatorioModo}
+                  opciones={[
+                    { clave: 'fija', valor: 'fija' as const, contenido: t.ajustes.modoFija },
+                    { clave: 'inteligente', valor: 'inteligente' as const, contenido: t.ajustes.modoInteligente },
+                  ]}
+                  valor={modoRecordatorio}
+                  alCambiar={(v) => cambiarAjuste({ modoRecordatorio: v })}
+                  className="grid-cols-2 [&>button]:bg-medio"
+                />
+              </div>
+              {modoRecordatorio === 'fija'
+                ? <Hora valor={horaRecordatorio} alCambiar={(h) => cambiarAjuste({ horaRecordatorio: h })} />
+                : <p className="text-sm text-polvo">{t.ajustes.modoInteligenteDetalle}</p>}
+              <Dias valor={diasRecordatorio} />
+            </>
+          )}
           <Interruptor
             etiqueta={t.ajustes.avisoRacha}
             detalle={t.ajustes.avisoRachaDetalle}
             activo={avisoRacha}
             alCambiar={(v) => cambiarAjuste({ avisoRacha: v })}
           />
-          {avisoRacha && <Hora valor={horaRacha} alCambiar={(h) => cambiarAjuste({ horaRacha: h })} />}
+          {avisoRacha && <Hora valor={horaRacha} alCambiar={(h) => cambiarAjuste({ horaRacha: acotarRacha(h) })} />}
+          <Interruptor
+            etiqueta={t.ajustes.avisoVuelta}
+            detalle={t.ajustes.avisoVueltaDetalle}
+            activo={avisoVuelta}
+            alCambiar={(v) => cambiarAjuste({ avisoVuelta: v })}
+          />
           <Interruptor
             etiqueta={t.ajustes.avisoResumen}
             detalle={t.ajustes.avisoResumenDetalle}
             activo={avisoResumen}
             alCambiar={(v) => cambiarAjuste({ avisoResumen: v })}
           />
-          {inexacta && <Fila etiqueta={t.ajustes.exacta} detalle={t.ajustes.exactaDetalle} boton={t.ajustes.permitir} alPulsar={() => void permitirHoraExacta()} />}
           {bateria && <Fila etiqueta={t.ajustes.bateria} detalle={t.ajustes.bateriaDetalle} boton={t.ajustes.abrir} alPulsar={() => abrirEnAndroid('ficha')} />}
           {avisosDisponibles && <Fila etiqueta={t.ajustes.sonido} detalle={t.ajustes.sonidoDetalle} boton={t.ajustes.abrir} alPulsar={() => abrirEnAndroid('notificaciones')} />}
         </>
