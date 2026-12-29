@@ -44,7 +44,7 @@ Daily practice
 Build your routine, check off each task and log your sessions. A friendly guitar pick keeps you company and celebrates when you reach your daily goal. See your streak and a map of your last 12 weeks.
 
 Widgets and notifications
-Put your streak or your practice map on your home screen. If you like, turn on reminders, a nudge when your streak is at risk and a weekly summary. You choose which ones you get.
+Put your streak or your practice map on your home screen. Akogi reminds you to practice, nudges you when your streak is at risk and can send you a weekly summary. Turn off any you don’t want in Settings.
 
 Make it yours
 Pick from 5 color themes and 4 languages: English, Spanish, Portuguese and Japanese. Read notes as C D E or Do Re Mi.
@@ -103,7 +103,7 @@ Práctica diaria
 Crea tu rutina, marca cada tarea y registra tus sesiones. Una púa muy simpática te acompaña y celebra contigo cuando cumples tu meta del día. Mira tu racha y un mapa de tus últimas 12 semanas.
 
 Widgets y notificaciones
-Pon tu racha o tu mapa de práctica en la pantalla de inicio. Si quieres, activa recordatorios, un aviso cuando tu racha esté en peligro y un resumen semanal. Tú eliges cuáles recibes.
+Pon tu racha o tu mapa de práctica en la pantalla de inicio. Akogi te recuerda que practiques, te avisa si tu racha está en peligro y puede enviarte un resumen semanal. Apaga en Ajustes los que no quieras.
 
 A tu manera
 Elige entre 5 temas de color y 4 idiomas: español, inglés, portugués y japonés. Lee las notas como C D E o Do Re Mi.
@@ -162,7 +162,7 @@ Prática diária
 Monte sua rotina, marque cada tarefa e registre suas sessões. Uma palheta simpática acompanha você e comemora quando a meta do dia é cumprida. Veja sua sequência e um mapa das últimas 12 semanas.
 
 Widgets e notificações
-Coloque sua sequência ou seu mapa de prática na tela inicial. Se quiser, ative lembretes, um aviso quando sua sequência estiver em risco e um resumo semanal. Você escolhe quais receber.
+Coloque sua sequência ou seu mapa de prática na tela inicial. O Akogi lembra você de praticar, avisa quando sua sequência está em risco e pode enviar um resumo semanal. Desative nas Configurações os que não quiser.
 
 Do seu jeito
 Escolha entre 5 temas de cores e 4 idiomas: português, espanhol, inglês e japonês. Leia as notas como C D E ou Dó Ré Mi.
@@ -221,7 +221,7 @@ Akogiは、チューナー、メトロノーム、コード、毎日のルーテ
 ルーティンを作り、終わったらチェックを付けて、練習を記録しましょう。かわいいピックがそばで見守り、1日の目標を達成すると一緒に喜んでくれます。連続記録と、直近12週間の練習マップも確認できます。
 
 ウィジェットと通知
-連続記録や練習マップをホーム画面に置けます。リマインダー、連続記録が途切れそうなときのお知らせ、週間まとめは、必要なものだけをオンにできます。
+連続記録や練習マップをホーム画面に置けます。練習のリマインダーと、連続記録が途切れそうなときのお知らせが届き、週間まとめも受け取れます。不要なものは設定でオフにできます。
 
 自分好みに
 5つのカラーテーマと、日本語、英語、スペイン語、ポルトガル語の4言語から選べます。音名はC D EとDo Re Miを切り替えられます。
