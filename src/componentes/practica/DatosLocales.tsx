@@ -57,9 +57,10 @@ export function DatosLocales() {
 
   return (
     <>
+      <p className="-mb-2 text-sm text-pretty text-polvo">{t.respaldo.detalle}</p>
       <div className="grid grid-cols-2 gap-2">
-        <Boton className="!px-3" onClick={exportar}>{t.respaldo.exportar}</Boton>
-        <Boton className="!px-3" onClick={() => archivo.current?.click()}>{t.respaldo.importar}</Boton>
+        <Boton className="!px-2" onClick={exportar}>{t.respaldo.exportar}</Boton>
+        <Boton className="!px-2" onClick={() => archivo.current?.click()}>{t.respaldo.importar}</Boton>
       </div>
       <input
         ref={archivo}
