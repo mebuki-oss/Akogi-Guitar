@@ -52,7 +52,7 @@ export function Cabecera({ datos, hoy, alAjustar }: { datos: DatosPractica; hoy:
 
   return (
     <section className="relative">
-      <h2 className="truncate px-12 text-center text-lg text-polvo">{t.practica.saludo(nombreVisible(t, nombre))}</h2>
+      <h2 className="truncate px-9 text-center text-lg text-polvo">{t.practica.saludo(nombreVisible(t, nombre))}</h2>
       <button
         type="button"
         aria-label={t.ajustes.titulo}
