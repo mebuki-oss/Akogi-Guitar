@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useMemo } from 'react'
 import { estaAfinada, MARGEN_AFINADO } from '../datos/afinacion'
 import { useCuerdas } from '../hooks/useCuerdas'
 import { useNotas } from '../hooks/useNotas'
@@ -22,6 +23,7 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
   const { t, idioma } = useTranslation()
   const { principal } = useNotas()
   const cuerdas = useCuerdas()
+  const hercios = useMemo(() => new Intl.NumberFormat(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [idioma]) // crearlo en cada lectura costaba más que dibujarla
   const afinada = cents !== null && estaAfinada(cents)
   const redondeo = Math.round(cents ?? 0)
   /** Desde el centro, en porcentaje del ancho: un cent es un 1 %. */
@@ -73,7 +75,7 @@ export function MedidorTono({ indice, cents, frecuencia, espera }: Props) {
               {cents !== null && `${redondeo > 0 ? '+' : redondeo < 0 ? '−' : ''}${Math.abs(redondeo)} ${t.afinador.cents}`}
             </span>
             <span className="font-partitura text-4xl leading-none font-bold text-hueso apaisado:text-5xl">{principal(cuerdas[indice].nota)}</span>
-            <span className="text-left">{frecuencia !== null && `${frecuencia.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Hz`}</span>
+            <span className="text-left">{frecuencia !== null && `${hercios.format(frecuencia)} Hz`}</span>
           </div>
         )}
         <p
