@@ -32,7 +32,7 @@ const escribir = (campo: HTMLInputElement, valor: string) => act(() => {
 test('en modo inteligente la hora la pone Akogi, y los días se siguen eligiendo', () => {
   expect(boton('Hora fija').getAttribute('aria-pressed')).toBe('true')
   expect(horas().map((h) => h.value)).toEqual(['19:00', '21:00'])
-  act(() => boton('Inteligente').click())
+  act(() => boton('A tu hora').click())
   expect(ajustesLocales().modoRecordatorio).toBe('inteligente')
   expect(horas().map((h) => h.value)).toEqual(['21:00'])
   expect(caja.textContent).toContain('entre las 8:00 y las 22:00')
@@ -50,7 +50,7 @@ test('la hora de la racha no pasa de las 21:45, y la del recordatorio puede ser 
 test('cada tipo se enciende y se apaga por separado', () => {
   for (const [texto, clave, inicial] of [
     ['Recordatorio diario', 'recordatorio', true], ['Racha en peligro', 'avisoRacha', true],
-    ['Mensajes de vuelta', 'avisoVuelta', true], ['Resumen semanal', 'avisoResumen', false],
+    ['Si dejas de tocar', 'avisoVuelta', true], ['Resumen semanal', 'avisoResumen', false],
   ] as const) {
     expect(ajustesLocales()[clave], texto).toBe(inicial)
     act(() => interruptor(texto).click())
