@@ -20,15 +20,29 @@ const ALCANCE = 1200
 
 const semitonos = (a: number, b: number) => Math.abs(12 * Math.log2(a / b))
 
-/** Parecido (−1 a 1) entre la señal y ella misma `k` muestras después. */
-function parecido(x: Float32Array, k: number) {
-  let suma = 0
-  let energia = 0
-  for (let i = 0, j = k; j < x.length; i++, j++) {
-    suma += x[i] * x[j]
-    energia += x[i] * x[i] + x[j] * x[j]
+/** La señal multiplicada por ella misma `k` muestras después. De cuatro en cuatro cuesta la mitad, y se repite unas 7000 veces por segundo. */
+function producto(x: Float32Array, k: number) {
+  const n = x.length - k
+  let a = 0
+  let b = 0
+  let c = 0
+  let d = 0
+  let i = 0
+  for (; i + 3 < n; i += 4) {
+    a += x[i] * x[i + k]
+    b += x[i + 1] * x[i + k + 1]
+    c += x[i + 2] * x[i + k + 2]
+    d += x[i + 3] * x[i + k + 3]
   }
-  return energia > 0 ? (2 * suma) / energia : 0
+  for (; i < n; i++) a += x[i] * x[i + k]
+  return a + b + c + d
+}
+
+/** Parecido (−1 a 1) entre la señal y ella misma `k` muestras después. `total`: dos veces la energía de toda la señal. */
+function parecido(x: Float32Array, k: number, total: number) {
+  let energia = total
+  for (let i = 0; i < k; i++) energia -= x[i] * x[i] + x[x.length - 1 - i] * x[x.length - 1 - i]
+  return energia > 0 ? (2 * producto(x, k)) / energia : 0
 }
 
 /** Posición exacta de un pico entre muestras, con la parábola que pasa por sus vecinos. */
@@ -42,14 +56,12 @@ function buscarTono(x: Float32Array, muestreo: number, nsdf: Float32Array): [fre
   const primero = Math.floor(muestreo / FRECUENCIA_MAX)
   const ultimo = Math.ceil(muestreo / FRECUENCIA_MIN)
   // Igual que `parecido`, pero restando la energía de los bordes en vez de volver a sumarla.
-  let energia = 0
-  for (let i = 0; i < x.length; i++) energia += 2 * x[i] * x[i]
+  const total = 2 * producto(x, 0)
+  let energia = total
   for (let k = 1; k <= ultimo + 1; k++) {
     energia -= x[k - 1] ** 2 + x[x.length - k] ** 2
     if (k < primero - 1) continue
-    let suma = 0
-    for (let i = 0, j = k; j < x.length; i++, j++) suma += x[i] * x[j]
-    nsdf[k] = energia > 0 ? (2 * suma) / energia : 0
+    nsdf[k] = energia > 0 ? (2 * producto(x, k)) / energia : 0
   }
   const esPico = (k: number) => nsdf[k] > nsdf[k - 1] && nsdf[k] >= nsdf[k + 1]
   let maximo = 0
@@ -65,7 +77,7 @@ function buscarTono(x: Float32Array, muestreo: number, nsdf: Float32Array): [fre
   for (let m = 2; m * periodo < ALCANCE; m *= 2) {
     const centro = Math.round(m * periodo)
     const margen = Math.max(3, Math.round(centro * 0.015))
-    const v = Array.from({ length: 2 * margen + 3 }, (_, i) => parecido(x, centro - margen - 1 + i))
+    const v = Array.from({ length: 2 * margen + 3 }, (_, i) => parecido(x, centro - margen - 1 + i, total))
     let mejor = 1
     for (let i = 2; i < v.length - 1; i++) if (v[i] > v[mejor]) mejor = i
     if (v[mejor] < claridad * 0.6 || v[mejor] < v[mejor - 1] || v[mejor] < v[mejor + 1]) break
