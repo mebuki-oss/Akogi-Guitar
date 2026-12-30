@@ -131,10 +131,7 @@
   --dedo-4: #76528c;
 }
 
-/* Fundido breve al cambiar de tema. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-cambiando-tema],
-  [data-cambiando-tema] * {
-    transition: background-color 0.3s, border-color 0.3s, color 0.3s, fill 0.3s, stroke 0.3s !important;
-  }
-}
+/* Fundido breve al cambiar de tema (lib/tema.ts). En los WebView anteriores a Chrome 111 cambia en el acto. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.2s; }
