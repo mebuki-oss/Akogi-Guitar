@@ -79,7 +79,12 @@ const pulsar = (e: HTMLElement) => act(async () => e.click())
 /** Lo que hacen Escape y el botón Atrás de Android. */
 const atras = () => act(async () => { dialogos().at(-1)!.dispatchEvent(new Event('cancel', { cancelable: true, bubbles: true })) })
 const conTexto = (texto: RegExp) => [...caja.querySelectorAll<HTMLElement>('button')].filter((b) => texto.test(b.getAttribute('aria-label') ?? b.textContent!)).at(-1)!
-const fondoFijo = () => document.documentElement.style.overflow === 'hidden'
+/** Con algo encima, la página ni se desplaza ni se anima. */
+const fondoFijo = () => {
+  const { style, dataset } = document.documentElement
+  expect(dataset.tapado !== undefined).toBe(style.overflow === 'hidden')
+  return style.overflow === 'hidden'
+}
 
 test('Ajustes se abre desde el perfil y se cierra con el botón o con Atrás, sin salir del perfil', async () => {
   tocar('perfil')
