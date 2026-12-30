@@ -15,7 +15,7 @@ export function Boton({ variante = 'secundario', className = '', ...resto }: Pro
       type="button"
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 600, damping: 25 }}
-      className={`min-h-12 rounded-lg px-5 text-base font-semibold transition-[background-color,filter,opacity] disabled:cursor-default disabled:opacity-40 ${ESTILOS[variante]} ${className}`}
+      className={`min-h-12 rounded-lg px-5 text-base font-semibold transition-[background-color,filter,opacity] active:opacity-100 disabled:cursor-default disabled:opacity-40 ${ESTILOS[variante]} ${className}`}
       {...resto}
     />
   )
