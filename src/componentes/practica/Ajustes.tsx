@@ -62,13 +62,14 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             className="grid-cols-2 [&>button]:bg-medio [&>button:first-child]:col-span-2"
           />
         </div>
-        <button
-          type="button"
-          onClick={abrirOnboarding}
-          className="min-h-11 self-start text-sm text-polvo underline underline-offset-4 transition-colors hover:text-hueso"
-        >
-          {t.bienvenida.repetir}
-        </button>
+        {pantallaDisponible && (
+          <Interruptor
+            etiqueta={t.ajustes.pantalla}
+            detalle={t.ajustes.pantallaDetalle}
+            activo={pantallaEncendida}
+            alCambiar={(v) => cambiarAjuste({ pantallaEncendida: v })}
+          />
+        )}
       </Seccion>
 
       <Seccion titulo={t.ajustes.practica}>
@@ -81,6 +82,7 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             alCambiar={cambiarMeta}
             className="grid-cols-5 [&>button]:bg-medio"
           />
+          <p className="mt-2 text-sm text-pretty text-polvo">{t.ajustes.metaDetalle}</p>
         </div>
         <Interruptor
           etiqueta={t.ajustes.registro}
@@ -88,20 +90,6 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
           activo={datos.registroAutomatico}
           alCambiar={cambiarRegistroAutomatico}
         />
-        <Interruptor
-          etiqueta={t.ajustes.zurdo}
-          detalle={t.ajustes.zurdoDetalle}
-          activo={leftHanded}
-          alCambiar={(v) => cambiarAjuste({ leftHanded: v })}
-        />
-        {pantallaDisponible && (
-          <Interruptor
-            etiqueta={t.ajustes.pantalla}
-            detalle={t.ajustes.pantallaDetalle}
-            activo={pantallaEncendida}
-            alCambiar={(v) => cambiarAjuste({ pantallaEncendida: v })}
-          />
-        )}
       </Seccion>
 
       <Seccion titulo={t.ajustes.notificaciones}>
@@ -122,22 +110,31 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
             className="grid-cols-2 [&>button]:bg-medio"
           />
         </div>
-        <label>
-          <span className="flex justify-between gap-4">
-            <span className="text-polvo">{t.ajustes.referencia}</span>
-            <span className="shrink-0 font-semibold tabular-nums">{a4} Hz</span>
-          </span>
-          <input
-            type="range"
-            className="deslizador"
-            style={relleno}
-            min={A4_MIN}
-            max={A4_MAX}
-            value={a4}
-            aria-valuetext={`${a4} Hz`}
-            onChange={(e) => cambiarAjuste({ a4: e.target.valueAsNumber })}
-          />
-        </label>
+        <Interruptor
+          etiqueta={t.ajustes.zurdo}
+          detalle={t.ajustes.zurdoDetalle}
+          activo={leftHanded}
+          alCambiar={(v) => cambiarAjuste({ leftHanded: v })}
+        />
+        <div>
+          <label>
+            <span className="flex justify-between gap-4">
+              <span className="text-polvo">{t.ajustes.referencia}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{a4} Hz</span>
+            </span>
+            <input
+              type="range"
+              className="deslizador"
+              style={relleno}
+              min={A4_MIN}
+              max={A4_MAX}
+              value={a4}
+              aria-valuetext={`${a4} Hz`}
+              onChange={(e) => cambiarAjuste({ a4: e.target.valueAsNumber })}
+            />
+          </label>
+          <p className="text-sm text-pretty text-polvo">{t.ajustes.referenciaDetalle}</p>
+        </div>
         {vibracionDisponible && (
           <Interruptor
             etiqueta={t.ajustes.vibracion}
@@ -154,6 +151,13 @@ export function Ajustes({ datos }: { datos: DatosPractica }) {
       </Seccion>
 
       <Seccion titulo={t.ajustes.ayuda}>
+        <button
+          type="button"
+          onClick={abrirOnboarding}
+          className="min-h-11 self-start text-sm text-polvo underline underline-offset-4 transition-colors hover:text-hueso"
+        >
+          {t.bienvenida.repetir}
+        </button>
         <p className="text-pretty text-polvo">{t.ajustes.privacidad}</p>
         <Reportar />
       </Seccion>
