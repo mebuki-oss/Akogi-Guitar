@@ -25,12 +25,13 @@ export function FormularioSesion({ alRegistrar }: { alRegistrar: (categoria: Cat
 
   return (
     <form onSubmit={enviar} className="flex flex-col gap-6 apaisado:gap-3">
+      <p className="-mb-2 text-sm text-polvo apaisado:mb-0">{t.practica.registrarDetalle}</p>
       <Selector
         etiqueta={t.practica.categoria}
         opciones={opciones}
         valor={categoria}
         alCambiar={setCategoria}
-        className="grid-cols-3 [&>button]:bg-medio [&>button]:px-1 apaisado:grid-cols-5"
+        className="grid-cols-3 [&>button]:bg-medio [&>button]:px-1 [&>button]:text-[clamp(13px,4vw,16px)] apaisado:grid-cols-5"
       />
       <div className="flex items-center justify-center gap-5">
         <Boton aria-label={t.practica.quitarCinco} className="size-14 !rounded-full !bg-estuche !px-0 !text-2xl" onClick={restar}>−</Boton>
