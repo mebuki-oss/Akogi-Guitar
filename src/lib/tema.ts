@@ -21,7 +21,6 @@ const leer = (): Tema => {
 }
 
 let actual = leer()
-let fundido = 0
 
 function pintar() {
   document.documentElement.dataset.theme = actual
@@ -45,11 +44,9 @@ export function cambiarTema(tema: Tema, propio = true) {
     localStorage.setItem(CLAVE, tema)
   } catch { /* sin almacenamiento: vale para esta visita */ }
   if (propio) marcarCambio()
-  const raiz = document.documentElement
-  raiz.dataset.cambiandoTema = '' // activa el fundido de temas.css
-  pintar()
-  clearTimeout(fundido)
-  fundido = window.setTimeout(() => delete raiz.dataset.cambiandoTema, 350)
+  // El fundido es entre dos fotos de la pantalla (temas.css). Animar el color de cada pieza la congelaba un instante.
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(pintar).ready.catch(() => {}) // se corta si llega otro cambio o la pantalla se apaga
+  else pintar()
 }
 
 export const temaActual = () => actual
