@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { RAYA } from '../lib/movimiento'
 
 interface Props {
   etiqueta: string
@@ -88,8 +89,9 @@ export function Pestanas({ etiqueta: grupo, pestanas, actual, alCambiar }: Props
             {i === actual && (
               <motion.span
                 layoutId="pestana-activa"
+                layoutDependency={actual}
                 className="absolute inset-x-0 -bottom-0.5 h-[3px] rounded-full bg-laton"
-                transition={{ type: 'spring', stiffness: 700, damping: 48 }}
+                transition={RAYA}
               />
             )}
           </button>
