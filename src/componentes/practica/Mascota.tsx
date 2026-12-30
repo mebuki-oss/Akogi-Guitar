@@ -1,28 +1,8 @@
-import { motion, type TargetAndTransition, type Transition } from 'motion/react'
+import { motion } from 'motion/react'
 
 export type Animo = 'dormida' | 'contenta' | 'celebra'
 
 const TINTA = 'var(--tinta)'
-
-const MOVIMIENTO: Record<Animo, { animate: TargetAndTransition; transition: Transition }> = {
-  dormida: {
-    animate: { y: 0, rotate: 0, scaleX: [1, 1.015, 1], scaleY: [1, 1.035, 1] },
-    transition: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
-  },
-  contenta: {
-    animate: { y: [0, -7, 0], rotate: [-2, 2, -2], scaleX: 1, scaleY: 1 },
-    transition: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', rotate: { duration: 3, repeat: Infinity, ease: 'easeInOut' } },
-  },
-  celebra: {
-    animate: {
-      y: [0, 4, -26, 0, 3, 0],
-      rotate: [0, 0, 7, 0, 0, 0],
-      scaleX: [1, 1.08, 0.95, 1.07, 1, 1],
-      scaleY: [1, 0.9, 1.06, 0.92, 1, 1],
-    },
-    transition: { duration: 0.95, repeat: Infinity, repeatDelay: 1.1, ease: 'easeOut' },
-  },
-}
 
 const DESTELLOS = [
   { x: 34, y: 52, t: 9 },
@@ -93,11 +73,10 @@ export function Logo({ className }: { className?: string }) {
   )
 }
 
-/** Púa de guitarra que reacciona al avance del día. */
+/** Púa de guitarra que reacciona al avance del día. No para de moverse, así que lo hace con CSS (.pua, en index.css): con motion ocupaba el procesador. */
 export function Mascota({ animo }: { animo: Animo }) {
-  const { animate, transition } = MOVIMIENTO[animo]
   return (
-    <svg viewBox="0 0 200 190" className="h-44 w-auto overflow-visible apaisado:h-28" aria-hidden="true">
+    <svg viewBox="0 0 200 190" className="mascota h-44 w-auto overflow-visible apaisado:h-28" aria-hidden="true">
       {/* Un degradado quieto: un desenfoque sobre algo que se mueve se recalcula en cada fotograma. */}
       {animo === 'celebra' && (
         <>
@@ -109,41 +88,29 @@ export function Mascota({ animo }: { animo: Animo }) {
         </>
       )}
       <ellipse cx={100} cy={180} rx={30} ry={5} fill="var(--sombra)" />
-      <motion.g
-        key={animo}
-        style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
-        animate={animate}
-        transition={transition}
-      >
-        <Pua animo={animo} />
-      </motion.g>
+      <g key={animo} className={`pua ${animo}`}>
+        <g><Pua animo={animo} /></g>
+      </g>
 
       {animo === 'dormida' &&
         [0, 1].map((i) => (
-          <motion.text
+          <text
             key={i}
             x={160 + i * 14}
             y={36 - i * 16}
             fontSize={18 + i * 5}
-            className="font-partitura font-bold"
+            className="ronquido font-partitura font-bold"
+            style={{ animationDelay: `${i * 0.7}s` }}
             fill="var(--polvo)"
-            animate={{ opacity: [0, 0.9, 0] }}
-            transition={{ duration: 3.6, delay: i * 0.7, repeat: Infinity }}
           >
             z
-          </motion.text>
+          </text>
         ))}
 
       {animo === 'celebra' &&
         DESTELLOS.map(({ x, y, t }, i) => (
           <g key={i} transform={`translate(${x} ${y})`}>
-            <motion.path
-              d={estrella(t)}
-              fill={i % 2 ? 'var(--afinado)' : 'var(--hueso)'}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: [0, 1, 0], scale: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.6, delay: i * 0.35, repeat: Infinity }}
-            />
+            <path d={estrella(t)} className="destello" style={{ animationDelay: `${i * 0.35}s` }} fill={i % 2 ? 'var(--afinado)' : 'var(--hueso)'} />
           </g>
         ))}
     </svg>
