@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { useId, type ReactNode, type RefObject } from 'react'
 import { useModal } from '../hooks/useModal'
 import { useTranslation } from '../i18n'
+import { CURVA } from '../lib/movimiento'
 
 interface Props {
   dialogo: RefObject<HTMLDialogElement | null>
@@ -37,8 +38,8 @@ export function PantallaCompleta({ dialogo, titulo, cierra, alVolver, seguida = 
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-estuche text-hueso backdrop:bg-transparent"
       initial={!seguida && { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 24, transition: { duration: 0.12, ease: 'easeIn' } }}
-      transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+      exit={{ opacity: 0, y: 24, transition: { duration: 0.12, ease: CURVA } }}
+      transition={{ duration: 0.18, ease: CURVA }}
     >
       <div className="flex min-h-full flex-col">
         <div className="mx-auto flex w-full max-w-[480px] grow flex-col px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] apaisado:max-w-[900px] apaisado:pr-[max(1.25rem,env(safe-area-inset-right))] apaisado:pl-[max(1.25rem,env(safe-area-inset-left))] apaisado:pb-3">
