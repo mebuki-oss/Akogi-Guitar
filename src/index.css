@@ -33,6 +33,10 @@
   html { background: var(--estuche); }
   body { color: var(--hueso); overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; touch-action: manipulation; }
+  /* Con el dedo no hay «ratón encima»: así se nota al instante que se ha tocado. Boton, en su lugar, se encoge. */
+  :where(button, a, summary):active { opacity: 0.65; }
+  /* El japonés no lleva espacios: que los títulos y las frases cortas no se partan a media palabra (donde no existe, se ignora). */
+  :lang(ja) :is(h2, h3, .text-balance) { word-break: auto-phrase; overflow-wrap: anywhere; }
   :focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
 }
 
@@ -44,11 +48,52 @@
   96.5% { transform: scaleY(0.1); }
 }
 
+@keyframes apagar {
+  from { opacity: 1; }
+}
+/* La púa según el día: dormida respira, contenta se mece a saltitos y, con la meta cumplida, lo celebra. */
+@keyframes respirar {
+  50% { transform: scale(1.015, 1.035); }
+}
+@keyframes saltito {
+  50% { transform: translateY(-7px); }
+}
+@keyframes mecer {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes festejo {
+  9% { transform: translateY(4px) scale(1.08, 0.9); }
+  18% { transform: translateY(-26px) scale(0.95, 1.06) rotate(7deg); }
+  28% { transform: scale(1.07, 0.92); }
+  37% { transform: translateY(3px); }
+  46%, 100% { transform: none; }
+}
+@keyframes ronquido {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.9; }
+}
+@keyframes destello {
+  0%, 100% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: none; }
+}
+
 @layer components {
+  /* Algo que se enciende al montarse y se apaga. */
+  .apagar { opacity: 0; animation: apagar 0.25s ease-out; }
+  .pua, .pua > g { transform-box: fill-box; transform-origin: 50% 100%; }
   @media (prefers-reduced-motion: no-preference) {
     .entrar { animation: entrar 0.14s cubic-bezier(0.2, 0, 0, 1); }
     .parpadeo { animation: parpadeo 3.8s infinite; transform-box: fill-box; transform-origin: center; }
     .pestanas { scroll-behavior: smooth; }
+    .pua.dormida { animation: respirar 3.6s ease-in-out infinite; }
+    .pua.contenta { animation: saltito 1.5s ease-in-out infinite; }
+    .pua.contenta > g { animation: mecer 3s ease-in-out infinite; }
+    .pua.celebra { animation: festejo 2s ease-out infinite; }
+    .ronquido { animation: ronquido 3.6s ease-in-out infinite backwards; }
+    .destello { animation: destello 1.6s ease-in-out infinite backwards; }
+    /* Con un panel o una pantalla encima no se ve: que tampoco gaste batería. */
+    [data-tapado] :is(main .mascota *, header .parpadeo) { animation-play-state: paused; }
   }
   /* Se desplazan sin barra a la vista; el lado por el que siguen se difumina (Pestanas.tsx). */
   .pestanas {
