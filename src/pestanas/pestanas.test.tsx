@@ -58,7 +58,7 @@ test('en automático sigue a la cuerda que suena y dice hacia dónde girar', () 
 
 test('con una cuerda fijada mide contra ella aunque suene otra', () => {
   oir(110)
-  act(() => boton(/^Manual$|Fijar|Cuerda fija/i).click())
+  act(() => boton(/^Manual/).click())
   expect(medidor()).toMatchObject({ nota: 'A2', cents: '0 cents' }) // fija la que sonaba
   oir(146.8324) // suena el re: cinco semitonos por encima del la
   expect(medidor()).toMatchObject({ nota: 'A2', cents: '+500 cents', pista: expect.stringMatching(/afloja/i) })
