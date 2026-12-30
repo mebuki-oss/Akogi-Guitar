@@ -6,6 +6,7 @@ import { RAICES } from '../../datos/acordes'
 import { useNotas } from '../../hooks/useNotas'
 import { usePulsaciones } from '../../hooks/usePulsaciones'
 import { useTranslation } from '../../i18n'
+import { RAYA } from '../../lib/movimiento'
 import { Diapason } from '../Diapason'
 
 /** Cómo se escriben los acordes según el idioma y la notación elegida. */
@@ -99,7 +100,7 @@ export function Acorde({ cifra, activo = true, marcado = false, suena = false, e
           <motion.span
             layoutId="acorde-marcado"
             className={`absolute inset-x-0 bottom-0 h-[3px] rounded-full transition-colors duration-75 ${suena ? 'bg-afinado' : 'bg-laton'}`}
-            transition={{ type: 'spring', stiffness: 700, damping: 48 }}
+            transition={RAYA}
           />
         )}
       </span>
