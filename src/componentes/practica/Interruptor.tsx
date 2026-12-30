@@ -9,7 +9,7 @@ interface Props {
 
 export function Interruptor({ etiqueta, detalle, activo, alCambiar }: Props) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4">
+    <label className="flex cursor-pointer items-center justify-between gap-4 active:opacity-65">
       <span>
         {etiqueta}
         {detalle && <span className="block text-sm text-polvo">{detalle}</span>}
