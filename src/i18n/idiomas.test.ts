@@ -26,7 +26,7 @@ const decir = (f: Hoja, datos: unknown[] = DATOS) => (typeof f === 'string' ? f 
 /** Recibe el tipo de acorde, que es una palabra: se prueba aparte. */
 const NOMBRE = 'acordes.nombre'
 /** Se escriben igual en portugués que en español. */
-const IGUALES_PT = ['pro.comprar', 'pro.restaurar', 'practica.ultimasSemanas', 'ajustes.registro', 'nube.estados.sincronizando']
+const IGUALES_PT = ['pro.comprar', 'pro.restaurar', 'practica.ultimasSemanas', 'ajustes.registro']
 
 describe.each(OTROS)('%s', (idioma) => {
   const suyas = fijas(IDIOMAS[idioma])
@@ -63,6 +63,18 @@ test.each(Object.entries(IDIOMAS))('%s: ningún texto está vacío ni enseña un
     return casos.filter((s) => !s.trim() || /undefined|NaN|null|\[object|\$\{| {2}/.test(s)).map((s) => `${ruta}: «${s}»`)
   })
   expect(malos).toEqual([])
+})
+
+test.each(Object.entries(IDIOMAS))('%s: es una aplicación de teléfono: no habla del navegador, de formatos de archivo ni de teclas', (_, t) => {
+  const TECNICO = /navegador|browser|ブラウザ|JSON|localhost|HTTPS|espacio para|spacebar|press space|スペースキー/i
+  expect(hojas(t).map(([ruta, f]) => `${ruta}: ${decir(f)}`).filter((s) => TECNICO.test(s))).toEqual([])
+})
+
+test.each(Object.entries(IDIOMAS))('%s: al nombrar un botón o una sección, dice lo mismo que se lee en ellos', (_, t) => {
+  expect(t.metronomo.ayuda).toContain(t.metronomo.marcar)
+  for (const nombre of [t.ajustes.titulo, t.ajustes.datos, t.respaldo.exportar]) expect(t.pro.canciones.copia).toContain(nombre)
+  for (const nombre of [t.ajustes.titulo, t.ajustes.datos]) expect(t.nube.detalle).toContain(nombre)
+  expect(t.reporte.errorCopiar).toContain(t.reporte.ver)
 })
 
 test.each(Object.entries(IDIOMAS))('%s: los 36 acordes tienen nombres distintos', (_, t) => {
