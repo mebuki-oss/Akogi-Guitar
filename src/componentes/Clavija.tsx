@@ -61,8 +61,9 @@ export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar
         className="opacity-0 group-focus-visible:opacity-100"
       />
       {pulsaciones > 0 && (
-        <motion.rect
+        <rect
           key={pulsaciones}
+          className="apagar"
           x={x - 36}
           y={y - 26}
           width={72}
@@ -71,9 +72,7 @@ export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar
           fill="none"
           stroke="var(--laton)"
           strokeWidth={3}
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 0 }}
-          transition={{ duration: 2, ease: 'easeOut' }}
+          style={{ animationDuration: '2s' }}
         />
       )}
       <rect
@@ -99,7 +98,7 @@ export function Clavija({ indice, lado, y, resalte, fijada, pulsaciones, alTocar
         <>
           <rect x={x - 32} y={y - 22} width={64} height={44} rx={14} fill="none" stroke={resalte ?? 'var(--laton)'} strokeWidth={2.5} />
           <g transform={`translate(${x + (lado === 'izquierda' ? -30 : 30)} ${y - 20})`}>
-            <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 18 }}>
+            <motion.g initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 26 }}>
               <circle r={12} fill="var(--hueso)" />
               <path d="M-3 -1V-3.500A3 3 0 0 1 3 -3.500V-1" fill="none" stroke="var(--palisandro)" strokeWidth={1.8} />
               <rect x={-5} y={-1.500} width={10} height={7.500} rx={1.500} fill="var(--palisandro)" />
