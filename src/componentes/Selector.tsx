@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useId, type ReactNode } from 'react'
+import { MARCADOR } from '../lib/movimiento'
 
 interface Props<T> {
   etiqueta: string
@@ -27,9 +28,10 @@ export function Selector<T>({ etiqueta, opciones, valor, alCambiar, className = 
             {elegida && (
               <motion.span
                 layoutId={id}
+                layoutDependency={valor} // sin esto mediría en cada dibujado: 20 por segundo mientras se afina
                 className="absolute inset-0 bg-hueso"
                 style={{ borderRadius: 8 }} // en style, motion lo conserva al pasar a un botón de otro ancho
-                transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                transition={MARCADOR}
               />
             )}
             <span className="relative">{o.contenido}</span>
