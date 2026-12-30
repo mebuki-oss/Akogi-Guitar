@@ -11,7 +11,7 @@ export function CopiaNube() {
   const [ocupado, setOcupado] = useState(false)
   const [fallo, setFallo] = useState(false)
 
-  if (!nubeDisponible) return <p className="text-sm text-polvo">{t.nube.soloNavegador}</p>
+  if (!nubeDisponible) return <p className="text-sm text-polvo">{t.nube.soloAqui}</p>
 
   const pulsar = async () => {
     setOcupado(true)
