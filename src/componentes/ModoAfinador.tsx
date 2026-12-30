@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useTranslation } from '../i18n'
+import { MARCADOR } from '../lib/movimiento'
 
 export type Modo = 'auto' | 'manual'
 
@@ -24,12 +25,13 @@ export function ModoAfinador({ modo, alCambiar }: { modo: Modo; alCambiar: (modo
             {elegido && (
               <motion.span
                 layoutId="modo-afinador"
+                layoutDependency={modo}
                 className="absolute inset-0 rounded-full bg-hueso"
-                transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                transition={MARCADOR}
               />
             )}
             <span className="relative">
-              {nombre} <span className="text-sm font-normal max-sm:sr-only apaisado:sr-only">({detalle})</span>
+              {nombre} <span className="sr-only">({detalle})</span>
             </span>
           </button>
         )
