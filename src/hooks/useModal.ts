@@ -6,13 +6,16 @@ let abiertos = 0
 export function useModal(dialogo: RefObject<HTMLDialogElement | null>) {
   useLayoutEffect(() => {
     const d = dialogo.current!
-    const raiz = document.documentElement.style
+    const raiz = document.documentElement
     d.showModal() // atrapa el foco, y close lo devuelve al botón de origen
     abiertos++
-    raiz.overflow = 'hidden'
+    raiz.style.overflow = 'hidden'
+    raiz.dataset.tapado = '' // lo de detrás deja de animarse (index.css)
     return () => {
       d.close()
-      if (!--abiertos) raiz.overflow = '' // puede haber otro debajo
+      if (--abiertos) return // hay otro debajo
+      raiz.style.overflow = ''
+      delete raiz.dataset.tapado
     }
   }, [dialogo])
 }
